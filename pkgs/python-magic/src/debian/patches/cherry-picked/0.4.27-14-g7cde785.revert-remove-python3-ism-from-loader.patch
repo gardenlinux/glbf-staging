@@ -1,0 +1,20 @@
+Subject: Revert "remove python3-ism from loader"
+Origin: upstream, commit 0.4.27-14-g7cde785 <https://github.com/ahupp/python-magic/commit/0.4.27-14-g7cde785>
+Author: Adam Hupp <adam@hupp.org>
+Date: Thu Mar 30 11:22:14 2023 -0700
+Forwarded: not-needed
+
+    This reverts commit c7a2e7bc7c387af23b3c896bf05003cf2bd8646b.
+
+--- a/magic/loader.py
++++ b/magic/loader.py
+@@ -19,8 +19,7 @@
+ 
+     try:
+       local_brew_path = subprocess.check_output(['brew', '--prefix']).decode('UTF-8')
+-      local_brew_path = local_brew_path.strip()
+-      paths.append(local_brew_path + '/lib')
++      paths.append(f'{local_brew_path.strip()}/lib')
+     except:
+       pass
+ 
