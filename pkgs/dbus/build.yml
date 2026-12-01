@@ -1,0 +1,10 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc, noinsttest]
+build_options: [nocheck]
+runtime_depends:
+  libdbus-1-3: [systemd:libsystemd0, glibc:libc6]
+  dbus-session-bus-common: [systemd:systemd]
+  dbus-system-bus-common: [systemd:systemd]
+  dbus-bin: [dbus:libdbus-1-3, glibc:libc6]
+  dbus-daemon: [dbus:dbus-bin, dbus:libdbus-1-3, dbus:dbus-session-bus-common, expat:libexpat1, systemd:libsystemd0, libselinux:libselinux1, audit:libaudit1, libcap-ng:libcap-ng0, glibc:libc6]
+  dbus: [dbus:dbus-bin, dbus:dbus-daemon, dbus:dbus-system-bus-common, glibc:libc6]
