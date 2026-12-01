@@ -1,0 +1,49 @@
+Source: conntrack-tools
+Section: net
+Priority: optional
+Maintainer: Debian Netfilter Packaging Team <team+pkg-netfilter-team@tracker.debian.org>
+Uploaders: Arturo Borrero Gonzalez <arturo@debian.org>,
+           Jeremy Sowden <azazel@debian.org>
+Homepage: https://conntrack-tools.netfilter.org/
+Build-Depends: debhelper-compat (= 13),
+               libmnl-dev,
+               libnetfilter-conntrack-dev (>= 1.1.1),
+               libnetfilter-cthelper-dev,
+               libnetfilter-cttimeout-dev,
+               libnetfilter-queue-dev,
+               libnfnetlink-dev,
+               libsystemd-dev,
+               libtirpc-dev
+Standards-Version: 4.7.3
+Rules-Requires-Root: no
+Vcs-Git: https://salsa.debian.org/pkg-netfilter-team/pkg-conntrack-tools.git
+Vcs-Browser: https://salsa.debian.org/pkg-netfilter-team/pkg-conntrack-tools
+
+Package: conntrack
+Architecture: linux-any
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Suggests: nftables
+Description: Program to modify the conntrack tables
+ conntrack is a userspace command line program targeted at system
+ administrators. It enables them to view and manage the in-kernel
+ connection tracking state table.
+
+Package: conntrackd
+Architecture: linux-any
+Pre-Depends: ${misc:Pre-Depends}
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Suggests: nftables
+Description: Connection tracking daemon
+ Conntrackd can replicate the status of the connections that are
+ currently being processed by your stateful firewall based on Linux.
+ Conntrackd can also run as statistics daemon.
+
+Package: nfct
+Architecture: linux-any
+Depends: conntrackd (>= ${binary:Version}), ${misc:Depends}, ${shlibs:Depends}
+Suggests: nftables
+Description: Tool to interact with the connection tracking system
+ nfct is the command line tool that allows you to manipulate the Netfilter's
+ Connection Tracking System.
+ .
+ By now, the supported subsystem is timeout.
