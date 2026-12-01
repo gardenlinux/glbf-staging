@@ -1,0 +1,29 @@
+From: Daniel Zalezak <dzalezak@redhat.com>
+Date: Wed, 25 Feb 2026 18:17:07 +0100
+Subject: [PATCH] [tests] Adjust cleaner test file content check
+
+Signed-off-by: Daniel Zalezak <dzalezak@redhat.com>
+Signed-off-by: Arif Ali <arif-ali@ubuntu.com>
+
+Forwarded: not-needed
+Origin: upstream, https://github.com/sosreport/sos/pull/4250/changes/34ef2623bf5cd89829c26090b881dfe2ef56e35d
+---
+ tests/cleaner_tests/basic_function_tests/report_with_mask.py | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/tests/cleaner_tests/basic_function_tests/report_with_mask.py b/tests/cleaner_tests/basic_function_tests/report_with_mask.py
+index d98e54a5..86aff747 100644
+--- a/tests/cleaner_tests/basic_function_tests/report_with_mask.py
++++ b/tests/cleaner_tests/basic_function_tests/report_with_mask.py
+@@ -115,7 +115,10 @@ class ReportWithUserCustomisations(StageOneReportTest):
+         self.assertFileNotHasContent('sos_commands/kernel/uname_-a', 'Linux')
+ 
+     def test_skip_cleaning_single_file(self):
+-        self.assertFileHasContent('proc/cmdline', 'BOOT_IMAGE')
++        try:
++            self.assertFileHasContent('proc/cmdline', 'BOOT_IMAGE')
++        except AssertionError:
++            self.assertFileHasContent('proc/cmdline', 'root')
+ 
+     def test_skip_cleaning_glob_file(self):
+         self.assertFileHasContent(

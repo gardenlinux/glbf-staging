@@ -1,0 +1,29 @@
+From: Arif Ali <arif-ali@ubuntu.com>
+Date: Mon, 19 Oct 2026 13:58:34 +0100
+Subject: [PATCH] [man] Fix start of line with single-quote
+
+Fixes an issue with man page verification, as shown below
+
+W: sos: groff-message troff:<standard input>:422: warning: name 'timeout'' not defined (possibly missing space after 'ti') [usr/share/man/man1/sos-collect.1.gz:1]
+
+Signed-off-by: Arif Ali <arif-ali@ubuntu.com>
+
+Forwarded: not-needed
+Origin: upstream, https://github.com/sosreport/sos/commit/99093a8356dff44327e65242cb6e3886a55fe5f1
+---
+ man/en/sos-collect.1 | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/man/en/sos-collect.1 b/man/en/sos-collect.1
+index 97db430b..83d16363 100644
+--- a/man/en/sos-collect.1
++++ b/man/en/sos-collect.1
+@@ -419,7 +419,7 @@ A value of 0 means no timeout will be set. A value of -1 is used to indicate the
+ timeout of 300 seconds.
+ 
+ This option sets the timeout for all plugins. For plugin-specific timeouts, use the
+-'timeout' plugin option available to all plugins, e.g. '-k logs.timeout=600'.
++\&'timeout' plugin option available to all plugins, e.g. '-k logs.timeout=600'.
+ 
+ The plugin-specific timeout option will override this option.
+ .TP

@@ -1,0 +1,31 @@
+From: Edward Hope-Morley <edward.hope-morley@canonical.com>
+Date: Thu, 12 Nov 2026 21:23:52 +0000
+Subject: [PATCH] [kubernetes] call kubectl directly for k8s snap
+
+Calling 'k8s kubectl' is currently way slower than calling
+kubectl such that the kubernetes plugin times out so call
+the snaps' kubectl bin directly which is much faster.
+
+Resolves: #4596
+Signed-off-by: Edward Hope-Morley <edward.hope-morley@canonical.com>
+Signed-off-by: Arif Ali <arif-ali@ubuntu.com>
+
+Forwarded: not-needed
+Origin: upstream, https://github.com/sosreport/sos/commit/ec7a25505265fabad42a151c755476fd0ceefa89
+---
+ sos/report/plugins/kubernetes.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/sos/report/plugins/kubernetes.py b/sos/report/plugins/kubernetes.py
+index 2fe94ff..c87eb4a 100644
+--- a/sos/report/plugins/kubernetes.py
++++ b/sos/report/plugins/kubernetes.py
+@@ -338,7 +338,7 @@ class UbuntuKubernetes(Kubernetes, UbuntuPlugin, DebianPlugin):
+         if self.is_installed('microk8s'):
+             self.kube_cmd = 'microk8s kubectl'
+         elif self.is_installed('k8s'):
+-            self.kube_cmd = 'k8s kubectl'
++            self.kube_cmd = '/snap/k8s/current/bin/kubectl'
+             self._canonical_kubernetes()
+ 
+         self.config_files.extend([
