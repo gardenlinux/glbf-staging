@@ -1,0 +1,54 @@
+From: Aurelien Jarno <aurelien@aurel32.net>
+Date: Thu, 8 Oct 2026 20:16:40 +0200
+Subject: tcg/riscv64: Fix vector constant matching for logical ops
+Origin: upstream, https://lore.kernel.org/qemu-devel/20261008181647.3015949-1-aurelien@aurel32.net/
+Forwarded: yes
+
+For logical vector operations (in the case of the RISC-V backend that
+corresponds to and_vec, or_vec and xor_vec), VECE is unused. However,
+tcg_target_const_match() always treat it as an element size to extract
+the corresponding constant element from the whole constant.
+
+This causes the following aarch64 instruction
+  bic v4.8h, #0xf0
+to be translated into the following op:
+  ...
+  and_vec v128,e8,tmp5,tmp4,v128$0xff0fff0fff0fff0f
+  ...
+which is then translated to the following RISC-V instruction:
+  vand.vi v1,v1,15
+
+Fix that by, when VECE is 0 aka MO_8, only extracting the element if the
+it can actually be represented as a duplicated constant.
+
+Fixes: 5a63f5998791 ("tcg/riscv: Add support for basic vector opcodes")
+Signed-off-by: Aurelien Jarno <aurelien@aurel32.net>
+---
+ tcg/riscv64/tcg-target.c.inc | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/tcg/riscv64/tcg-target.c.inc b/tcg/riscv64/tcg-target.c.inc
+index de9a3570b2..98338e6c50 100644
+--- a/tcg/riscv64/tcg-target.c.inc
++++ b/tcg/riscv64/tcg-target.c.inc
+@@ -396,8 +396,15 @@ static bool tcg_target_const_match(int64_t val, int ct,
+         return 1;
+     }
+     if (type >= TCG_TYPE_V64) {
+-        /* Val is replicated by VECE; extract the highest element. */
+-        val >>= (-8 << vece) & 63;
++        /*
++         * For vector logical operations, VECE is unused and equals to 0, so
++         * we need to check that the constant can properly be represented after
++         * replication.
++         */
++        if ((vece != MO_8) || (val == (uint8_t)val * 0x0101010101010101ull)) {
++            /* Val is replicated by VECE; extract the highest element. */
++            val >>= (-8 << vece) & 63;
++        }
+     }
+     /*
+      * Sign extended from 12 bits: [-0x800, 0x7ff].
+-- 
+2.47.3
+
