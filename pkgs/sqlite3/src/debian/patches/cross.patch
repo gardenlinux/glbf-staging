@@ -1,0 +1,51 @@
+--- sqlite3-3.53.2.orig/main.mk
++++ sqlite3-3.53.2/main.mk
+@@ -1128,10 +1128,13 @@
+ 
+ # Rules to build the LEMON compiler generator
+ #
+-lemon$(B.exe): $(MAKE_SANITY_CHECK) $(TOP)/tool/lemon.c $(TOP)/tool/lempar.c
++lemon-for-build$(B.exe): $(MAKE_SANITY_CHECK) $(TOP)/tool/lemon.c $(TOP)/tool/lempar.c
+ 	$(B.cc) -o $@ $(TOP)/tool/lemon.c
+ 	cp $(TOP)/tool/lempar.c .
+ 
++lemon$(T.exe):$(MAKE_SANITY_CHECK) $(TOP)/tool/lemon.c $(TOP)/tool/lempar.c
++	$(T.cc) -o $@ $(TOP)/tool/lemon.c
++
+ # Rules to build the program that generates the source-id
+ #
+ mksourceid$(B.exe): $(MAKE_SANITY_CHECK) $(TOP)/tool/mksourceid.c
+@@ -1469,9 +1472,9 @@
+ #
+ parse.h:	parse.c
+ 
+-parse.c:	$(TOP)/src/parse.y lemon$(B.exe)
++parse.c:	$(TOP)/src/parse.y lemon-for-build$(B.exe)
+ 	cp $(TOP)/src/parse.y .
+-	./lemon$(B.exe) $(OPT_FEATURE_FLAGS) $(OPTS) -S parse.y
++	./lemon-for-build$(B.exe) $(OPT_FEATURE_FLAGS) $(OPTS) -S parse.y
+ 
+ pragma.h:	$(TOP)/tool/mkpragmatab.tcl $(B.tclsh)
+ 	$(B.tclsh) $(TOP)/tool/mkpragmatab.tcl
+@@ -1772,10 +1775,10 @@
+    $(TOP)/ext/fts5/fts5_varint.c \
+    $(TOP)/ext/fts5/fts5_vocab.c  \
+ 
+-fts5parse.c:	$(TOP)/ext/fts5/fts5parse.y lemon$(B.exe)
++fts5parse.c:	$(TOP)/ext/fts5/fts5parse.y lemon-for-build$(B.exe)
+ 	cp $(TOP)/ext/fts5/fts5parse.y .
+ 	rm -f fts5parse.h
+-	./lemon$(B.exe) $(OPTS) -S fts5parse.y
++	./lemon-for-build$(B.exe) $(OPTS) -S fts5parse.y
+ 
+ fts5parse.h: fts5parse.c
+ 
+@@ -2536,7 +2539,7 @@ tidy:
+ 	rm -f fts5.h keywordhash.h opcodes.h sqlite3.h sqlite3ext.h sqlite3session.h
+ 	rm -f vec1$(T.dll)
+ 	rm -rf .libs .deps tsrc .target_source
+-	rm -f lemon$(B.exe) sqlite*.tar.gz
++	rm -f lemon-for-build$(B.exe) lemon$(T.exe) sqlite*.tar.gz
+ 	rm -f mkkeywordhash$(B.exe) mksourceid$(B.exe)
+ 	rm -f parse.* fts5parse.*
+ 	rm -f $(libsqlite3.DLL) $(libsqlite3.LIB) $(libtclsqlite3.DLL) libsqlite3$(T.dll).a
