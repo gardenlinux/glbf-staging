@@ -1,0 +1,221 @@
+Test-Command: (systemctl is-active openvswitch-switch.service || exit 77) && ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=ovs
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  openvswitch-switch,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container, skippable
+Features: test-name=ovs
+Architecture: !armel !armhf !i386 !hppa !m68k !powerpc !sh4 !x32
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=ethernets
+Tests-Directory: tests/integration
+Depends: @,
+  systemd-resolved,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  ethtool,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=ethernets
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=bridges
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=bridges
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=bonds
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=bonds
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=routing
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  python3-packaging,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=routing
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=vlans
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=vlans
+
+Test-Command: (modprobe cfg80211 || exit 77) && (iw reg reload || true) && (modprobe mac80211_hwsim || exit 77) && rmmod mac80211_hwsim && ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=wifi
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  dhcpcd-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  iw,
+  dpkg-dev,
+  wireless-regdb,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container, skippable
+Features: test-name=wifi
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=tunnels
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  wireguard-tools,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=tunnels
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=scenarios
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=scenarios
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=regressions
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=regressions
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=dbus
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=dbus
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=dummies
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=dummies
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=veths
+Tests-Directory: tests/integration
+Depends: @,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=veths
+
+Test-Command: ./debian/tests/prep-testbed.sh && python3 tests/integration/run.py --test=diff
+Tests-Directory: tests/integration
+Depends: @,
+  systemd-resolved,
+  network-manager,
+  hostapd,
+  wpasupplicant,
+  dnsmasq-base,
+  libnm0,
+  python3-gi,
+  gir1.2-nm-1.0,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=diff
+
+Test-Command: ./debian/tests/prep-testbed.sh && ./debian/tests/autostart.sh
+Depends: netplan-generator,
+  systemd-resolved,
+  udev,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=autostart
+
+Test-Command: ./debian/tests/prep-testbed.sh && ./debian/tests/cloud-init.sh
+Depends: @,
+  systemd-resolved,
+  udev,
+  dpkg-dev,
+Restrictions: allow-stderr, breaks-testbed, needs-root, isolation-container
+Features: test-name=cloud-init
