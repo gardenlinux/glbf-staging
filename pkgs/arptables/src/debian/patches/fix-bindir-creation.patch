@@ -1,0 +1,38 @@
+Author: Jeremy Sowden <jeremy@azazel.net>
+Last-Update: 2024-11-24
+Forwarded: not-needed
+Description: refactor creation of bin directory
+ Currently `$(DESTDIR)$(BINDIR)` is created when installing arptables-legacy.
+ If this does not happen before the `scripts` rule, the attempts to install the
+ scripts will fail.
+
+--- a/Makefile
++++ b/Makefile
+@@ -38,14 +38,12 @@
+ arptables-legacy: arptables-standalone.o arptables.o libarptc/libarptc.o $(EXT_OBJS)
+ 	$(CC) $(DEFAULT_CPPFLAGS) $(CPPFLAGS) $(DEFAULT_CFLAGS) $(CFLAGS) $(DEFAULT_LDFLAGS) $(LDFLAGS) -o $@ $^
+ 
+-$(DESTDIR)$(BINDIR)/arptables-legacy: arptables-legacy
+-	mkdir -p $(DESTDIR)$(BINDIR)
+-	install -m 0755 $< $@
+-
+ tmp1:=$(shell printf $(BINDIR) | sed 's/\//\\\//g')
+ tmp2:=$(shell printf $(SYSCONFIGDIR) | sed 's/\//\\\//g')
+-.PHONY: scripts
+-scripts: arptables-save arptables-restore
++.PHONY: install-bin
++install-bin: arptables-legacy arptables-save arptables-restore
++	install -d $(DESTDIR)$(BINDIR)
++	install -m 0755 arptables-legacy $(DESTDIR)$(BINDIR)
+ 	cat arptables-save | sed 's/__EXEC_PATH__/$(tmp1)/g' > arptables-save_
+ 	install -m 0755 arptables-save_ $(DESTDIR)$(BINDIR)/arptables-legacy-save
+ 	cat arptables-restore | sed 's/__EXEC_PATH__/$(tmp1)/g' > arptables-restore_
+@@ -58,7 +56,7 @@
+ 	install -m 0644 $^ $(DESTDIR)$(man8dir)/
+ 
+ .PHONY: install
+-install: install-man $(DESTDIR)$(BINDIR)/arptables-legacy scripts
++install: install-man install-bin
+ 
+ .PHONY: clean
+ clean:

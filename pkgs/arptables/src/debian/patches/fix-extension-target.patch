@@ -1,0 +1,15 @@
+Author: Jeremy Sowden <jeremy@azazel.net>
+Last-Update: 2024-11-24
+Forwarded: not-needed
+Description: correct extension target
+ The object file was misnamed, so the rule was never executed
+
+--- a/extensions/Makefile
++++ b/extensions/Makefile
+@@ -3,5 +3,5 @@
+ EXT_FUNC+=standard mangle CLASSIFY MARK
+ EXT_OBJS+=$(foreach T,$(EXT_FUNC), extensions/arpt_$(T).o)
+ 
+-extensions/ebt_%.o: extensions/arpt_%.c include/arptables.h include/arptables_common.h
++extensions/arpt_%.o: extensions/arpt_%.c include/arptables.h include/arptables_common.h
+ 	$(CC) $(DEFAULT_CPPFLAGS) $(CPPFLAGS) $(DEFAULT_CFLAGS) $(CFLAGS) $(PROGSPECS) -c -o $@ $<
