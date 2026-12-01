@@ -1,0 +1,107 @@
+Description: Debian-specific changes to pcap-config
+ Remove -L<libdir> from default pcap-config --libs output, as libdir is
+ already in the default toolchain search path on Debian, and we want the
+ generated script to be arch-independent.
+Author: Romain Francoise <rfrancoise@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-10-08
+---
+ pcap-config.in | 35 ++++++++---------------------------
+ 1 file changed, 8 insertions(+), 27 deletions(-)
+
+diff --git a/pcap-config.in b/pcap-config.in
+index 2842704..c8bd7b7 100644
+--- a/pcap-config.in
++++ b/pcap-config.in
+@@ -11,7 +11,6 @@
+ prefix="@prefix@"
+ exec_prefix="@exec_prefix@"
+ includedir="@includedir@"
+-libdir="@libdir@"
+ LIBS="@LIBS@"
+ LIBS_STATIC="@LIBS_STATIC@"
+ VERSION="@PACKAGE_VERSION@"
+@@ -71,20 +70,6 @@ do
+ 	shift
+ done
+ 
+-#
+-# If we aren't installing in /usr, then provide a -L flag to let build
+-# processes find our library.
+-#
+-# (We must check $prefix, as $libdir isn't necessarily /usr/lib in this
+-# case - for example, Linux distributions for 64-bit platforms that
+-# also provide support for binaries for a 32-bit version of the
+-# platform may put the 64-bit libraries, the 32-bit libraries, or both
+-# in directories other than /usr/lib.)
+-#
+-if [ "$prefix" != "/usr" ]
+-then
+-	LPATH=-L$libdir
+-fi
+ if [ "$static" = 1 ]
+ then
+ 	#
+@@ -97,16 +82,16 @@ then
+ 	#
+ 	if [ "$show_cflags" = 1 -a "$show_libs" = 1 ]
+ 	then
+-		echo "-I$includedir $LPATH -l@PACKAGE_NAME@ $LIBS_STATIC"
++		echo "-I$includedir -l@PACKAGE_NAME@ $LIBS_STATIC"
+ 	elif [ "$show_cflags" = 1 -a "$show_additional_libs" = 1 ]
+ 	then
+-		echo "-I$includedir $LPATH $LIBS_STATIC"
++		echo "-I$includedir $LIBS_STATIC"
+ 	elif [ "$show_cflags" = 1 ]
+ 	then
+ 		echo "-I$includedir"
+ 	elif [ "$show_libs" = 1 ]
+ 	then
+-		echo "$LPATH -l@PACKAGE_NAME@ $LIBS_STATIC"
++		echo "-l@PACKAGE_NAME@ $LIBS_STATIC"
+ 	elif [ "$show_additional_libs" = 1 ]
+ 	then
+ 		echo "$LIBS_STATIC"
+@@ -124,16 +109,16 @@ then
+ 	#
+ 	if [ "$show_cflags" = 1 -a "$show_libs" = 1 ]
+ 	then
+-		echo "-I$includedir $LPATH -l@PACKAGE_NAME@ $LIBS"
++		echo "-I$includedir -l@PACKAGE_NAME@ $LIBS"
+ 	elif [ "$show_cflags" = 1 -a "$show_additional_libs" = 1 ]
+ 	then
+-		echo "-I$includedir $LPATH $LIBS"
++		echo "-I$includedir $LIBS"
+ 	elif [ "$show_cflags" = 1 ]
+ 	then
+ 		echo "-I$includedir"
+ 	elif [ "$show_libs" = 1 ]
+ 	then
+-		echo "$LPATH -l@PACKAGE_NAME@ $LIBS"
++		echo "-l@PACKAGE_NAME@ $LIBS"
+ 	elif [ "$show_additional_libs" = 1 ]
+ 	then
+ 		echo "$LIBS"
+@@ -145,13 +130,9 @@ else
+ 	# cause all of its dynamic-library dependencies to be pulled in
+ 	# at run time.
+ 	#
+-	# Do, however, include RPATH, to make sure that, on platforms
+-	# that require this, programs built with this version of
+-	# libpcap can find it at run time.
+-	#
+ 	if [ "$show_cflags" = 1 -a "$show_libs" = 1 ]
+ 	then
+-		echo "-I$includedir $LPATH @RPATH@ -l@PACKAGE_NAME@"
++		echo "-I$includedir -l@PACKAGE_NAME@"
+ 	elif [ "$show_cflags" = 1 -a "$show_additional_libs" = 1 ]
+ 	then
+ 		echo "-I$includedir"
+@@ -160,6 +141,6 @@ else
+ 		echo "-I$includedir"
+ 	elif [ "$show_libs" = 1 ]
+ 	then
+-		echo "$LPATH @RPATH@ -l@PACKAGE_NAME@"
++		echo "-l@PACKAGE_NAME@"
+ 	fi
+ fi
