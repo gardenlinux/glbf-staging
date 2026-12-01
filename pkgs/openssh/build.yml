@@ -1,0 +1,9 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc, noudeb, pkg.openssh.nognome]
+build_options: [nocheck]
+runtime_depends:
+  openssh-common: [openssl:libssl3t64, libselinux:libselinux1, glibc:libc6]
+  openssh-client: [openssh:openssh-common, systemd:systemd, openssl:libssl3t64, libedit:libedit2, libselinux:libselinux1, glibc:libc6]
+  openssh-sftp-server: [openssh:openssh-common, glibc:libc6]
+  openssh-server: [openssh:openssh-common, openssh:openssh-sftp-server, openssl:libssl3t64, libedit:libedit2, libselinux:libselinux1, pam:libpam0g, pam:libpam-modules, pam:libpam-runtime, procps:procps, systemd:systemd, audit:libaudit1, systemd:libsystemd0, libxcrypt:libcrypt1, glibc:libc6]
+  ssh: [openssh:openssh-client, openssh:openssh-server]
