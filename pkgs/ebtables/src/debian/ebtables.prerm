@@ -1,0 +1,20 @@
+#!/bin/sh
+
+set -e
+
+if [ "$1" != "upgrade" ]; then
+    update-alternatives --remove ebtables /usr/sbin/ebtables-legacy
+fi
+
+if [ "$1" = "remove" ] ; then
+    if [ ! -h /sbin ] || [ "$(readlink /sbin)" != "usr/sbin" ]; then
+	LIST="ebtables ebtables-save ebtables-restore"
+	for i in $LIST ; do
+            if [ -h "/sbin/$i" ] ; then
+		rm /sbin/$i
+            fi
+	done
+    fi
+fi
+
+#DEBHELPER#
