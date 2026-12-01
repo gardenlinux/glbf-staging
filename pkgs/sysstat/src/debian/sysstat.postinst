@@ -34,11 +34,8 @@ ENABLED="$ENABLED"
 
 EOF
 
-    # Finally, run ucf
-    ucf --three-way \
-        --debconf-ok \
-        "$def_file" "$DEFAULT"
-    ucfr "$PACKAGE" "$DEFAULT"
+    # glbf: no ucf; install the default file directly
+    cp -f "$def_file" "$DEFAULT" 2>/dev/null || true
 
     [ -e "$DEFAULT" ] && chmod 644 "$DEFAULT"
     rm -f "$def_file"
@@ -82,7 +79,20 @@ manage_systemd_services()
 
 ### Main ###
 
-. /usr/share/debconf/confmodule
+db_get(){ RET=''; }
+db_set(){ :; }
+db_input(){ :; }
+db_go(){ :; }
+db_subst(){ :; }
+db_capb(){ :; }
+db_stop(){ :; }
+db_fset(){ :; }
+db_reset(){ :; }
+db_metaget(){ RET=""; }
+db_version(){ :; }
+db_settitle(){ :; }
+db_beginblock(){ :; }
+db_endblock(){ :; }
 
 ENABLED=""
 if [ "$1" = "configure" ] ; then
@@ -101,7 +111,7 @@ if [ "$1" = "configure" ] ; then
     db_reset sysstat/remove_files || true
 
     db_get sysstat/enable || true
-    ENABLED="$RET"
+    ENABLED="${RET:-false}"
 
     manage_default_file "$ENABLED"
 
