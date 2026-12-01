@@ -1,0 +1,23 @@
+From: =?utf-8?q?Lukas_M=C3=A4rdian?= <slyon@ubuntu.com>
+Date: Tue, 11 Mar 2025 11:43:58 +0100
+Subject: tests:ethernets: enable wait-online intergration test
+
+Origin: upstream, https://github.com/canonical/netplan/pull/546
+---
+ tests/integration/ethernets.py | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/tests/integration/ethernets.py b/tests/integration/ethernets.py
+index d8b8908..a9c7643 100644
+--- a/tests/integration/ethernets.py
++++ b/tests/integration/ethernets.py
+@@ -486,8 +486,7 @@ ExecStart=/lib/systemd/systemd-networkd-wait-online -i %(e2c)s:carrier -i br0:de
+ ExecStart=/lib/systemd/systemd-networkd-wait-online --any --dns -o routable -i %(e2c)s -i br0
+ ''' % {'e2c': self.dev_e2_client})
+         # Restart sd-nd-wait-online.service and check that it was launched correctly.
+-        # XXX: Enable extra testing once systemd#34640 is available on the SUT (i.e. systemd v258+).
+-        # subprocess.check_call(['systemctl', 'restart', 'systemd-networkd-wait-online.service'])
++        subprocess.check_call(['systemctl', 'restart', 'systemd-networkd-wait-online.service'])
+ 
+ 
+ @unittest.skipIf("NetworkManager" not in test_backends,
