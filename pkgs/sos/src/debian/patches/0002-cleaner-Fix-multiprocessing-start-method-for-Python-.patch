@@ -1,0 +1,45 @@
+From: Arif Ali <arif-ali@ubuntu.com>
+Date: Fri, 30 Oct 2026 15:38:43 -0600
+Subject: [PATCH] [cleaner] Fix multiprocessing start method for Python 3.14+
+ compatibility
+
+In Python 3.14+, the default multiprocessing start method changed from 'fork'
+to 'forkserver'. This causes logging issues in child processes where log
+messages are not properly inherited, leading to missing log entries that
+tests expect to find.
+
+This change explicitly sets the multiprocessing start method to 'fork' to
+ensure consistent behavior across Python versions and proper logging
+inheritance in child processes.
+
+Fixes test failures on Ubuntu 26.04+ where UnicodeOpenTest.test_file_was_opened
+was failing due to missing "Obfuscating tmp/sos-test-unicode.txt" log messages.
+
+Assisted-by: goose <https://github.com/aaifoundation/goose>
+Signed-off-by: Arif Ali <arif-ali@ubuntu.com>
+
+Forwarded: not-needed
+Origin: upstream, https://github.com/sosreport/sos/commit/2d2a99b88f022278a435f9b1a62fb036cbd31980
+---
+ sos/cleaner/__init__.py | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/sos/cleaner/__init__.py b/sos/cleaner/__init__.py
+index 6005d89..ad33b5c 100644
+--- a/sos/cleaner/__init__.py
++++ b/sos/cleaner/__init__.py
+@@ -21,6 +21,14 @@ import time
+ from datetime import datetime
+ from pwd import getpwuid
+ 
++# Set multiprocessing start method to 'fork' to ensure proper logging inheritance
++# This is particularly important in Python 3.14+ where the default changed to 'forkserver'
++try:
++    multiprocessing.set_start_method('fork', force=True)
++except RuntimeError:
++    # Start method already set, which is fine
++    pass
++
+ import sos.cleaner.preppers
+ 
+ from sos import __version__

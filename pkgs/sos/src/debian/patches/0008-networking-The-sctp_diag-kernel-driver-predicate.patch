@@ -1,0 +1,28 @@
+From: Arif Ali <arif-ali@ubuntu.com>
+Date: Fri, 20 Nov 2026 17:32:05 +0000
+Subject: [PATCH] [networking] The sctp_diag kernel driver predicate
+
+In some scenarios on Debian, it may load the sctp_diag driver. We add
+that to the list of predicates.
+
+Signed-off-by: Arif Ali <arif-ali@ubuntu.com>
+
+Forwarded: not-needed
+Origin: upstream, https://github.com/sosreport/sos/pull/4608/changes/f31817bd63f6701844e2c27e8297c0080003406b
+---
+ sos/report/plugins/networking.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/sos/report/plugins/networking.py b/sos/report/plugins/networking.py
+index 1c2a8cae..4d50cbbf 100644
+--- a/sos/report/plugins/networking.py
++++ b/sos/report/plugins/networking.py
+@@ -358,7 +358,7 @@ class UbuntuNetworking(Networking, UbuntuPlugin, DebianPlugin):
+             self.ss_kmods = common_ss_kmods + ['xsk_diag']
+         elif (isinstance(self.policy, DebianPolicy) and
+                 self.policy.dist_version() >= 13):
+-            self.ss_kmods = common_ss_kmods + ['vsock_diag']
++            self.ss_kmods = common_ss_kmods + ['vsock_diag', 'sctp_diag']
+ 
+         super().setup()
+ 
