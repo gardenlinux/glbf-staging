@@ -1,0 +1,55 @@
+From: Thomas Goirand <zigo@debian.org>
+Date: Mon, 16 Oct 2017 22:11:38 +0000
+Subject: Fix message when a local is missing.
+
+---
+ tools/Z99-cloud-locale-test.sh | 37 ++++---------------------------------
+ 1 file changed, 4 insertions(+), 33 deletions(-)
+
+Index: cloud-init/tools/Z99-cloud-locale-test.sh
+===================================================================
+--- cloud-init.orig/tools/Z99-cloud-locale-test.sh
++++ cloud-init/tools/Z99-cloud-locale-test.sh
+@@ -57,38 +57,10 @@ locale_warn() {
+     printf " This can affect your user experience significantly, including the\n"
+     printf " ability to manage packages. You may install the locales by running:\n\n"
+ 
+-    $_local bad invalid="" to_gen="" sfile="/usr/share/i18n/SUPPORTED"
+-    $_local local pkgs=""
+-    if [ -e "$sfile" ]; then
+-        for bad in ${bad_lcs}; do
+-            grep -q -i "${bad}" "$sfile" &&
+-                to_gen="${to_gen} ${bad}" ||
+-                invalid="${invalid} ${bad}"
+-        done
+-    else
+-        printf "  sudo apt-get install locales\n"
+-        to_gen=$bad_lcs
+-    fi
+-    to_gen=${to_gen# }
+-
+-    $_local pkgs=""
+-    for bad in ${to_gen}; do
+-        pkgs="${pkgs} language-pack-${bad%%_*}"
+-    done
+-    pkgs=${pkgs# }
+-
+-    if [ -n "${pkgs}" ]; then
+-        printf "   sudo apt-get install ${pkgs# }\n"
+-        printf "     or\n"
+-        printf "   sudo locale-gen ${to_gen# }\n"
+-        printf "\n"
+-    fi
+-    for bad in ${invalid}; do
+-        printf "WARNING: '${bad}' is an invalid locale\n"
+-    done
+-
+-    printf "To see all available language packs, run:\n"
+-    printf "   apt-cache search \"^language-pack-[a-z][a-z]$\"\n"
++    printf " sudo dpkg-reconfigure locales\n\n"
++    printf " and select the missing language. Alternatively, you can install the\n"
++    printf " locales-all package:\n\n"
++    printf " sudo apt-get install locales-all\n\n"
+     printf "To disable this message for all users, run:\n"
+     printf "   sudo touch /var/lib/cloud/instance/locale-check.skip\n"
+     printf "_____________________________________________________________________\n\n"
