@@ -1,0 +1,72 @@
+Source: python-cffi
+Section: python
+Maintainer: Debian Python Team <team+python@tracker.debian.org>
+Uploaders: Stefano Rivera <stefanor@debian.org>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-python3,
+ libffi-dev,
+ libpython3-all-dev,
+ pybuild-plugin-pyproject,
+ python3-all-dev:any,
+ python3-pycparser <!nocheck>,
+ python3-pytest <!nocheck>,
+ python3-setuptools,
+ virtualenv <!nocheck>
+Build-Depends-Indep:
+ dh-sequence-sphinxdoc <!nodoc>,
+ python3-sphinx <!nodoc>,
+Standards-Version: 4.7.4
+Homepage: https://cffi.readthedocs.org/
+Vcs-Git: https://salsa.debian.org/python-team/packages/python-cffi.git
+Vcs-Browser: https://salsa.debian.org/python-team/packages/python-cffi
+
+Package: python3-cffi
+Architecture: all
+Depends:
+ python3-cffi-backend (<< ${source:Version}+c),
+ python3-cffi-backend (>= ${source:Version}),
+ python3-setuptools,
+ ${misc:Depends},
+ ${python3:Depends}
+Suggests: python3-dev
+Description: Foreign Function Interface for Python 3 calling C code
+ Convenient and reliable way of calling C code from Python 3.
+ .
+ The aim of this project is to provide a convenient and reliable way of calling
+ C code from Python. It keeps Python logic in Python, and minimises the C
+ required. It is able to work at either the C API or ABI level, unlike most
+ other approaches, that only support the ABI level.
+ .
+ This package contains the necessary build and runtime support for cffi
+ modules.
+
+Package: python3-cffi-backend
+Architecture: any
+Depends: ${misc:Depends}, ${python3:Depends}, ${shlibs:Depends}
+Provides: ${cffi:Provides}
+Multi-Arch: same
+Description: Foreign Function Interface for Python 3 calling C code - runtime
+ Convenient and reliable way of calling C code from Python 3.
+ .
+ The aim of this project is to provide a convenient and reliable way of calling
+ C code from Python. It keeps Python logic in Python, and minimises the C
+ required. It is able to work at either the C API or ABI level, unlike most
+ other approaches, that only support the ABI level.
+ .
+ This package contains the runtime support for pre-built cffi modules.
+
+Package: python-cffi-doc
+Architecture: all
+Section: doc
+Depends: ${misc:Depends}, ${sphinxdoc:Depends}
+Multi-Arch: foreign
+Description: Foreign Function Interface for Python calling C code - documentation
+ Convenient and reliable way of calling C code from Python.
+ .
+ The aim of this project is to provide a convenient and reliable way of calling
+ C code from Python. It keeps Python logic in Python, and minimises the C
+ required. It is able to work at either the C API or ABI level, unlike most
+ other approaches, that only support the ABI level.
+ .
+ This package contains the developer documentation for cffi.
