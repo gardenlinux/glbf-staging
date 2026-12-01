@@ -1,0 +1,413 @@
+wheel (0.48.0-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Stefano Rivera <stefanor@debian.org>  Tue, 10 Nov 2026 16:59:30 +0000
+
+wheel (0.47.0-2) unstable; urgency=medium
+
+  * Team upload.
+  * Build-depends on python3-flit instead of the whole 'flit' toolbox
+  * Rewrite d/watch in v5 format
+  * Use declarative dh-sequence-python3 dependency
+
+ -- Alexandre Detiste <tchet@debian.org>  Sat, 26 Sep 2026 19:04:28 +0200
+
+wheel (0.47.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh patches.
+  * Bump Standards-Version to 4.7.4, no changes needed.
+
+ -- Stefano Rivera <stefanor@debian.org>  Fri, 24 Apr 2026 17:21:21 -0400
+
+wheel (0.46.3-2) unstable; urgency=medium
+
+  * Team upload.
+
+  [ Stefano Rivera ]
+  * Bump copyright years.
+
+  [ Helmut Grohne ]
+  * Mark all packages Multi-Arch: foreign (closes: #1124771).
+
+ -- Colin Watson <cjwatson@debian.org>  Wed, 11 Feb 2026 12:27:46 +0000
+
+wheel (0.46.3-1) unstable; urgency=medium
+
+  * New upstream release.
+    - Fixes CVE-2026-24049, potentially altering permissions of files outside
+      the destination tree, given malicious wheels. (Closes: #1126274)
+  * Refresh patches.
+  * Bump Standards-Version to 4.7.3, dropping Priority: optional.
+  * Drop Rules-Requires-Root: no, no longer needed.
+  * Patch: Support packaging 25 in tests.
+
+ -- Stefano Rivera <stefanor@debian.org>  Tue, 03 Feb 2026 19:07:11 -0400
+
+wheel (0.46.1-2) unstable; urgency=medium
+
+  * Actually upload to unstable.
+
+ -- Stefano Rivera <stefanor@debian.org>  Sat, 12 Apr 2025 18:38:59 -0400
+
+wheel (0.46.1-1) experimental; urgency=medium
+
+  * New upstream point release.
+  * Upload to unstable.
+  * python3-wheel-whl: Depend on python3-packaging-whl, until we can retire
+    both of these binary packages.
+
+ -- Stefano Rivera <stefanor@debian.org>  Sat, 12 Apr 2025 17:59:42 -0400
+
+wheel (0.46.0-1) experimental; urgency=medium
+
+  * New upstream release.
+  * Drop patch skip-macos-tests, superseded upstream.
+  * Bump Standards-Version to 4.7.2, no changes needed.
+  * Update copyright.
+  * Build-Depend on python3-packaging, it's no longer vendored.
+  * Bump python3-setuptools Build-Depends.
+    - Upload to experimental, as python3-setuptools (>=77) is not available in
+      unstable, yet.
+  * Patch: Run tox commands via {envpython}.
+
+ -- Stefano Rivera <stefanor@debian.org>  Sat, 05 Apr 2025 18:24:08 -0400
+
+wheel (0.45.1-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Stefano Rivera <stefanor@debian.org>  Sat, 23 Nov 2024 17:00:19 +0100
+
+wheel (0.45.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh patches.
+
+ -- Stefano Rivera <stefanor@debian.org>  Fri, 15 Nov 2024 09:32:45 +0100
+
+wheel (0.44.0-2) unstable; urgency=medium
+
+  * Add missing Build-Depends on python3-setuptools, required for tests.
+  * Bump Standards-Version to 4.7.0, no changes needed.
+  * Bump copyright years.
+
+ -- Stefano Rivera <stefanor@debian.org>  Thu, 05 Sep 2024 12:00:50 +0200
+
+wheel (0.44.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh patches.
+
+ -- Stefano Rivera <stefanor@debian.org>  Mon, 12 Aug 2024 10:59:40 +0200
+
+wheel (0.43.0-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Stefano Rivera <stefanor@debian.org>  Wed, 13 Mar 2024 09:54:40 -0400
+
+wheel (0.42.0-2) unstable; urgency=medium
+
+  * Drop Depends on python3-distutils, no longer required.
+
+ -- Stefano Rivera <stefanor@debian.org>  Tue, 05 Mar 2024 09:16:51 -0400
+
+wheel (0.42.0-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Stefano Rivera <stefanor@debian.org>  Wed, 29 Nov 2023 17:27:17 +0000
+
+wheel (0.41.2-1) unstable; urgency=medium
+
+  * New upstream point release.
+
+ -- Stefano Rivera <stefanor@debian.org>  Fri, 22 Sep 2023 22:40:48 +0530
+
+wheel (0.41.0-2) unstable; urgency=medium
+
+  * Upload to unstable.
+
+ -- Stefano Rivera <stefanor@debian.org>  Wed, 02 Aug 2023 18:04:16 +0200
+
+wheel (0.41.0-1) experimental; urgency=medium
+
+  * New upstream release.
+  * Revert tox 4 workarounds, dh-python now supports it.
+  * Bump dh-python Build-Depends, the version we need is still only in
+    experimental.
+
+ -- Stefano Rivera <stefanor@debian.org>  Sun, 30 Jul 2023 14:28:15 +0200
+
+wheel (0.40.0-2) experimental; urgency=medium
+
+  * Correctly clean. (Closes: #1034079)
+
+ -- Stefano Rivera <stefanor@debian.org>  Tue, 11 Apr 2023 14:11:59 -0400
+
+wheel (0.40.0-1) experimental; urgency=medium
+
+  * New upstream release.
+  * Drop patch sphinx-manpage, superseded upstream.
+  * Migrate to pybuild-plugin-pyproject, upstream is using flit.
+  * Drop reproducible sphinx tweaks in debian/rules, it's now reproducible out
+    of the box.
+  * Bump tox Build-Dep, following upstream.
+  * Use pybuild --test-custom to drive tox, because we don't have a tox.ini.
+  * Use --installpkg to get around tox 4 requiring isolated builds.
+  * Update copyright (packaging is now vendored).
+  * Bump Standards-Version to 4.6.2, no changes needed.
+
+ -- Stefano Rivera <stefanor@debian.org>  Sun, 26 Mar 2023 11:07:48 -0400
+
+wheel (0.38.4-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Drop patch docs-version-parser, superseded upstream.
+
+ -- Stefano Rivera <stefanor@debian.org>  Thu, 10 Nov 2022 12:24:48 +0200
+
+wheel (0.38.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Refresh patches.
+  * Python 2.7 support was dropped, drop the provide.
+  * The wheel filename has changed, drop the breaks+replaces.
+  * Patch: Fix the documentation build version parser.
+
+ -- Stefano Rivera <stefanor@debian.org>  Tue, 01 Nov 2022 15:17:01 +0200
+
+wheel (0.37.1-5) unstable; urgency=medium
+
+  * Prefer execute_after to overrides in debian/rules.
+  * Support the nodoc and nocheck build profiles.
+
+ -- Stefano Rivera <stefanor@debian.org>  Tue, 18 Oct 2022 18:26:21 +0200
+
+wheel (0.37.1-4) unstable; urgency=medium
+
+  [ Debian Janitor ]
+  * Bump debhelper from old 12 to 13.
+  * Apply multi-arch hints. + python3-wheel-whl: Add Multi-Arch: foreign.
+
+ -- Jelmer Vernooĳ <jelmer@debian.org>  Sun, 16 Oct 2022 18:16:15 +0100
+
+wheel (0.37.1-3) unstable; urgency=medium
+
+  * Team upload
+
+  [ Scott Kitterman ]
+  * Add d/s/lintian-overrides for build-depends-on-python-dev-with-no-arch-any
+    since -dev packages are needed for tests
+
+  [ Emanuele Rocca ]
+  * Add PYTHONPATH to `python3 setup.py bdist_wheel` in d/rules to fix FTBFS
+    (Closes: #1019994)
+  * Update Standards-Version to 4.6.1
+
+ -- Emanuele Rocca <ema@debian.org>  Sat, 24 Sep 2022 13:33:06 +0200
+
+wheel (0.37.1-2) unstable; urgency=medium
+
+  * Source-only upload.
+
+ -- Stefano Rivera <stefanor@debian.org>  Wed, 12 Jan 2022 19:39:47 -0400
+
+wheel (0.37.1-1) unstable; urgency=medium
+
+  [ Stefano Rivera ]
+  * New upstream release.
+  * Add myself as an uploader.
+  * Update copyright.
+  * Bump Standards-Version to 4.6.0, no changes needed.
+  * Bump watch format to 4.
+  * Build upstream's RST manpage with Sphinx (requiring a patch).
+  * Run tests at build time with tox.
+    - Patch: Skip MacOS tests.
+  * Run test suite as an autopkgtest.
+  * Mark existing autopkgtests as allow-stderr, due to deprecation warning
+    emitted by newer setuptools. (Closes: #1002533)
+  * Explicitly depend on python3-distutils (Closes: #1003150)
+  * Extend upstream metadata.
+  * Build a python3-wheel-whl package. (Closes: #1003573)
+
+  [ Ondřej Nový ]
+  * d/control: Update Maintainer field with new Debian Python Team
+    contact address.
+  * d/control: Update Vcs-* fields with new Debian Python Team Salsa
+    layout.
+
+  [ Debian Janitor ]
+  * Remove MIA uploader Barry Warsaw <barry@debian.org>. Closes: #970183
+
+ -- Stefano Rivera <stefanor@debian.org>  Wed, 12 Jan 2022 13:29:30 -0400
+
+wheel (0.34.2-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release 0.34.2.
+  * Update Standards-Version to 4.5.0 (no changes).
+
+ -- Nicolas Dandrimont <olasd@debian.org>  Fri, 20 Mar 2020 19:36:29 +0100
+
+wheel (0.33.6-3) unstable; urgency=medium
+
+  [ Debian Janitor ]
+  * Set upstream metadata fields: Bug-Database, Bug-Submit, Repository,
+    Repository-Browse.
+
+  [ Dmitry Shachnev ]
+  * Update Homepage, upstream moved from BitBucket to GitHub.
+  * Drop python-keyring, python-keyrings.alt and python-xdg Recommends.
+    They were needed for signing and verifying features that were removed
+    in wheel 0.32.0.
+
+  [ Sandro Tosi ]
+  * Drop python2 support; Closes: #938819
+
+ -- Sandro Tosi <morph@debian.org>  Mon, 16 Mar 2020 00:51:23 -0400
+
+wheel (0.33.6-2) unstable; urgency=medium
+
+  * Team upload.
+  * Use /usr/bin/python2 for autopkgtests (Closes: #944342)
+
+ -- Nicolas Dandrimont <olasd@debian.org>  Tue, 19 Nov 2019 18:57:35 +0100
+
+wheel (0.33.6-1) unstable; urgency=medium
+
+  * Team upload.
+
+  [ Nicolas Dandrimont ]
+  * New upstream release
+  * Use Rules-Requires-Root: no
+  * Bump standards version to 4.4.1
+  * Use debhelper compat 12
+  * Use /usr/share/dpkg/pkg-info.mk instead of parsing dpkg-
+    parsechangelog
+  * Deduplicate short package descriptions
+
+  [ Ondřej Nový ]
+  * Use debhelper-compat instead of debian/compat.
+
+ -- Nicolas Dandrimont <olasd@debian.org>  Thu, 17 Oct 2019 15:24:20 +0200
+
+wheel (0.32.3-2) unstable; urgency=medium
+
+  * Team upload
+
+  [ Ondřej Nový ]
+  * Use 'python3 -m sphinx' instead of sphinx-build for building docs.
+
+  [ Andreas Tille ]
+  * Upstream removed dir wheel/test - thus removing part of autopkgtest
+    relying on that dir
+    Closes: #915013
+  * Standards-Version: 4.3.0
+
+ -- Andreas Tille <tille@debian.org>  Fri, 08 Feb 2019 07:55:06 +0100
+
+wheel (0.32.3-1) unstable; urgency=medium
+
+  * Team upload
+
+  [ Barry Warsaw ]
+  * d/control: Put DPMT in Maintainers and myself in Uploaders.
+
+  [ Ondřej Nový ]
+  * d/control: Set Vcs-* to salsa.debian.org
+  * d/copyright: Use https protocol in Format field
+  * d/watch: Use https protocol
+  * d/control: Remove ancient X-Python-Version field
+  * d/control: Remove ancient X-Python3-Version field
+  * Convert git repository from git-dpm to gbp layout
+  * d/tests: Use AUTOPKGTEST_TMP instead of ADTTMP
+
+  [ Andreas Tille ]
+  * debhelper 11
+  * Point Vcs fields to salsa.debian.org
+  * Standards-Version: 4.2.1
+  * Fix maintainer field
+  * Build-Depends: python3-sphinx
+
+ -- Andreas Tille <tille@debian.org>  Wed, 28 Nov 2018 16:09:39 +0100
+
+wheel (0.29.0-2) unstable; urgency=medium
+
+  * d/patches/reproducible-builds.patch: Added to sort Requires-Dist
+    headers into a deterministic order.  Given by Chris Lamb.
+    (Closes: #845325)
+  * d/control:
+    - Bump Standards-Version to 3.9.8 with no other changes necessary.
+    - Add Recommends for python{,3}-keyring, python{,3}-keyrings.alt, and
+      python{,3}-xdg for signature/keyring support.
+  * d/tests/control: Add additional Depends for pytest commands.
+  * wrap-and-sort -at
+
+ -- Barry Warsaw <barry@debian.org>  Thu, 01 Dec 2016 11:04:31 -0500
+
+wheel (0.29.0-1) unstable; urgency=medium
+
+  * New upstream release.  (Closes: #813992)
+  * d/control:
+    - Bump Standards-Version to 3.9.7 with no other changes necessary.
+    - Remove XS-Testsuite field; it's no longer needed.
+    - Use https: URL in Vcs-Git field.
+  * d/rules: Don't explicitly remove the python3.Y/*.egg-info directory.
+  * d/patches/reproducible-whls.diff: Drop; applied upstream.
+
+ -- Barry Warsaw <barry@debian.org>  Wed, 24 Feb 2016 14:44:18 -0500
+
+wheel (0.26.0-1) unstable; urgency=medium
+
+  * New upstream release.
+  * d/patches/python35-support.patch: Removed; applied upstream.
+  * d/patches/reproducible-whls.diff:
+    - Update patch to use $SOURCE_DATE_EPOCH instead of $WHEEL_FORCE_TIMESTAMP.
+      (Closes: #795942)
+    - Use time.gmtime() instead of .localtime() to avoid timezone issues.
+      (Closes: #789981)
+  * d/rules: The test suite requires an installed package, so defer this
+    to DEP-8 tests.  (Closes: #796520)
+  * d/tests/control: Add two tests of the package's test suite.
+  * d/control: Now that the test suite isn't run at package build time,
+    remove the Build-Depends on python-pytest and python3-pytest.
+  * wrap-and-sort
+
+ -- Barry Warsaw <barry@debian.org>  Thu, 01 Oct 2015 19:21:50 -0400
+
+wheel (0.24.0-3) unstable; urgency=medium
+
+  * d/patches/python35-support.patch: Fix a bug on Python 3.5.
+
+ -- Barry Warsaw <barry@debian.org>  Wed, 24 Jun 2015 09:51:36 -0400
+
+wheel (0.24.0-2) unstable; urgency=medium
+
+  * d/control:
+    - Bump Standards-Version with no other changes necessary.
+    - Add XS-Testsuite header for DEP-8 tests.
+  * d/rules:
+    - Add commented out DH_VERBOSE setting.
+    - Override the manpage date for reproducible builds. (Closes: #782405)
+  * d/patch/reproducible-whls.diff: Add based on initial contribution
+    from Reiner Herrmann, with further refinements by Barry Warsaw based
+    on upstream pull request review.  (Closes: #776026)
+  * d/watch: Use the pypi.debian.net redirector.
+  * d/tests: Add smoke and reproducible .whl file DEP-8 tests.
+
+ -- Barry Warsaw <barry@debian.org>  Fri, 12 Jun 2015 14:14:29 -0400
+
+wheel (0.24.0-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Barry Warsaw <barry@debian.org>  Sun, 13 Jul 2014 13:17:07 -0400
+
+wheel (0.23.0-1) unstable; urgency=medium
+
+  * Initial release. (Closes: #745673)
+
+ -- Barry Warsaw <barry@debian.org>  Mon, 05 May 2014 18:02:18 -0400
