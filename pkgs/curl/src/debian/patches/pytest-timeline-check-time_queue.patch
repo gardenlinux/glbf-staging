@@ -1,0 +1,35 @@
+From: Stefan Eissing <stefan@eissing.org>
+Date: Wed, 21 Oct 2026 11:34:25 +0200
+Subject: pytest: timeline check time_queue
+
+Sometimes, the variable `time_queue` is reported as 0 in CI. This seems
+possible, depending on clock and execution. So accomodate out timeline
+checks for that.
+
+Example: https://github.com/curl/curl/actions/runs/39573936369/job/119134823378?pr=23504
+
+Closes #23531
+
+Origin: upstream, https://github.com/curl/curl/commit/82be2bbded0c043b2b225ca97922da1ce874c5f3
+Last-Update: 2026-11-12
+---
+ tests/http/testenv/curl.py | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/tests/http/testenv/curl.py b/tests/http/testenv/curl.py
+index 9b7f782..3809723 100644
+--- a/tests/http/testenv/curl.py
++++ b/tests/http/testenv/curl.py
+@@ -575,7 +575,11 @@ class ExecResult:
+         seen_tl = sorted(ref_tl, key=cmp_to_key(cmp_ts))
+         assert seen_tl == ref_tl, f'timeline {idx}: {[f"{ts}: {s[ts]}" for ts in seen_tl]}\n{self.dump_logs()}'
+         for key in somewhere_keys:
+-            self.check_stat_positive(s, idx, key)
++            if key == 'time_queue':
++                # time_queue is a bastard and sometimes in CI it is reported as 0
++                self.check_stat_positive_or_0(s, idx, key)
++            else:
++                self.check_stat_positive(s, idx, key)
+             assert s[key] <= s['time_total']
+ 
+     def dump_logs(self):
