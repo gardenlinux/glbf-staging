@@ -1,0 +1,35 @@
+From: Stefano Rivera <stefanor@debian.org>
+Date: Sat, 4 Nov 2023 18:59:01 +0200
+Subject: Use virtualenvs' bundled wheel and setuptools
+
+We can't install it from the Internet in our builds, without Internet
+access.
+
+Bug-Debian: https://bugs.debian.org/1055337
+---
+ testing/cffi0/test_zintegration.py | 14 +-------------
+ 1 file changed, 1 insertion(+), 13 deletions(-)
+
+--- a/testing/cffi0/test_zintegration.py
++++ b/testing/cffi0/test_zintegration.py
+@@ -23,19 +23,9 @@
+             #'--never-download', <= could be added, but causes failures
+             # in random cases on random machines
+                                '-p', os.path.abspath(sys.executable),
++                               '--wheel=bundle', '--setuptools=bundle',
+                                str(tmpdir)])
+ 
+-        # Newer venv/virtualenv no longer include setuptools by default, which
+-        # breaks a number of these tests; ensure they're always present
+-        subprocess.check_call([
+-            str(tmpdir / 'bin/python'),
+-            '-m',
+-            'pip',
+-            'install',
+-            'setuptools',
+-            '--upgrade'
+-        ])
+-
+     except OSError as e:
+         pytest.skip("Cannot execute virtualenv: %s" % (e,))
+ 
