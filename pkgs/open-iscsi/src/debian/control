@@ -1,0 +1,162 @@
+Source: open-iscsi
+Section: net
+Priority: optional
+Maintainer: Debian iSCSI Maintainers <open-iscsi@packages.debian.org>
+Uploaders:
+ Ritesh Raj Sarraf <rrs@debian.org>,
+ Chris Hofstaedtler <zeha@debian.org>,
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-exec,
+ bison,
+ bzip2,
+ flex,
+ libisns-dev,
+ libkmod-dev,
+ libmount-dev,
+ libssl-dev,
+ libsystemd-dev,
+ meson,
+ pkgconf,
+Standards-Version: 4.5.1
+Vcs-Git: https://salsa.debian.org/linux-blocks-team/open-iscsi.git
+Vcs-Browser: https://salsa.debian.org/linux-blocks-team/open-iscsi
+Homepage: https://www.open-iscsi.com/
+Rules-Requires-Root: no
+X-Style: black
+
+Package: open-iscsi
+Architecture: linux-any
+Multi-Arch: foreign
+Depends:
+ libopeniscsiusr (= ${binary:Version}),
+ procps,
+ udev,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ ${busybox:Recommends},
+ ${finalrd:Recommends},
+Pre-Depends:
+ debconf | debconf-2.0,
+Description: iSCSI initiator tools
+ The Open-iSCSI project is a high-performance, transport independent,
+ multi-platform implementation of RFC3720 iSCSI.
+ .
+ Open-iSCSI is partitioned into user and kernel parts.
+ .
+ The kernel portion of Open-iSCSI is a from-scratch code
+ licensed under GPL. The kernel part implements iSCSI data path
+ (that is, iSCSI Read and iSCSI Write), and consists of three
+ loadable modules: scsi_transport_iscsi.ko, libiscsi.ko and iscsi_tcp.ko.
+ .
+ User space contains the entire control plane: configuration
+ manager, iSCSI Discovery, Login and Logout processing,
+ connection-level error processing, Nop-In and Nop-Out handling,
+ and (in the future:) Text processing, iSNS, SLP, Radius, etc.
+ .
+ The user space Open-iSCSI consists of a daemon process called
+ iscsid, and a management utility iscsiadm.
+ .
+ This package includes a daemon, iscsid, and a management utility,
+ iscsiadm.
+
+Package: libopeniscsiusr
+Architecture: linux-any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Enhances:
+ open-iscsi,
+Description: iSCSI userspace library
+ The Open-iSCSI project is a high-performance, transport independent,
+ multi-platform implementation of RFC3720 iSCSI.
+ .
+ Open-iSCSI is partitioned into user and kernel parts.
+ .
+ The kernel portion of Open-iSCSI is a from-scratch code
+ licensed under GPL. The kernel part implements iSCSI data path
+ (that is, iSCSI Read and iSCSI Write), and consists of three
+ loadable modules: scsi_transport_iscsi.ko, libiscsi.ko and iscsi_tcp.ko.
+ .
+ User space contains the entire control plane: configuration
+ manager, iSCSI Discovery, Login and Logout processing,
+ connection-level error processing, Nop-In and Nop-Out handling,
+ and (in the future:) Text processing, iSNS, SLP, Radius, etc.
+ .
+ The user space Open-iSCSI consists of a daemon process called
+ iscsid, and a management utility iscsiadm.
+ .
+ This package contains the iSCSI userspace library.
+
+Package: libopeniscsiusr-dev
+Architecture: all
+Depends:
+ libopeniscsiusr (>= ${source:Version}),
+ ${misc:Depends},
+Enhances:
+ open-iscsi,
+Description: iSCSI userspace library headers
+ The Open-iSCSI project is a high-performance, transport independent,
+ multi-platform implementation of RFC3720 iSCSI.
+ .
+ Open-iSCSI is partitioned into user and kernel parts.
+ .
+ The kernel portion of Open-iSCSI is a from-scratch code
+ licensed under GPL. The kernel part implements iSCSI data path
+ (that is, iSCSI Read and iSCSI Write), and consists of three
+ loadable modules: scsi_transport_iscsi.ko, libiscsi.ko and iscsi_tcp.ko.
+ .
+ User space contains the entire control plane: configuration
+ manager, iSCSI Discovery, Login and Logout processing,
+ connection-level error processing, Nop-In and Nop-Out handling,
+ and (in the future:) Text processing, iSNS, SLP, Radius, etc.
+ .
+ The user space Open-iSCSI consists of a daemon process called
+ iscsid, and a management utility iscsiadm.
+ .
+ This package contains the iSCSI userspace library headers.
+
+Package: iscsiuio
+Architecture: linux-any
+Multi-Arch: foreign
+Depends:
+ libopeniscsiusr (= ${binary:Version}),
+ udev,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Enhances:
+ open-iscsi,
+Description: iSCSI offloading daemon for QLogic devices
+ The Open-iSCSI project is a high-performance, transport independent,
+ multi-platform implementation of RFC3720 iSCSI.
+ .
+ This tool is to be used in conjunction with the QLogic NetXtreme II Linux
+ driver (Kernel module name: 'bnx2' and 'bnx2x'), QLogic CNIC driver,
+ and the QLogic iSCSI driver (Kernel module name: 'bnx2i').
+ .
+ This user space tool is used in conjunction with the following
+ QLogic Network Controllers:
+   bnx2:  BCM5706, BCM5708, BCM5709 devices
+   bnx2x: BCM57710, BCM57711, BCM57711E, BCM57712, BCM57712E,
+          BCM57800, BCM57810, BCM57840 devices
+ .
+ This utility will provide the ARP and DHCP functionality for the iSCSI
+ offload. The communication to the driver is done via Userspace I/O (Kernel
+ module name 'uio').
+ .
+ This package is required to offload iSCSI onto these devices.
+
+Package: open-iscsi-udeb
+Architecture: linux-any
+Section: debian-installer
+Package-Type: udeb
+Depends:
+ scsi-modules,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: Configure iSCSI
+ The Open-iSCSI project is a high-performance, transport independent,
+ multi-platform implementation of RFC3720 iSCSI.
+ .
+ This is the minimal package (udeb) used by debian-installer.

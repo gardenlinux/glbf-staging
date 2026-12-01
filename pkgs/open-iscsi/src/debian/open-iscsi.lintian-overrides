@@ -1,0 +1,8 @@
+# uses systemctl only for is-active
+open-iscsi: maintainer-script-calls-systemctl [postinst:*]
+
+# error template, restart failure only detectable after restart in postinst
+open-iscsi: postinst-uses-db-input [postinst:*]
+
+# deliberately detailed data-loss warning
+open-iscsi: too-long-extended-description-in-templates open-iscsi/remove_even_with_active_sessions [templates:*]
