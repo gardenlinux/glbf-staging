@@ -1,0 +1,8 @@
+#!/bin/sh
+
+set -e
+
+base64 -d test/testdata/elf-NetBSD-x86_64-echo.gz.b64 | gunzip >test/testdata/elf-NetBSD-x86_64-echo
+
+export LC_ALL=en_US.UTF-8
+python3 test/python_magic_test.py
