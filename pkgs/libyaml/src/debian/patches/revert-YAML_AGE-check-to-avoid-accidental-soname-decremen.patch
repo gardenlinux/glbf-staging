@@ -1,0 +1,22 @@
+From: Florian Ernst <florian_ernst@gmx.net>
+Date: Sun, 22 Nov 2026 08:48:34 +0100
+Subject: revert YAML_AGE check to avoid accidental soname decrement
+
+Cf. https://github.com/yaml/libyaml/issues/374
+---
+ configure.ac | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index 340c062..c01c58e 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -20,7 +20,7 @@ m4_define([YAML_BUGS], [https://github.com/yaml/libyaml/issues/new])
+ m4_define([YAML_RELEASE], 0)
+ m4_define([YAML_CURRENT], 2)
+ m4_define([YAML_REVISION], 10)
+-m4_define([YAML_AGE], 1)
++m4_define([YAML_AGE], 0)
+ 
+ # Initialize autoconf & automake.
+ AC_PREREQ(2.59)
