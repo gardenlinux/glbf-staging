@@ -1,0 +1,20 @@
+Description: rename save and restore scripts
+Forwarded: not-needed
+From: Debian Netfilter Packaging Team
+ <team+pkg-netfilter-team@tracker.debian.org>
+Last-Update: 2024-11-24
+
+--- a/Makefile
++++ b/Makefile
+@@ -47,9 +47,9 @@
+ .PHONY: scripts
+ scripts: arptables-save arptables-restore
+ 	cat arptables-save | sed 's/__EXEC_PATH__/$(tmp1)/g' > arptables-save_
+-	install -m 0755 arptables-save_ $(DESTDIR)$(BINDIR)/arptables-save
++	install -m 0755 arptables-save_ $(DESTDIR)$(BINDIR)/arptables-legacy-save
+ 	cat arptables-restore | sed 's/__EXEC_PATH__/$(tmp1)/g' > arptables-restore_
+-	install -m 0755 arptables-restore_ $(DESTDIR)$(BINDIR)/arptables-restore
++	install -m 0755 arptables-restore_ $(DESTDIR)$(BINDIR)/arptables-legacy-restore
+ 	rm -f arptables-save_ arptables-restore_
+ 
+ .PHONY: install-man
