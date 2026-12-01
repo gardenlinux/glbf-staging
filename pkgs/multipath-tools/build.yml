@@ -1,0 +1,10 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck]
+runtime_depends:
+  libmpathcmd0: [glibc:libc6]
+  libmpathvalid0: [multipath-tools:libmultipath0, multipath-tools:libmpathcmd0, glibc:libc6]
+  libmpathpersist0: [multipath-tools:libmultipath0, multipath-tools:libmpathcmd0, lvm2:libdevmapper1.02.1, glibc:libc6]
+  libmultipath0: [multipath-tools:libmpathcmd0, lvm2:libdevmapper1.02.1, systemd:libudev1, systemd:libsystemd0, libaio:libaio1t64, liburcu:liburcu8t64, json-c:libjson-c5, util-linux:libmount1, glibc:libc6]
+  kpartx: [lvm2:libdevmapper1.02.1, systemd:udev, glibc:libc6]
+  multipath-tools: [multipath-tools:libmultipath0, multipath-tools:libmpathcmd0, multipath-tools:libmpathpersist0, multipath-tools:kpartx, systemd:systemd, systemd:udev, libedit:libedit2, lvm2:libdevmapper1.02.1, systemd:libudev1, systemd:libsystemd0, libaio:libaio1t64, liburcu:liburcu8t64, json-c:libjson-c5, util-linux:libmount1, glibc:libc6]
