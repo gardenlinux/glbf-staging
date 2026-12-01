@@ -5,7 +5,14 @@
 #
 set -e
 
-. /usr/share/debconf/confmodule
+# glbf: no debconf in minimal rootfs; stub db_* so ${RET:-default} uses defaults
+db_get() { RET=''; }
+db_set() { :; }
+db_capb() { :; }
+db_stop() { :; }
+db_input() { :; }
+db_go() { :; }
+db_subst() { :; }
 
 case "${1:-}" in
   configure|reconfigure)
