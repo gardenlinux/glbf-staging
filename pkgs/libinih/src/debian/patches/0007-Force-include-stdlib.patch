@@ -1,0 +1,29 @@
+From: yangfl <yangfl@users.noreply.github.com>
+Date: Tue, 25 Nov 2026 09:30:00 +0800
+Subject: [PATCH 7/8] Force include stdlib
+
+---
+ ini.c | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/ini.c b/ini.c
+--- a/ini.c
++++ b/ini.c
+@@ -22,7 +22,6 @@
+ 
+ #include "ini.h"
+ 
+-#if !INI_USE_STACK
+ #if INI_CUSTOM_ALLOCATOR
+ #include <stddef.h>
+ void* ini_malloc(size_t size);
+@@ -34,7 +33,6 @@
+ #define ini_free free
+ #define ini_realloc realloc
+ #endif
+-#endif
+ 
+ bool ini_allow_multiline = INI_ALLOW_MULTILINE;
+ bool ini_allow_bom = INI_ALLOW_BOM;
+-- 
+2.50.1

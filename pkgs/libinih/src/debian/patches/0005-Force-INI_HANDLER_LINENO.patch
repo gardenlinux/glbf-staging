@@ -1,0 +1,24 @@
+From 474819fe1ccd9721fa0a7b1e7f534c0cdd281e43 Mon Sep 17 00:00:00 2001
+From: yangfl <yangfl@users.noreply.github.com>
+Date: Sun, 14 Jun 2020 14:49:28 +0800
+Subject: [PATCH 5/8] Force INI_HANDLER_LINENO
+
+---
+ meson.build | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/meson.build b/meson.build
+index bbfbfff..e1e0900 100644
+--- a/meson.build
++++ b/meson.build
+@@ -13,6 +13,7 @@ extra_args = []
+ 
+ if distro_install
+     pkg = import('pkgconfig')
++    arg_static += ['-DINI_HANDLER_LINENO=1']
+ else
+     if not get_option('multi-line_entries')
+         arg_static += ['-DINI_ALLOW_MULTILINE=0']
+-- 
+2.50.1
+
