@@ -32,8 +32,8 @@ override_dh_auto_configure:
 	@echo "d/rules: running configure for wget"
 	dh_auto_configure -- \
 		--enable-ipv6 \
-		--with-ssl \
-		--with-libidn
+		--with-ssl=openssl \
+		--with-libidn --without-libpsl
 ifeq ($(BUILD_UDEB),1)
 	@echo "d/rules: will configure and build binary package wget-udeb"
 	@echo "d/rules: running configure for wget-udeb"
