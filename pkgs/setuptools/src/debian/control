@@ -1,0 +1,65 @@
+Source: setuptools
+Section: python
+Priority: optional
+Maintainer: Matthias Klose <doko@debian.org>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-python,
+ dh-sequence-sphinxdoc <!nodoc>,
+ furo <!nodoc>,
+ python3-all,
+ python3-doc <!nodoc>,
+ python3-alabaster <!nodoc>,
+ python3-sphinx <!nodoc>,
+ python3-sphinx-favicon <!nodoc>,
+ python3-sphinx-inline-tabs <!nodoc>,
+ python3-sphinx-notfound-page <!nodoc>,
+ python3-sphinx-reredirects <!nodoc>,
+ python3-sphinxcontrib-towncrier <!nodoc>,
+ python3-wheel
+#Build-Conflicts: python-setuptools, python3-setuptools, pypy-setuptools
+Standards-Version: 4.7.4
+Homepage: https://pypi.python.org/pypi/setuptools
+
+Package: python-setuptools-doc
+Architecture: all
+Multi-Arch: foreign
+Section: doc
+Depends: ${misc:Depends}, ${sphinxdoc:Depends}
+Description: Python Distutils Enhancements (documentation)
+ Extensions to the Python distutils for large or complex distributions.
+ The package contains the documentation in html format.
+
+Package: python3-setuptools
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ ${misc:Depends},
+ ${python3:Depends}
+Suggests: python-setuptools-doc
+Breaks: python3-wheel (<< 0.46.0), python3-pkg-resources (<< 82)
+Replaces: python3-pkg-resources (<< 82)
+Description: Python3 Distutils Enhancements
+ Extensions to the python-distutils for large or complex distributions.
+
+Package: python3-setuptools-whl
+Architecture: all
+Depends: ${misc:Depends}
+Breaks: python-pip-whl (<< 21.3.1+dfsg-2~)
+Replaces: python-pip-whl (<< 21.3.1+dfsg-2~)
+Description: Python Distutils Enhancements (wheel package)
+ Extensions to the python-distutils for large or complex distributions.
+ .
+ This is the support package for the PEP 427 wheel version of the package,
+ required for using setuptools inside a virtual environment.
+
+#Package: pypy-setuptools
+#Architecture: all
+#Multi-Arch: foreign
+#Depends:
+# pypy-pkg-resources (= ${binary:Version}),
+# ${misc:Depends},
+# ${pypy:Depends}
+#Suggests: python-setuptools-doc
+#Description: PyPy Distutils Enhancements
+# Extensions to the python-distutils for large or complex distributions.
