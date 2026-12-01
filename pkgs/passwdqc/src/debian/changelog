@@ -1,0 +1,182 @@
+passwdqc (2.1.0-2) unstable; urgency=medium
+
+  * Team upload
+  * Enable autopkgtest : Add necessary files to enable autopkgtest
+  * debian/tests: add autopkgtest exercising pam_passwdqc via PAM
+
+ -- Sahithi Akunuri <akunuri.sahithi@toshiba-tsip.com>  Sun, 28 Jun 2026 13:04:57 -0700
+
+passwdqc (2.1.0-1) unstable; urgency=medium
+
+  * New upstream version 2.1.0
+  * d/copyright: Update for latest release
+
+ -- Samuel Henrique <samueloph@debian.org>  Fri, 06 Mar 2026 21:13:53 -0800
+
+passwdqc (2.0.3-3) unstable; urgency=medium
+
+  * Team upload.
+  * Standards-Version: 4.7.2.
+  * Drop Rules-Requires-Root: no.
+  * Add B-D on libcrypt-dev.  Closes: #1107062.
+  * Bump debian/* copyright years.
+  * Use watch v5.
+
+ -- Simon Josefsson <simon@josefsson.org>  Thu, 13 Nov 2025 19:00:38 +0100
+
+passwdqc (2.0.3-2) unstable; urgency=medium
+
+  * d/rules, d/libpam-passwdqc.install:
+    - Install pam module in /usr/lib instead of /lib. (Closes: #1061715)
+  * d/copyright: Bump years.
+
+ -- Unit 193 <unit193@debian.org>  Tue, 12 Mar 2024 18:57:30 -0400
+
+passwdqc (2.0.3-1) unstable; urgency=medium
+
+  [ Debian Janitor ]
+  * Avoid explicitly specifying -Wl,--as-needed linker flag.
+
+  [ Unit 193 ]
+  * New upstream version 2.0.3.
+    - Changed enforce=users to support "chpasswd" PAM service in addition to
+      traditionally supported "passwd". (Closes: #1038719)
+  * d/copyright: Update years.
+  * d/libpasswdqc-dev.install: Install new pkg-config file.
+  * Update Standards-Version to 4.6.2.
+
+ -- Unit 193 <unit193@debian.org>  Tue, 27 Jun 2023 00:45:41 -0400
+
+passwdqc (2.0.2-1) unstable; urgency=medium
+
+  [ Samuel Henrique ]
+  * Add Salsa's CI configuration file
+
+  [ Unit 193 ]
+  * d/u/signing-key.asc, d/watch: Add and check upstream's signing key.
+  * New upstream version 2.0.2.
+  * d/control, d/libpasswdqc0.*: Follow soname change.
+  * d/control:
+    - Bump DH compat to 13.
+    - Update my email address.
+  * d/copyright: Update years and add myself.
+  * d/libpasswdqc1.symbols: Add new symbol and Build-Depends-Package field.
+  * d/libpasswdqc-dev.install: Install manpages from section 3.
+  * Update Standards-Version to 4.5.1.
+
+ -- Unit 193 <unit193@debian.org>  Wed, 11 Aug 2021 19:47:59 -0400
+
+passwdqc (1.4.0-1) unstable; urgency=medium
+
+  * Salvage package into Security Tools team. (Closes: #952662)
+  * Remove trailing whitespace.
+  * New upstream version 1.4.0.
+    - Drop patches applied upstream.
+    - With "non-unix", initialize the pw_dir field in fake_pw now that (since
+      passwdqc 1.1.3 in 2009) passwdqc_check.c uses that field.
+      Closes: #831356
+    - Clarified in the man pages that /etc/passwdqc.conf is not read unless
+      this suggested file location is specified with the config= option.
+      Closes: #774990
+  * d/compat, d/control:
+    - Drop d/compat in favor of debhelper-compat, bump to 12.
+  * d/control:
+    - Mark libpasswdqc-dev Architecture: any.
+    - Mark library packages Multi-Arch: same
+    - Add Samuel Henrique and myself to uploaders.
+    - Tighten libpasswdqc-dev's dependency on libpasswdqc0.
+    - Add Vcs-* fields.
+    - R³: no.
+  * d/control, d/copyright, d/watch: Use https where possible.
+  * d/copyright: Correct a couple license names.
+  * d/lib*.install: Update for multiarch locations.
+  * d/libpam-passwdqc.dirs, d/README.source: Drop.
+  * d/rules:
+    - Remove DH_OPTIONS export.
+    - Trim DEB_LDFLAGS_MAINT_APPEND to '-Wl,--as-needed'
+    - Include /usr/share/dpkg/default.mk
+    - Pack CFLAGS, CPPFLAGS and LDFLAGS into dh_auto_build. (Closes: #724278)
+    - Pack install directories into dh_auto_install.
+  * Include password-strength.txt in debian/ rather than patching it in.
+  * Update Standards-Version to 4.5.0.
+
+  [ Samuel Henrique ]
+  * Add gbp.conf
+
+ -- Unit 193 <unit193@ubuntu.com>  Sun, 29 Mar 2020 18:19:10 -0400
+
+passwdqc (1.3.0-1) unstable; urgency=low
+
+  * Set myself as maintainer. closes: #719106
+  * Update debian/watch.
+  * New upstream release.
+  * Update to standards version 3.9.4. closes: #676290
+  * Generate symbols
+
+ -- Jackson Doak <noskcaj@ubuntu.com>  Sat, 10 Aug 2013 07:34:51 +1000
+
+passwdqc (1.2.0-1) unstable; urgency=low
+
+  * New upstream release.
+  * Add snapshot of upstream's considerations of the default password strength
+    policy to /usr/share/doc/libpam-passwdqc/password-strength.txt.
+  * Bump Standards-Version to 3.8.4; no changes required.
+
+ -- martin f. krafft <madduck@debian.org>  Tue, 16 Mar 2010 15:06:40 +0100
+
+passwdqc (1.1.4-1) unstable; urgency=low
+
+  * Source package name change to follow upstream.
+  * New upstream release (closes: #310595).
+
+ -- martin f. krafft <madduck@debian.org>  Thu, 28 Jan 2010 14:20:11 +1300
+
+pam-passwdqc (1.0.5-1) unstable; urgency=low
+
+  * New upstream release (closes: #354534).
+  * Take over maintenance of this package (closes: #520815).
+  * Switch to dpkgv3 source format.
+  * Integrate with pam-auth-update (closes: #517967).
+  * Switch to using DH7 for packaging (closes: #437734).
+  * Add Vcs-* links to metadata.
+  * Add Homepage link to metadata.
+  * Bump Standards-Version to 3.8.3 without having to make changes.
+  * Use TopGit+quilt for packaging.
+
+ -- martin f. krafft <madduck@debian.org>  Thu, 28 Jan 2010 09:47:03 +1300
+
+pam-passwdqc (0.7.5-1) unstable; urgency=low
+
+  * New upstream release (closes: #286113)
+
+ -- Tollef Fog Heen <tfheen@debian.org>  Sat,  1 Jan 2005 21:55:00 +0100
+
+pam-passwdqc (0.7-5) unstable; urgency=low
+
+  * Link using gcc instead of ld (closes: #164319)
+
+ -- Tollef Fog Heen <tfheen@debian.org>  Thu, 17 Oct 2002 04:23:13 +0200
+
+pam-passwdqc (0.7-4) unstable; urgency=low
+
+  * Rename binary-dep to binary-arch.  Silly typo.  (closes: #164711)
+
+ -- Tollef Fog Heen <tfheen@debian.org>  Wed, 16 Oct 2002 01:32:03 +0200
+
+pam-passwdqc (0.7-3) unstable; urgency=low
+
+  * Retry upload, this time with full source.
+
+ -- Tollef Fog Heen <tfheen@debian.org>  Wed,  2 Oct 2002 08:02:25 +0200
+
+pam-passwdqc (0.7-2) unstable; urgency=low
+
+  * Included full copyright in copyright file.
+
+ -- Tollef Fog Heen <tfheen@debian.org>  Tue,  1 Oct 2002 10:37:30 +0200
+
+pam-passwdqc (0.7-1) unstable; urgency=low
+
+  * Initial packaging for Debian (closes: #138631)
+
+ -- Tollef Fog Heen <tfheen@debian.org>  Tue, 24 Sep 2002 17:15:33 +0200
