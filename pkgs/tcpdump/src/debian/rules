@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export DEB_CFLAGS_MAINT_APPEND = -D_FILE_OFFSET_BITS=64
+
+%:
+	dh $@ --without single-binary
+
+override_dh_auto_configure:
+	dh_auto_configure -- --with-crypto=yes --with-user=tcpdump
+
+override_dh_installdeb:
+	dh_apparmor --profile-name=usr.bin.tcpdump -ptcpdump
+	dh_installdeb
