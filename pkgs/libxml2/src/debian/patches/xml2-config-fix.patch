@@ -1,0 +1,37 @@
+Description: display dynamic linking information with --libs, not static
+ Don't bother about keeping support for the static variant, it's not needed
+ in debian directly.
+Author: Mattia Rizzolo <mattia@debian.org>
+Last-Update: 2020-02-23
+Bug-Debian: https://bugs.debian.org/952115
+
+--- a/xml2-config.in
++++ b/xml2-config.in
+@@ -16,8 +16,7 @@ Known values for OPTION are:
+ 
+   --prefix=DIR		change libxml prefix [default $prefix]
+   --exec-prefix=DIR	change libxml exec prefix [default $exec_prefix]
+-  --libs		print library linking information
+-                        add --dynamic to print only shared libraries
++  --libs		print library dynamic linking information
+   --cflags		print pre-processor and compiler flags
+   --modules		module support enabled
+   --help		display this help and exit
+@@ -82,16 +81,7 @@ while test $# -gt 0; do
+        	;;
+ 
+     --libs)
+-        if [ "$2" = "--dynamic" ]; then
+-            shift
+-            libs="@XML_LIBS@ @XML_PRIVATE_LIBS_NO_SHARED@"
+-        else
+-            libs="@XML_LIBS@ @XML_PRIVATE_LIBS@ @LIBS@"
+-        fi
+-
+-        if [ "@libdir@" != "/usr/lib" -a "@libdir@" != "/usr/lib64" ]; then
+-            libs="@XML_LIBDIR@ $libs"
+-        fi
++        libs="@XML_LIBS@"
+         ;;
+ 
+     *)
