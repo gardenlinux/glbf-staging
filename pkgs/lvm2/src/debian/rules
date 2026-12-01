@@ -48,8 +48,8 @@ define CONFARGS.deb
 	--enable-cmdlib
 	--enable-dmeventd
 	--enable-editline
-	--enable-lvmlockd-dlm
-	--enable-lvmlockd-sanlock
+	--disable-lvmlockd-dlm
+	--disable-lvmlockd-sanlock
 	--enable-lvmpolld
 	--enable-notify-dbus
 	--enable-pkgconfig
@@ -132,8 +132,6 @@ override_dh_install:
 		-pdmsetup-udeb \
 		-plibdevmapper$(DEVMAPPER_ABINAME)-udeb \
 		-plvm2-udeb
-	dh_install --sourcedir=debian/build/install_deb_all \
-		-plvm2-dbusd
 	dh_install --sourcedir=debian/build/install_deb \
 		--remaining-packages
 
