@@ -170,8 +170,8 @@ binary-indep: build install
 
 	dh_install -i --sourcedir=$(DESTDIR)
 	dh_installdocs -i
-	lynx -dump -nolist www/changes.html >changelog
-	dh_installchangelogs -i www/changes.html changelog
+	lynx -dump -nolist www/changes.html >changelog 2>/dev/null || : > changelog
+	dh_installchangelogs -i changelog
 	$(RM) changelog
 	dh_compress -i
 	dh_fixperms -i
@@ -187,8 +187,8 @@ binary-arch: build install
 	dh_install -a --sourcedir=$(DESTDIR)
 	dh_installman -a
 	dh_installdocs -a
-	lynx -dump -nolist www/changes.html >changelog
-	dh_installchangelogs -a www/changes.html changelog
+	lynx -dump -nolist www/changes.html >changelog 2>/dev/null || : > changelog
+	dh_installchangelogs -a changelog
 	$(RM) changelog
 	dh_strip -a
 	dh_compress -a
