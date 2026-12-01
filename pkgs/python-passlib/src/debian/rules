@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+export PYBUILD_NAME=passlib
+
+%:
+	dh $@ --buildsystem=pybuild
+
+execute_before_dh_installdocs:
+ifeq (,$(findstring nodoc, $(DEB_BUILD_OPTIONS)))
+	sphinx-build -D html_theme=default docs build/sphinx/html
+endif
