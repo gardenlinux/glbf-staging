@@ -24,10 +24,10 @@ case $1 in
 			rm -f "/etc/ssh/sshd_config$ext"
 		done
 		if command -v ucf >/dev/null 2>&1; then
-			ucf --purge /etc/ssh/sshd_config
+			command -v ucf >/dev/null && ucf --purge /etc/ssh/sshd_config
 		fi
 		if command -v ucfr >/dev/null 2>&1; then
-			ucfr --purge openssh-server /etc/ssh/sshd_config
+			command -v ucf >/dev/null && ucfr --purge openssh-server /etc/ssh/sshd_config
 		fi
 		rm -f /etc/ssh/sshd_not_to_be_run
 		[ ! -d /etc/ssh ] || rmdir --ignore-fail-on-non-empty /etc/ssh
