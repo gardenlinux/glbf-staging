@@ -1,0 +1,36 @@
+#!/usr/bin/make -f
+
+export PYBUILD_NAME=pip
+#export PYBUILD_VERBOSE=1
+#export DH_VERBOSE=1
+
+%:
+	dh $@ --buildsystem=pybuild
+
+# Upstream does not bundle enough of the source tree in the tarball to run the
+# test suite.  https://github.com/pypa/pip/issues/3370
+override_dh_auto_test:
+
+override_dh_python3:
+	dh_python3 -v
+	rm -f debian/python3-pip/usr/bin/pip3.?
+	rm -rf debian/python3-pip/usr/lib/python3.?
+
+override_dh_installchangelogs:
+	dh_installchangelogs NEWS.rst
+
+execute_after_dh_auto_build:
+ifeq (,$(filter nodoc,$(DEB_BUILD_OPTIONS)))
+	PYTHONPATH=src:docs \
+	  sphinx-build -c docs/html \
+	               -d docs/build/doctrees/man \
+	               -b man \
+	               docs/man \
+	               docs/build/man
+	PYTHONPATH=src:docs \
+	  sphinx-build -c docs/html \
+	               -d docs/build/doctrees/html \
+	               -b html \
+	               docs/html \
+	               docs/build/html
+endif
