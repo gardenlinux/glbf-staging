@@ -6,12 +6,12 @@ case "${1}" in
 	configure)
 		if [ ! -s /etc/nvme/hostnqn ]
 		then
-			nvme gen-hostnqn > /etc/nvme/hostnqn
+			nvme gen-hostnqn > /etc/nvme/hostnqn || true
 		fi
 
 		if [ ! -s /etc/nvme/hostid ]
 		then
-			uuidgen > /etc/nvme/hostid
+			command -v uuidgen >/dev/null && uuidgen > /etc/nvme/hostid || true
 		fi
 		;;
 
