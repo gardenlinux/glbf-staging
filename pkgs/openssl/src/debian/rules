@@ -147,7 +147,7 @@ override_dh_fixperms:
 	dh_fixperms -a -X etc/ssl/private
 
 override_dh_perl:
-	dh_perl -d
+	# glbf: no perl in minimal set; skip dh_perl so no perl:Depends
 
 override_dh_makeshlibs:
 	dh_makeshlibs -a -V --add-udeb="libcrypto3-udeb" -Xengines -Xossl-modules -- -c4

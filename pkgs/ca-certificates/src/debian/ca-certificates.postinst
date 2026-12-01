@@ -40,16 +40,9 @@ delca() {
 
 case "$1" in
     configure)
-        . /usr/share/debconf/confmodule
-	db_version 2.0
-	db_capb multiselect
-	db_metaget ca-certificates/enable_crts choices
-	CERTS_AVAILABLE="$RET"
-	db_get ca-certificates/enable_crts
-	CERTS_ENABLED="$RET"
-	# XXX unmark seen for next configuration
-	db_fset ca-certificates/new_crts seen false
-	db_stop || true
+        # glbf: no debconf; enable ALL available mozilla certs by default.
+	CERTS_AVAILABLE=$(cd /usr/share/ca-certificates 2>/dev/null && find . -type f -name '*.crt' | sed -e 's|^\./||' | sort | tr '\n' ',' | sed -e 's/,$//')
+	CERTS_ENABLED="$CERTS_AVAILABLE"
 	if test -f /etc/ca-certificates.conf; then
 	  # XXX: while in subshell?
 	  while read line
