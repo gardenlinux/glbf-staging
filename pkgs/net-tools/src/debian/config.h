@@ -33,7 +33,7 @@
 #define HAVE_AFATALK 1
 #define HAVE_AFAX25 1
 #define HAVE_AFNETROM 1
-#define HAVE_AFROSE 1
+#undef HAVE_AFROSE
 #define HAVE_AFX25 1
 #define HAVE_AFECONET 1
 #define HAVE_AFDECnet 1
@@ -52,7 +52,7 @@
 #define HAVE_HWSTRIP 0
 #define HAVE_HWTR 0
 #define HAVE_HWAX25 1
-#define HAVE_HWROSE 1
+#undef HAVE_HWROSE
 #define HAVE_HWNETROM 1
 #define HAVE_HWX25 1
 #define HAVE_HWFR 1
