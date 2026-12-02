@@ -1,7 +1,10 @@
 #!/usr/bin/make -f
 #export DH_VERBOSE=1
 
-FEATURES = ISCSI_RDMA=1 SD_NOTIFY=1
+# GL minimal: drop ISCSI_RDMA (would link libibverbs1/librdmacm1 → rdma-core
+# cascade). tgt still provides the iSCSI/SCSI target over TCP. GLFS_BD/CEPH_RBD
+# stay auto-gated on lib presence below (absent → off).
+FEATURES = SD_NOTIFY=1
 
 glfs_libs = $(shell pkg-config --libs glusterfs-api 2>/dev/null)
 ifneq ($(glfs_libs),)
