@@ -1,0 +1,23 @@
+#### REQUIRED CONFIGURATION ####
+# Full path to backend executable (required, no default)
+BACKEND="/usr/lib/sshguard/sshg-fw-pf"
+
+# Space-separated list of log files to monitor. (optional, no default)
+FILES="/var/log/auth.log /var/log/maillog"
+
+#### OPTIONS ####
+# Block attackers when their cumulative attack score exceeds THRESHOLD.
+# Most attacks have a score of 10. (optional, default 30)
+THRESHOLD=30
+
+# Block attackers for initially BLOCK_TIME seconds after exceeding THRESHOLD.
+# Subsequent blocks increase by a factor of 1.5. (optional, default 120)
+BLOCK_TIME=120
+
+# Remember potential attackers for up to DETECTION_TIME seconds before
+# resetting their score. (optional, default 1800)
+DETECTION_TIME=1800
+
+# IP addresses listed in the WHITELIST_FILE are considered to be
+# friendlies and will never be blocked.
+WHITELIST_FILE=/etc/sshguard/whitelist
