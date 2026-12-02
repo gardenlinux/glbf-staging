@@ -459,3 +459,11 @@ packages:
   - swtpm:swtpm
   - swtpm:swtpm-tools
 
+  # nfs-common (NFS client — gardener). GSS/krb5 + ldap-junction disabled to dodge
+  # the kerberos/openldap cascade (sec=sys NFS only; rpc.gssd/svcgssd dropped).
+  # rpcbind (RPC portmapper) is a hard dep; libcap2 is a new runtime lib.
+  - libcap2:libcap2
+  - rpcbind:rpcbind
+  - nfs-utils:libnfsidmap1
+  - nfs-utils:nfs-common
+
