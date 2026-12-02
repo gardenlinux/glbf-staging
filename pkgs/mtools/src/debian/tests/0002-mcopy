@@ -1,0 +1,15 @@
+#!/bin/sh
+
+set -e
+set -x
+
+# Coverage for #1112159
+
+cd "$AUTOPKGTEST_TMP"
+
+truncate -s 16M foo
+touch bar
+
+/usr/sbin/mkfs.vfat foo
+mcopy -o -i ./foo ./bar ::bar
+
