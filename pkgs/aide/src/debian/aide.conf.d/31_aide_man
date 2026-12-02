@@ -1,0 +1,10 @@
+ /var/lib/systemd/timers/stamp-man-db\\.timer$ f VarFile
+!/@@{RUN}/systemd/propagate/man-db\\.service$ d
+
+@@define LANGS (ar|ca|cs|da|de(\\.UTF-8)?|en|eo|es(\\.UTF-8)?|fi|fr(\\.(ISO8859-1|UTF-8))?|gl|hr|hu|id|it(\\.(ISO8859-1|UTF-8))?|ja(\\.UTF-8)?|jp|ko|nb|nl|pl(\\.(UTF-8|ISO8859-2))?|pt(_BR)?|ro|rr|ru|sh|sv|sk|sl|sr(_Cyrl)?|ta|tr|uk|vi|zh(_(CH|CN|Han[st]|TW))?)
+
+ /usr/share/man(/@@{LANGS})?(/man[1378])?$ d VarDir
+ /var/cache/man(/@@{LANGS})?$ d VarDir
+!/var/cache/man(/@@{LANGS})?/(index\\.db)$ f
+!/var/cache/man(/@@{LANGS})?/(CACHEDIR\\.TAG)$ f
+@@undef LANGS
