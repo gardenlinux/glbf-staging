@@ -1,0 +1,18 @@
+#!/bin/sh
+
+set -e
+set -u
+
+PROFILES_NAMES="usr.sbin.ntpd"
+
+for profile_name in $PROFILES_NAMES; do
+    echo "Testing $profile_name"
+    /sbin/apparmor_parser \
+        --add \
+        --skip-cache \
+        --skip-kernel-load \
+        --verbose \
+        --warn=rule-downgraded \
+        --warn=rule-not-enforced \
+        "/etc/apparmor.d/$profile_name"
+done
