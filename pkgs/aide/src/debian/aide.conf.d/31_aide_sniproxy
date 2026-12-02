@@ -1,0 +1,10 @@
+@@define SNIPROXY_LOGDIR var/log/sniproxy
+@@define SNIPROXY_LOG @@{SNIPROXY_LOGDIR}/https?_access\\.log
+ /@@{SNIPROXY_LOGDIR}$ d VarDir
+ /@@{SNIPROXY_LOG}$ f                             ActLog
+ /@@{SNIPROXY_LOG}\\.1$ f                         RotLog 
+ /@@{SNIPROXY_LOG}\\.2\\.@@{LOGEXT}$ f            CompSerLog
+ /@@{SNIPROXY_LOG}\\.[345678]\\.@@{LOGEXT}$ f     MidlSerLog
+ /@@{SNIPROXY_LOG}\\.9\\.@@{LOGEXT}$ f            LastSerLog
+@@undef SNIPROXY_LOG
+@@undef SNIPROXY_LOGDIR

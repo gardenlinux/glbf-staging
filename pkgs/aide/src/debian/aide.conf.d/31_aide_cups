@@ -1,0 +1,35 @@
+@@if not defined CUPS_PRINTERRE
+@@define CUPS_PRINTERRE ([-.[:alnum:]]+)
+@@endif
+
+/var/cache/cups$ d VarDir
+/var/cache/cups/(org\\.cups\\.cupsd|job\\.cache(\\.O)?)$ f VarFile
+/var/cache/cups/@@{IP4ADDRESS}\\.snmp$ f VarFile
+
+/var/spool/cups(/tmp)?$ d VarDir
+!/var/spool/cups/c[[:digit:]]{5}$ f
+!/var/spool/cups/d[[:digit:]]{5}-001$ f
+!/var/spool/cups/tmp/cups-dbus-notifier-lockfile$ f
+!/var/spool/cups/tmp/foomatic-[[:alnum:]]{6}$ f
+!/var/spool/cups/tmp/\\.cups(/ssl)?$ d
+!/var/spool/cups/tmp/\\.cups/ssl/@@{CUPS_PRINTERRE}\\.crt$ f
+
+
+/@@{RUN}/cups(/certs)?$ d RecreatedDir
+/@@{RUN}/cups/certs/0$ f VarFile
+/@@{RUN}/cups/printcap$ f VarFile
+!/@@{RUN}/cups/cups\\.sock$ s
+
+/etc/cups$ d VarDir
+/etc/cups/(printers|subscriptions)\\.conf(\\.O)?$ f VarFile
+
+@@define CUPS_LOGDIR var/log/cups
+@@define CUPS_LOGRE (access|error|page|cups-pdf)_log
+/@@{CUPS_LOGDIR}$ d                                      LogDir
+/@@{CUPS_LOGDIR}/@@{CUPS_LOGRE}$ f                       ActLog
+/@@{CUPS_LOGDIR}/@@{CUPS_LOGRE}\\.1$ f                   RotLog
+/@@{CUPS_LOGDIR}/@@{CUPS_LOGRE}\\.2\\.@@{LOGEXT}$ f      CompSerLog
+/@@{CUPS_LOGDIR}/@@{CUPS_LOGRE}\\.[3-6]\\.@@{LOGEXT}$ f  MidlSerLog
+/@@{CUPS_LOGDIR}/@@{CUPS_LOGRE}\\.7\\.@@{LOGEXT}$ f      LastSerLog
+@@undef CUPS_LOGDIR
+@@undef CUPS_LOGRE
