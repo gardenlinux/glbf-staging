@@ -1,0 +1,13 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+# nodoc drops doxygen/graphviz; nocheck drops libcmocka-dev + tcl-expect/tclsh.
+# Remaining build-deps: cmake, libpcre2-dev, libxxhash-dev, pkgconf.
+runtime_depends:
+  libyang5:
+    - pcre2:libpcre2-8-0
+    - xxhash:libxxhash0
+    - glibc:libc6
+  libyang-tools:
+    - libyang:libyang5
+    - glibc:libc6
