@@ -1,0 +1,28 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc, nogir]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libpolkit-gobject-1-0:
+    - glib2.0:libglib2.0-0t64
+    - glibc:libc6
+  libpolkit-agent-1-0:
+    - policykit-1:libpolkit-gobject-1-0
+    - glib2.0:libglib2.0-0t64
+    - glibc:libc6
+  polkitd:
+    - policykit-1:libpolkit-gobject-1-0
+    - policykit-1:libpolkit-agent-1-0
+    - glib2.0:libglib2.0-0t64
+    - expat:libexpat1
+    - duktape:libduktape207
+    - pam:libpam0g
+    - systemd:systemd
+    - dbus:dbus-daemon
+    - glibc:libc6
+  pkexec:
+    - policykit-1:polkitd
+    - policykit-1:libpolkit-gobject-1-0
+    - policykit-1:libpolkit-agent-1-0
+    - glib2.0:libglib2.0-0t64
+    - pam:libpam0g
+    - glibc:libc6
