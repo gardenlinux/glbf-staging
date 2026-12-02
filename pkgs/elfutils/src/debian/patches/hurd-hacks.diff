@@ -1,0 +1,58 @@
+--- a/debuginfod/debuginfod-client.c
++++ b/debuginfod/debuginfod-client.c
+@@ -58,6 +58,10 @@
+ typedef enum {ignore, enforcing, undefined} ima_policy_t;
+ 
+ 
++#ifndef PATH_MAX
++#define PATH_MAX 1024
++#endif
++
+ /* We might be building a bootstrap dummy library, which is really simple. */
+ #ifdef DUMMY_LIBDEBUGINFOD
+ 
+--- a/debuginfod/debuginfod.cxx
++++ b/debuginfod/debuginfod.cxx
+@@ -58,7 +58,6 @@ extern "C" {
+ #include "debuginfod.h"
+ #include <dwarf.h>
+ 
+-#include <argp.h>
+ #ifdef __GNUC__
+ #undef __attribute__ /* glibc bug - rhbz 1763325 */
+ #endif
+@@ -150,6 +149,8 @@ using namespace std;
+ #define tid() pthread_self()
+ #endif
+ 
++#include <argp.h>
++
+ extern "C" {
+ #include "printversion.h"
+ #include "system.h"
+@@ -788,10 +789,10 @@ parse_opt (int key, char *arg,
+     case 'H':
+       cust_homepage_file = arg;
+       break;
+-    default: return ARGP_ERR_UNKNOWN;
++    default: return (error_t) ARGP_ERR_UNKNOWN;
+     }
+ 
+-  return 0;
++  return (error_t)0;
+ }
+ 
+ 
+--- a/tests/backtrace.c
++++ b/tests/backtrace.c
+@@ -40,6 +40,10 @@
+ #endif
+ #include "system.h"
+ 
++#ifndef PATH_MAX
++#define PATH_MAX 1024
++#endif
++
+ #ifndef __linux__
+ 
+ int
