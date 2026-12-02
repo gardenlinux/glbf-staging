@@ -285,10 +285,15 @@ packages:
   # sshfs (SSH filesystem client, lima) — needs fuse3 + openssh-client
   - sshfs-fuse:sshfs
 
-  # ucf chain (ucf/libtext-*-perl/liblockfile) + aide-common PARKED: blocked by
-  # glbx-issue-07 (locality check ignores perl-base's build-time perlapi-5.44.0
-  # Provides → XS perl module libtext-charwidth-perl fails). build.yml files exist
-  # in pkgs/; re-add here once glbx-issue-07 is fixed.
+  # ucf config-mgmt (+ libtext-charwidth/wrapi18n-perl) — unblocked by glbx-issue-07 fix
+  - libtext-charwidth-perl:libtext-charwidth-perl
+  - libtext-wrapi18n-perl:libtext-wrapi18n-perl
+  - ucf:ucf
+
+  # aide-common (aide Debian integration: config, daily timer) + liblockfile (needs ucf)
+  - liblockfile:liblockfile-bin
+  - liblockfile:liblockfile1
+  - aide:aide-common
 
 
   # google-perftools (tcmalloc, vhost) — libtcmalloc-minimal4 + libgoogle-perftools4
