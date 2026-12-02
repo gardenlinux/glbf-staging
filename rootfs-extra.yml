@@ -432,6 +432,12 @@ packages:
   - apt:apt-utils
   - distro-info-data:distro-info-data
 
+  # python3-apt (apt bindings — 38 flavors). python3.14 dropped stdlib distutils;
+  # SETUPTOOLS_USE_DISTUTILS=local restores the shim its setup.py needs. sphinxdoc
+  # addon dropped (nodoc). python-apt-common ships locale/data.
+  - python-apt:python-apt-common
+  - python-apt:python3-apt
+
   # syslinux bootloader (_iso/pxe flavors). bios-only build (efi32 target fails);
   # syslinux-efi dropped, mtools dep trimmed. Arch:all isolinux/syslinux-common/pxelinux.
   - syslinux:syslinux-common

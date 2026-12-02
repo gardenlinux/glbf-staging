@@ -62,6 +62,13 @@ def get_version():
     version = version.replace("ubuntu", "+ubuntu")
     version = version.replace("tanglu", "+tanglu")
     version = version.split("build")[0]
+    # glbx appends a "+gl~<vcshash>" local segment; "~" is not a valid PEP 440
+    # local-version character, so setuptools' packaging.Version rejects it. Drop
+    # the "~..." tail (and a now-empty trailing "+gl") to get a clean base version.
+    version = version.split("~")[0]
+    version = version.rstrip("+")
+    if version.endswith("+gl"):
+        version = version[: -len("+gl")]
 
     return version
 

@@ -10,15 +10,20 @@ export DEB_CFLAGS_MAINT_APPEND=-Wno-write-strings \
                                -DTIME=\""$(TIME)"\"
 export DEB_BUILD_MAINT_OPTIONS=hardening=+all
 export PYBUILD_NAME=apt
+# python3.14 removed the stdlib distutils; setuptools ships a local shim, force it
+# so setup.py's distutils.core.setup (used by the clean/build targets) resolves.
+export SETUPTOOLS_USE_DISTUTILS=local
 
 BUILDDIR3 := $(shell pybuild --print build_dir --interpreter python3)
 
 %:
-	dh $@ --with python3,sphinxdoc --buildsystem=pybuild
+	dh $@ --with python3 --buildsystem=pybuild
 
 override_dh_auto_build:
 	dh_auto_build
+ifeq (,$(filter nodoc,$(DEB_BUILD_OPTIONS) $(DEB_BUILD_PROFILES)))
 	PYTHONPATH=$(BUILDDIR3) sphinx-build doc/source build/sphinx/html
+endif
 
 # this is nasty. instead of installing the files to one dir, overriding
 # common ones, and then us picking out the files we want, we have to move some
