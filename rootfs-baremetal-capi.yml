@@ -1,23 +1,36 @@
 # Auto-generated: GL flavor baremetal-capi (target=baremetal, features=('capi',))
-# GL wants 76 pkgs; we ship 63, drop 13.
-# Dropped (not yet built): dbus-user-session, dnsutils, frr, garden-repo-manager, gnupg, ignition-legacy, linux-image-amd64, lvm2, sosreport, syslinux, syslinux-common, systemd-journal-remote, tpm2-tools
+# GL wants 76 feature pkgs; we ship 65, drop 11.
+# Plus the debootstrap base skeleton (18 essential pairs).
+# DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);
+# we substitute the versioned CLOUD kernel we build for all images.
+# Dropped (not yet built): dbus-user-session, dnsutils, frr, garden-repo-manager, gnupg, ignition-legacy, lvm2, syslinux, syslinux-common, systemd-journal-remote, tpm2-tools
 packages:
   - adduser:adduser
   - apparmor:apparmor
   - audit:auditd
+  - base-files:base-files
+  - base-passwd:base-passwd
+  - bash:bash
   - btrfs-progs:btrfs-progs
   - ca-certificates:ca-certificates
   - conntrack-tools:conntrack
   - containerd:containerd
+  - coreutils:coreutils
   - curl:curl
+  - diffutils:diffutils
   - dosfstools:dosfstools
+  - dpkg:dpkg
   - dracut:dracut
   - dracut:dracut-network
   - efibootmgr:efibootmgr
   - efitools:efitools
   - ethtool:ethtool
+  - findutils:findutils
   - gdisk:gdisk
+  - glibc:libc-bin
+  - grep:grep
   - hdparm:hdparm
+  - hostname:hostname
   - ipmitool:ipmitool
   - iproute2:iproute2
   - iptables:iptables
@@ -25,7 +38,9 @@ packages:
   - ipvsadm:ipvsadm
   - kexec-tools:kexec-tools
   - less:less
+  - linux:linux-image-7.3+unreleased-cloud-%ARCH%
   - lsb-release-minimal:lsb-release
+  - mawk:mawk
   - mdadm:mdadm
   - net-tools:net-tools
   - netbase:netbase
@@ -41,8 +56,10 @@ packages:
   - quota:quota
   - rng-tools:rng-tools5
   - rsyslog:rsyslog-relp
+  - sed:sed
   - smartmontools:smartmontools
   - socat:socat
+  - sos:sos
   - sshguard:sshguard
   - sudo:sudo
   - sysstat:sysstat
@@ -56,12 +73,17 @@ packages:
   - systemd:systemd-coredump
   - systemd:systemd-repart
   - systemd:systemd-resolved
+  - systemd:systemd-sysv
   - systemd:systemd-timesyncd
+  - systemd:udev
   - tcpdump:tcpdump
   - traceroute:traceroute
   - usbutils:usbutils
   - util-linux:bsdextrautils
   - util-linux:fdisk
+  - util-linux:login
+  - util-linux:mount
+  - util-linux:util-linux
   - vim:vim-tiny
   - wget:wget
   - xfsprogs:xfsprogs
