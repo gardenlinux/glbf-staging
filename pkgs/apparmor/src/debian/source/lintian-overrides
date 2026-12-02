@@ -1,0 +1,8 @@
+# We don't build these libraries
+apparmor source: package-does-not-install-examples [libraries/libapparmor/swig/perl/examples/]
+apparmor source: package-does-not-install-examples [libraries/libapparmor/swig/ruby/examples/]
+# The code correctly handles the case when cgitb is not available.
+apparmor source: uses-deprecated-python-stdlib cgitb (*) [utils/apparmor/fail.py:*]
+# Using dgit-maint-merge(7) without quilt fixup
+apparmor source: direct-changes-in-diff-but-no-patch-system *
+apparmor source: older-source-format 1.0
