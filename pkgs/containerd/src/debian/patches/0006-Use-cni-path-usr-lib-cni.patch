@@ -1,0 +1,132 @@
+From: Reinhard Tartler <siretart@tauware.de>
+Date: Fri, 20 Mar 2026 05:34:25 -0400
+Subject: Use cni path '/usr/lib/cni'
+Forwarded: not-needed
+
+---
+ integration/client/testdata/custom-1.7.toml       | 2 +-
+ integration/client/testdata/default-1.6.toml      | 2 +-
+ integration/client/testdata/default-1.7.toml      | 2 +-
+ integration/failpoint/cmd/cni-bridge-fp/README.md | 4 ++--
+ internal/cri/config/config_unix.go                | 2 +-
+ plugins/cri/runtime/plugin_test.go                | 2 +-
+ script/setup/install-cni                          | 2 +-
+ script/setup/install-failpoint-binaries           | 4 ++--
+ 8 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/integration/client/testdata/custom-1.7.toml b/integration/client/testdata/custom-1.7.toml
+index 5d99d7d..54e0700 100644
+--- a/integration/client/testdata/custom-1.7.toml
++++ b/integration/client/testdata/custom-1.7.toml
+@@ -78,7 +78,7 @@ version = 2
+     unset_seccomp_profile = ""
+ 
+     [plugins."io.containerd.grpc.v1.cri".cni]
+-      bin_dir = "/opt/cni/bin"
++      bin_dir = "/usr/lib/cni"
+       conf_dir = "/etc/cni/net.d"
+       conf_template = ""
+       ip_pref = ""
+diff --git a/integration/client/testdata/default-1.6.toml b/integration/client/testdata/default-1.6.toml
+index d1fb7b0..8574e50 100644
+--- a/integration/client/testdata/default-1.6.toml
++++ b/integration/client/testdata/default-1.6.toml
+@@ -73,7 +73,7 @@ version = 2
+     unset_seccomp_profile = ""
+ 
+     [plugins."io.containerd.grpc.v1.cri".cni]
+-      bin_dir = "/opt/cni/bin"
++      bin_dir = "/usr/lib/cni"
+       conf_dir = "/etc/cni/net.d"
+       conf_template = ""
+       ip_pref = ""
+diff --git a/integration/client/testdata/default-1.7.toml b/integration/client/testdata/default-1.7.toml
+index 6e7e5b7..7c6c24c 100644
+--- a/integration/client/testdata/default-1.7.toml
++++ b/integration/client/testdata/default-1.7.toml
+@@ -80,7 +80,7 @@ version = 2
+     unset_seccomp_profile = ""
+ 
+     [plugins."io.containerd.grpc.v1.cri".cni]
+-      bin_dir = "/opt/cni/bin"
++      bin_dir = "/usr/lib/cni"
+       conf_dir = "/etc/cni/net.d"
+       conf_template = ""
+       ip_pref = ""
+diff --git a/integration/failpoint/cmd/cni-bridge-fp/README.md b/integration/failpoint/cmd/cni-bridge-fp/README.md
+index 065e3b5..5c12b0b 100644
+--- a/integration/failpoint/cmd/cni-bridge-fp/README.md
++++ b/integration/failpoint/cmd/cni-bridge-fp/README.md
+@@ -74,9 +74,9 @@ $ cat <<EOFDEMO | tee /tmp/cni-failpoint-demo-helper.sh
+ export CNI_CONTAINERID=failpoint-testing
+ export CNI_NETNS=/run/netns/failpoint
+ export CNI_IFNAME=fpeni0
+-export CNI_PATH=/opt/cni/bin/
++export CNI_PATH=/usr/lib/cni/
+ 
+-cat <<EOF | /opt/cni/bin/cni-bridge-fp
++cat <<EOF | /usr/lib/cni/cni-bridge-fp
+ {
+   "cniVersion": "0.3.0",
+   "name": "containerd-net-fp",
+diff --git a/internal/cri/config/config_unix.go b/internal/cri/config/config_unix.go
+index 63bdb04..7756b6e 100644
+--- a/internal/cri/config/config_unix.go
++++ b/internal/cri/config/config_unix.go
+@@ -24,7 +24,7 @@ import (
+ )
+ 
+ func defaultNetworkPluginBinDirs() []string {
+-	return []string{"/opt/cni/bin"}
++	return []string{"/usr/lib/cni", "/opt/cni/bin"}
+ }
+ 
+ func DefaultImageConfig() ImageConfig {
+diff --git a/plugins/cri/runtime/plugin_test.go b/plugins/cri/runtime/plugin_test.go
+index e902744..cecf772 100644
+--- a/plugins/cri/runtime/plugin_test.go
++++ b/plugins/cri/runtime/plugin_test.go
+@@ -28,7 +28,7 @@ import (
+ 
+ func TestCRIRuntimePluginConfigMigration(t *testing.T) {
+ 	runcSandboxer := "podsandbox"
+-	cniBinDir := "/opt/cni/bin"
++	cniBinDir := "/usr/lib/cni"
+ 
+ 	grpcCri := map[string]interface{}{
+ 		"enable_selinux":              true,
+diff --git a/script/setup/install-cni b/script/setup/install-cni
+index ea1442e..3873728 100755
+--- a/script/setup/install-cni
++++ b/script/setup/install-cni
+@@ -15,7 +15,7 @@
+ #   limitations under the License.
+ 
+ #
+-# Builds and installs cni plugins to /opt/cni/bin,
++# Builds and installs cni plugins to /usr/lib/cni,
+ # and create basic cni config in /etc/cni/net.d.
+ # The commit defined in go.mod
+ #
+diff --git a/script/setup/install-failpoint-binaries b/script/setup/install-failpoint-binaries
+index 0ade0fc..a7a5eec 100755
+--- a/script/setup/install-failpoint-binaries
++++ b/script/setup/install-failpoint-binaries
+@@ -16,7 +16,7 @@
+ 
+ # Build and install
+ #
+-# * cni-bridge-fp into /opt/cni/bin
++# * cni-bridge-fp into /usr/lib/cni
+ # * containerd-shim-runc-fp-v1 into /usr/local/bin
+ #
+ set -euo pipefail
+@@ -26,7 +26,7 @@ root_dir="$( cd "${base_dir}" && pwd )"/../..
+ 
+ cd "${root_dir}"
+ 
+-CNI_BIN_DIR=${CNI_BIN_DIR:-"/opt/cni/bin"}
++CNI_BIN_DIR=${CNI_BIN_DIR:-"/usr/lib/cni"}
+ make bin/cni-bridge-fp
+ sudo install bin/cni-bridge-fp "${CNI_BIN_DIR}"
+ 
