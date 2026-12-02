@@ -5,8 +5,14 @@
 
 set -e
 
-. /usr/share/debconf/confmodule
-db_version 2.0
+# debconf stripped for minimal rootfs: templates not registered (dh_installdebconf
+# no-op'd), so never source confmodule — stub db_* (db_get MUST return 0, not 1, or
+# `set -e` aborts dpkg --configure). db_get returns empty → empty /etc/nullmailer/*
+# defaults; operators set remotes/adminaddr out-of-band.
+db_version() { :; }
+db_get() { RET=""; return 0; }
+db_set() { :; }
+db_stop() { :; }
 
 umask 022
 
@@ -30,7 +36,7 @@ case "$1" in
 			M=$( umask )
 			umask 077
 			> /etc/nullmailer/remotes
-			chown mail:mail /etc/nullmailer/remotes
+			chown mail:mail /etc/nullmailer/remotes 2>/dev/null || true
 			umask $M
 		fi
 		echo "$RET" | sed -r -e ':a s/(\[[^]:]*):/\1=/; ta' \
