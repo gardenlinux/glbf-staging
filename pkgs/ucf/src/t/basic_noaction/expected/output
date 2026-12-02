@@ -1,0 +1,10 @@
+mkdir -p {{ROOT}}/var/lib/ucf/cache
+Creating config file /tmp/input.conf with new version
+cp -pf ./input.conf {{ROOT}}/tmp/input.conf
+ md5sum "./input.conf" | sed "s|./input.conf|/tmp/input.conf|" > "{{ROOT}}/var/lib/ucf/hashfile"
+cp -pf ./input.conf {{ROOT}}/var/lib/ucf/cache/:tmp:input.conf
+ucf exit: 0
+touch {{ROOT}}/var/lib/ucf/registry
+replace_in_registry
+ucfr exit: 0
+exit: 0

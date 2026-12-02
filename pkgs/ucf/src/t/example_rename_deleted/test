@@ -1,0 +1,33 @@
+#!/bin/sh
+
+set -e
+
+# Test rename example from examples/README.md with deletion
+
+conffile=/tmp/test.conf
+new_conffile=/tmp/test2.conf
+DPKG_MAINTSCRIPT_PACKAGE=test-package
+
+## Initial setup
+${UCF_TEST_BINDIR}ucf input.conf $conffile 2>&1
+${UCF_TEST_BINDIR}ucfr $DPKG_MAINTSCRIPT_PACKAGE $conffile
+# Delete
+rm "$DPKG_ROOT/$conffile"
+
+## examples/README.md
+# Rename, if it exists
+[ -f "$DPKG_ROOT/$conffile" ] && cp "$DPKG_ROOT/$conffile" "$DPKG_ROOT/$new_conffile"
+
+${UCF_TEST_BINDIR}ucf input.conf $new_conffile 2>&1
+${UCF_TEST_BINDIR}ucfr $DPKG_MAINTSCRIPT_PACKAGE $new_conffile
+
+if [ -f "$DPKG_ROOT/$conffile" ]; then
+    rm "$DPKG_ROOT/$conffile"
+else
+    # The old conffile had already been deleted, do the same for the new one.
+    rm "$DPKG_ROOT/$new_conffile"
+fi
+
+# Purge from ucf state.
+${UCF_TEST_BINDIR}ucf --purge $conffile && ${UCF_TEST_BINDIR}ucfr --purge $DPKG_MAINTSCRIPT_PACKAGE $conffile
+
