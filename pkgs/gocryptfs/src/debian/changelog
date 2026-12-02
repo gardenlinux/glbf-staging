@@ -1,0 +1,332 @@
+gocryptfs (2.6.1-1) unstable; urgency=medium
+
+  * Team upload.
+
+  [ Santiago Vila ]
+  * Drop gitlab-ci.yml and use Salsa CI instead.
+
+  [ Unit 193 ]
+  * New upstream release.
+    - Drop upstream patches, refresh remaining.
+  * d/control: Bump constraint on golang-github-hanwen-go-fuse-dev.
+  * Update Standards-Version to 4.7.2.
+
+ -- Unit 193 <unit193@debian.org>  Mon, 08 Sep 2025 02:48:21 -0400
+
+gocryptfs (2.5.1-2) unstable; urgency=medium
+
+  * Team upload.
+  [ Adrian Bunk ]
+  * Add upstream fix for FTBFS on 32-bit. Closes: #1097131.
+  * Promote fuse3 from Recommends to Depends. Closes: #1101369.
+  * Update Uploaders. Closes: #1099916.
+
+ -- Santiago Vila <sanvila@debian.org>  Mon, 12 May 2025 13:15:00 +0200
+
+gocryptfs (2.5.1-1) unstable; urgency=medium
+
+  * New upstream release.
+    + Fixed "Slow transfer speed over sshfs" (Closes: #1087533).
+  * Modernised "watch" file (Closes: #1043475).
+  * Build-Depends: pkg-config --> pkgconf
+
+ -- Dmitry Smirnov <onlyjob@debian.org>  Wed, 29 Jan 2025 16:53:20 +1100
+
+gocryptfs (2.4.0-1) unstable; urgency=medium
+
+  [ Unit 193 ]
+  * Team upload.
+  * New upstream release.
+    - Refresh patch.
+  * d/p/003-revert-jacobsa-fork.patch:
+    - Revert the switch to a jacobsa/crypto fork, not in Debian.
+  * d/control:
+    - Update (Build-)Depends.
+      + B-D: golang-github-moby-sys-dev, golang-golang-x-term-dev.
+      + R: fuse3 (Closes: #1034009), S: fido2-tools.
+      - B-D: golang-golang-x-sync-dev, fuse, D: libfuse2
+    - Add ${misc:Static-Built-Using} to Built-Using.
+  * d/rules:
+    - Remove some debug calls.
+    - Add tests/root_test to disabled tests list.
+  * Update Standards-Version to 4.6.2.
+
+  [ Damian Szuberski ]
+  * Corrected "watch" file.
+
+ -- Unit 193 <unit193@debian.org>  Fri, 11 Aug 2023 18:06:13 -0400
+
+gocryptfs (2.3-1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Dmitry Smirnov <onlyjob@debian.org>  Mon, 19 Sep 2022 17:01:06 +1000
+
+gocryptfs (2.2.1-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Standards-Version: 4.6.0.
+  * rules: run some upstream tests.
+  * Install only main executables (gocryptfs, gocryptfs-xray, statfs).
+  * Build-Depends:
+    + golang-github-spf13-pflag-dev
+    = golang-github-hanwen-go-fuse-dev (>= 2.1.0+git20220112~)
+    = golang-github-sabhiram-go-gitignore-dev (>= 1.0.2+git20210923~)
+  * Added myself to Uploaders.
+
+ -- Dmitry Smirnov <onlyjob@debian.org>  Thu, 05 May 2022 14:48:07 +1000
+
+gocryptfs (1.8.0-1) unstable; urgency=medium
+
+  [Felix Lechner]
+  * New upstream release.
+  * Refresh patches.
+  * Bump debhelper compat to 13.
+  * Bump minimum versions for several build prerequisites.
+
+  [Jelmer Vernooĳ]
+  * Bump Standards-Version to 4.5.0.
+  * Add fields for upstream metadata.
+  * Adjust whitespace in d/copyright.
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Fri, 27 Nov 2020 13:42:06 -0800
+
+gocryptfs (1.7.1-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Remove patches accepted upstream.
+  * Rebase remaining patches.
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Wed, 25 Dec 2019 19:53:26 -0800
+
+gocryptfs (1.7-3) unstable; urgency=medium
+
+  * Cherry-pick "fusefrontend: don't return EIO on directory with corrupt file".
+  * Bump Standards-Version to 4.4.1.
+  * Add Rules-Requires-Root: no to d/control.
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Sun, 24 Nov 2019 04:47:57 -0800
+
+gocryptfs (1.7-2) unstable; urgency=medium
+
+  * Cherry pick fix for '--idle' and its test to resolve #939544.
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Sun, 08 Sep 2019 07:48:40 -0700
+
+gocryptfs (1.7-1) unstable; urgency=medium
+
+  * New upstream release. (Closes: #939544)
+  * Fix manpage for gocryptfs (spelling, man warning).
+  * Provide manpage for statfs.
+  * Re-add Built-Using.
+  * Bump debhelper compat to 12; switch to debhelper-compat in control.
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Fri, 06 Sep 2019 08:48:53 -0700
+
+gocryptfs (1.6.1-4) unstable; urgency=medium
+
+  * Team upload.
+  * Temporarily remove Built-Using.
+
+ -- David Steele <steele@debian.org>  Wed, 24 Jul 2019 21:35:09 -0400
+
+gocryptfs (1.6.1-3) unstable; urgency=medium
+
+  * Re-uploaded; key was expired in previous upload.
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Tue, 16 Jul 2019 15:29:31 -0700
+
+gocryptfs (1.6.1-2) unstable; urgency=medium
+
+  [ David Steele ]
+  * Fix autopkgtest (Closes: #913666)
+  * Remove self as an Uploader (thank you for your service)
+
+  [ Felix Lechner ]
+  * Bump Standards-Version: 4.4.0
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Mon, 08 Jul 2019 18:34:10 -0700
+
+gocryptfs (1.6.1-1) unstable; urgency=medium
+
+  * New upstream version
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Thu, 13 Dec 2018 15:08:37 -0800
+
+gocryptfs (1.6-1) unstable; urgency=medium
+
+  * New upstream release
+  * Deleted patches that were accepted upstream
+  * Refreshed, updated and renamed the remaining patches
+  * Removed unnecessary 'export DH_GOPKG' from debian/rules.
+  * Set Build-Depends: golang-github-hanwen-go-fuse-dev
+    (>= 0.0~gitgit20181027.c029b69)
+  * Added Build-Depends: golang-github-pkg-xattr-dev (>= 0.3.1)
+
+  [ David Steele ]
+  * Removed test requirement for an isolation machine.
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Fri, 02 Nov 2018 15:13:05 -0700
+
+gocryptfs (1.4.3-7) unstable; urgency=medium
+
+  * Disable getdents tests (Closes: #906466)
+  * Set Standards-Version: 4.2.1
+  * Removed get-orig-source target from rules
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Fri, 14 Sep 2018 16:58:03 -0700
+
+gocryptfs (1.4.3-6) unstable; urgency=medium
+
+  [ Alexandre Viau ]
+  * Point Vcs-* urls to salsa.debian.org.
+
+  [ Felix Lechner ]
+  * Set Standards-Version: 4.1.5
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Wed, 11 Jul 2018 17:17:33 -0700
+
+gocryptfs (1.4.3-5) unstable; urgency=medium
+
+  * Undid last revision, sync/map still missing from gcc-go's libgo
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Sun, 04 Feb 2018 15:48:47 -0800
+
+gocryptfs (1.4.3-4) unstable; urgency=medium
+
+  * Changed last import golang.org/x/sync/syncmap to sync
+  * Dropped build dependency on orphaned golang-golang-x-sync-dev
+  * Reordered patches
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Sun, 04 Feb 2018 14:42:12 -0800
+
+gocryptfs (1.4.3-3) unstable; urgency=medium
+
+  * Cherry picked two more commits from upstream to enable
+    building with gccgo (for s390x)
+  * Disabled getdents emulation (not needed but test fails
+    when building with gccgo, for example on s390x)
+  * Fixed spelling errors
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Sat, 03 Feb 2018 20:53:18 -0800
+
+gocryptfs (1.4.3-2) unstable; urgency=medium
+
+  * Cherry picked commit to switch to unix.Getdents from
+    syscall.Getdents to address test failure on mips64el
+    (https://github.com/rfjakob/gocryptfs/issues/200)
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Wed, 31 Jan 2018 11:14:20 -0800
+
+gocryptfs (1.4.3-1) unstable; urgency=medium
+
+  * New upstream release
+  * Added minimum version to Build-Depends: golang-golang-x-sys-dev
+    (>= 0.0~git20180126.0.ff2a66f) because of Fstatat()
+  * Removed patch for xray manpage (accepted upstream)
+  * Removed patch for spelling fixes (accepted upstream)
+  * Updated patches to address FTBFB on i386 (dirent size,
+    accepted upstream post 1.4.3)
+  * Re-enabled building with openssl
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Sun, 28 Jan 2018 13:48:58 -0800
+
+gocryptfs (1.4.2-2) unstable; urgency=medium
+
+  * Imported upstream commits fixing FTBS on i386 (dirent size)
+  * Built with new version of go-fuse (Closes: #864809)
+  * Passed upstream version, go-fuse version and timestamp to
+    build process (Closes: #868070)
+  * Built with tag 'without_openssl'
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Fri, 26 Jan 2018 14:02:27 -0800
+
+gocryptfs (1.4.2-1) unstable; urgency=medium
+
+  * New upstream version
+  * Provided a basic manpage for gocryptfs(1), submitted upstream
+  * Switched to standard dh_auto_build (for xray-tool)
+  * Added some DH_GOLANG variables in rules
+  * Removed patch 'unused-imports'
+  * Removed Testsuite: autopkgtest header from control
+  * Renamed debian/test to tests
+  * Removed patch '0005-Remove-fusermount-tests-for-autopkgtest.patch'
+  * Added 'isolation-machine' restriction to autopkgtest (for fuse)
+  * Added Build-Depends: golang-golang-x-sys-dev
+  * Specified version in Build-Depends: golang-github-hanwen-go-fuse
+    (>= 0.0~git20171124.0.14c3015)
+  * Specified version in Build-Depends: golang-github-jacobsa-crypto
+    (>= 0.0~git20161111.0.293ce0c+dfsg1-5)
+  * Added upstream signing key
+  * Checking upstream signature in watch file
+  * Excluded source dependencies from copyright
+  * Switched to secure URL for copyright format
+  * Added Upstream-Contact to copyright
+  * Set Standards-Version: 4.1.3
+  * Removed trailing whitespace from changelog
+  * Set Build-Depends: debhelper (>= 11)
+  * Set compat to 11
+  * Set Priority: optional (from extra)
+  * Removed full stop at the end of short package description
+  * Small edit to long package description
+  * Fixed spelling (submitted upstream)
+  * Added self to Uploaders:
+
+ -- Felix Lechner <felix.lechner@lease-up.com>  Sun, 21 Jan 2018 20:39:51 -0800
+
+gocryptfs (1.3-1) unstable; urgency=medium
+
+  * New upstream version.
+  * Compile against latest go-fuse for cross platform (Closes: 849662).
+
+ -- David Steele <steele@debian.org>  Fri, 16 Jun 2017 17:09:26 -0400
+
+gocryptfs (1.2.1-1) unstable; urgency=medium
+
+  * New upstream version.
+  * Fixed FTBFS error.
+  * Enable all tests during build.
+  * No longer installs source code.
+  * Implement debci CI testing.
+
+ -- David Steele <steele@debian.org>  Fri, 02 Jun 2017 13:33:43 -0400
+
+gocryptfs (1.2-2) unstable; urgency=medium
+
+  * Remove -dev dependencies from binary (Closes: 850473).
+
+ -- David Steele <steele@debian.org>  Tue, 17 Jan 2017 20:19:19 -0500
+
+gocryptfs (1.2-1) unstable; urgency=medium
+
+  * New upstream version.
+  * Depend on golang-any for better multi-arch support.
+
+ -- David Steele <steele@debian.org>  Wed, 07 Dec 2016 20:27:57 -0500
+
+gocryptfs (1.1.1-2) unstable; urgency=medium
+
+  * Use updated crypto library for ppc* support.
+  * Use Dup3 for arm64 support.
+
+ -- David Steele <steele@debian.org>  Tue, 29 Nov 2016 20:34:44 -0500
+
+gocryptfs (1.1.1-1) unstable; urgency=medium
+
+  * New upstream release.
+  * Add required build depends (Closes: 843674)
+
+ -- David Steele <steele@debian.org>  Tue, 08 Nov 2016 23:03:10 -0500
+
+gocryptfs (1.0-2) unstable; urgency=medium
+
+  * Fix dependencies for new packages.
+  * Initial release (Closes: 839279)
+
+ -- David Steele <steele@debian.org>  Mon, 10 Oct 2016 19:39:56 -0400
+
+gocryptfs (1.0-1) UNRELEASED; urgency=low
+
+  * Initial release (Closes: 839279)
+
+ -- David Steele <steele@debian.org>  Tue, 27 Sep 2016 20:07:48 -0400
