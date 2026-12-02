@@ -1,0 +1,25 @@
+#!/bin/sh
+# preinst script for selinux-basics
+
+set -e
+
+case "$1" in
+    install|upgrade)
+        if dpkg --compare-versions "$2" le-nl "0.5.1~"; then
+            [ -L /etc/udev/rules.d/010-no-legacy-ptys.rules ] && \
+	        rm -f /etc/udev/rules.d/010-no-legacy-ptys.rules
+        fi
+    ;;
+
+    abort-upgrade)
+    ;;
+
+    *)
+        echo "preinst called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+#DEBHELPER#
+
+exit 0
