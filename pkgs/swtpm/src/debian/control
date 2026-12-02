@@ -1,0 +1,68 @@
+Source: swtpm
+Maintainer: Luca Boccassi <bluca@debian.org>
+Uploaders: Seunghun Han <kkamagui@gmail.com>,
+Section: misc
+Standards-Version: 4.7.4
+Homepage: https://github.com/stefanberger/swtpm
+Vcs-Browser: https://salsa.debian.org/debian/swtpm
+Vcs-Git: https://salsa.debian.org/debian/swtpm.git
+Build-Depends: autoconf,
+               automake,
+               debhelper-compat (= 14),
+               dh-package-notes,
+               dh-sequence-cruft,
+               dh-sequence-installsysusers,
+               expect <!nocheck>,
+               gawk <!nocheck>,
+               gnutls-bin,
+               gnutls-dev,
+               iproute2 <!nocheck>,
+               libglib2.0-dev,
+               libgmp-dev,
+               libjson-glib-dev,
+               libseccomp-dev,
+               libssl-dev,
+               libtasn1-dev,
+               libtool,
+               libtpms-dev (>= 0.10~),
+               net-tools <!nocheck>,
+               python3-twisted <!nocheck>,
+               socat <!nocheck>,
+               softhsm2 <!nocheck>,
+
+Package: swtpm
+Architecture: any
+Depends: swtpm-libs (= ${binary:Version}),
+Description: Libtpms-based TPM emulator
+ The swtpm package provides TPM emulators that listen for TPM commands
+ on sockets, character devices, or CUSE devices.
+
+Package: swtpm-dev
+Architecture: any
+Multi-Arch: same
+Depends: swtpm-libs (= ${binary:Version}),
+Description: Include files for the TPM emulator's CUSE interface
+ The swtpm-dev package provides include files for developing clients
+ controlling the CUSE TPM through ioctls.
+
+Package: swtpm-libs
+Architecture: any
+Multi-Arch: same
+Depends: openssl,
+Description: Common libraries for TPM emulators
+ The swtpm-libs package provides the shared libraries for the swtpm
+ and swtpm-cuse packages.
+
+Package: swtpm-tools
+Architecture: any
+Description: Tools for the TPM emulator
+ The swtpm-tools package contains the following types of tools:
+  - swtpm_bios: Tool for initializing the TPM
+  - swtpm_ioctl: Tool for controlling the CUSE TPM
+  - swtpm_setup: Tool for creating the initial state of the TPM; this
+      tool basically simulates TPM manufacturing where certificates are
+      written into the NVRAM of the TPM
+  - swtpm_cert: Creation of certificates for the TPM (x509)
+Depends: gnutls-bin,
+         swtpm (= ${binary:Version}),
+Suggests: trousers (>= 0.3.9)
