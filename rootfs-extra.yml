@@ -423,3 +423,20 @@ packages:
   - tpm2-tss:tpm-udev
   - systemd:systemd-tpm
 
+  # apt + python3-apt (apt-family — 38 flavors). apt cmake build; libapt-pkg7.0 links
+  # bz2/db/lz4/lzma/zstd/xxhash/seccomp/systemd/ssl. lz4 + distro-info-data are new.
+  - lz4:liblz4-1
+  - debian-archive-keyring:debian-archive-keyring
+  - apt:libapt-pkg7.0
+  - apt:apt
+  - apt:apt-utils
+  - distro-info-data:distro-info-data
+
+  # syslinux bootloader (_iso/pxe flavors). bios-only build (efi32 target fails);
+  # syslinux-efi dropped, mtools dep trimmed. Arch:all isolinux/syslinux-common/pxelinux.
+  - syslinux:syslinux-common
+  - syslinux:isolinux
+  - syslinux:pxelinux
+  - syslinux:syslinux
+  - syslinux:syslinux-utils
+

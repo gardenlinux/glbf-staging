@@ -20,10 +20,12 @@ override_dh_auto_install-arch:
 	$(MAKE) bios install INSTALLROOT=$(CURDIR)/debian/tmp
 
 override_dh_auto_build-indep:
-	$(MAKE) DATE="$(DATE)" HEXDATE="$(HEXDATE)" PYTHON=python3
+	# bios-only: the efi/efi32 target needs i386 gnu-efi and fails to compile here;
+	# isolinux/syslinux-common/pxelinux are BIOS artifacts, syslinux-efi is dropped.
+	$(MAKE) bios DATE="$(DATE)" HEXDATE="$(HEXDATE)" PYTHON=python3
 
 override_dh_auto_install-indep:
-	$(MAKE) install INSTALLROOT=$(CURDIR)/debian/tmp
+	$(MAKE) bios install INSTALLROOT=$(CURDIR)/debian/tmp
 
 override_dh_auto_test:
 	# disabled

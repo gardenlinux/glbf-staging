@@ -1,0 +1,33 @@
+pkg_type: debian
+# nodoc drops docbook/po4a/doxygen/w3m; nocheck drops gtest. cmake+ninja build.
+# Build-deps from lockfile: libbz2/db/lz4/lzma/seccomp/systemd/udev/xxhash/zstd-dev, etc.
+build_profiles: [nocheck, nodoc, pkg.apt.nosqv]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libapt-pkg7.0:
+    - bzip2:libbz2-1.0
+    - db5.3:libdb5.3t64
+    - lz4:liblz4-1
+    - xz-utils:liblzma5
+    - libzstd:libzstd1
+    - xxhash:libxxhash0
+    - libseccomp:libseccomp2
+    - systemd:libsystemd0
+    - systemd:libudev1
+    - openssl:libssl3t64
+    - gcc-16:libstdc++6
+    - zlib:zlib1g
+    - glibc:libc6
+  apt:
+    - base-passwd:base-passwd
+    - gnupg2:gpgv
+    - debian-archive-keyring:debian-archive-keyring
+    - apt:libapt-pkg7.0
+    - gcc-16:libstdc++6
+    - glibc:libc6
+  apt-utils:
+    - apt:apt
+    - apt:libapt-pkg7.0
+    - db5.3:libdb5.3t64
+    - gcc-16:libstdc++6
+    - glibc:libc6
