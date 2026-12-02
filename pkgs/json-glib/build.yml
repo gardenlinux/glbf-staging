@@ -1,0 +1,11 @@
+pkg_type: debian
+# meson build; nodoc/nocheck drop gtk-doc + installed-tests. Only the shared lib
+# (+ arch:all common data) are shipped; -dev/-doc/gir omitted.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libjson-glib-1.0-common: []
+  libjson-glib-1.0-0:
+    - json-glib:libjson-glib-1.0-common
+    - glib2.0:libglib2.0-0t64
+    - glibc:libc6
