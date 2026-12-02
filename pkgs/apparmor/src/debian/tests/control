@@ -1,0 +1,40 @@
+Test-Command: bash -e debian/tests/compile-policy
+Depends: apparmor,
+ bind9,
+ chrony,
+ clamav-daemon,
+ clamav-freshclam,
+ cups-browsed,
+ cups-daemon,
+ evince,
+ geoclue-2.0,
+ guestfs-tools,
+ haveged,
+ ibus-hangul,
+ libreoffice-common,
+ libvirt-daemon-system,
+ man-db,
+ mariadb-server,
+ msmtp,
+ onioncircuits,
+ papers,
+ passt,
+ tcpdump,
+ tor,
+ unbound
+Restrictions: allow-stderr
+
+Test-Command: bash -e debian/tests/compile-policy-ntpsec
+Depends: apparmor,
+ ntpsec
+Restrictions: allow-stderr
+
+Test-Command: bash -e debian/tests/test-installed
+Depends: @, @builddeps@
+Restrictions: allow-stderr, superficial
+
+# Dummy test so that changes to linux-image-amd64 trigger our other autopkgtests
+# on ci.debian.net
+Test-Command: /bin/true
+Depends: linux-image-amd64 [amd64] | linux-image-generic [ amd64 ]
+Restrictions: hint-testsuite-triggers

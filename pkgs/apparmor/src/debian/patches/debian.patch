@@ -1,0 +1,154 @@
+diff -Naur --no-dereference a/init/rc.apparmor.functions b/init/rc.apparmor.functions
+--- a/init/rc.apparmor.functions
++++ b/init/rc.apparmor.functions
+@@ -32,7 +32,7 @@
+ # Some nice defines that we use
+ 
+ PARSER=/sbin/apparmor_parser
+-PARSER_OPTS=
++PARSER_OPTS=--write-cache
+ # Suppress warnings when booting in quiet mode
+ if [ "${QUIET:-no}" = yes ] || [ "${quiet:-n}" = y ]; then
+ 	PARSER_OPTS="$PARSER_OPTS --quiet"
+@@ -91,7 +91,7 @@
+ 	local ns_name
+ 
+ 	# WSL needs to be detected explicitly
+-	if [ -x /usr/bin/systemd-detect-virt ] && \
++	if command -v systemd-detect-virt >/dev/null && \
+ 	   [ "$(systemd-detect-virt --container)" = "wsl" ]; then
+ 		return 0
+ 	fi
+diff -Naur --no-dereference a/libraries/libapparmor/swig/SWIG/libapparmor.i b/libraries/libapparmor/swig/SWIG/libapparmor.i
+--- a/libraries/libapparmor/swig/SWIG/libapparmor.i
++++ b/libraries/libapparmor/swig/SWIG/libapparmor.i
+@@ -143,7 +143,11 @@
+   }
+   if (alloc_status != SWIG_NEWOBJ) {
+     // Unconditionally copy because the C function modifies the string in place
+-    $1 = %new_copy_array(con_ptr, con_len+1, char);
++    $1 = %new_array(con_len+1, char);
++    if ($1 == NULL) {
++      SWIG_exception_fail(SWIG_MemoryError, "could not allocate C con_ptr copy array");
++    }
++    memcpy($1, con_ptr, con_len+1);
+   } else {
+     $1 = con_ptr;
+   }
+diff -Naur --no-dereference a/libraries/libapparmor/swig/python/Makefile.am b/libraries/libapparmor/swig/python/Makefile.am
+--- a/libraries/libapparmor/swig/python/Makefile.am
++++ b/libraries/libapparmor/swig/python/Makefile.am
+@@ -17,7 +17,7 @@
+ 	CC="$(CC)" CFLAGS="$(PYTHON_CPPFLAGS) $(CFLAGS) $(EXTRA_WARNINGS)" LDSHARED="$(CC) -shared" LDFLAGS="$(PYTHON_LDFLAGS) $(LDFLAGS)" $(PYTHON) setup.py build
+ 
+ install-exec-local:
+-	$(PYTHON) setup.py install --root="/$(DESTDIR)" --prefix="$(prefix)"
++	$(PYTHON) setup.py install --root="/$(DESTDIR)" --prefix="$(prefix)" --install-layout=deb
+ 
+ clean-local:
+ 	if test -x "$(PYTHON)"; then $(PYTHON) setup.py clean; fi
+diff -Naur --no-dereference a/parser/parser.conf b/parser/parser.conf
+--- a/parser/parser.conf
++++ b/parser/parser.conf
+@@ -79,3 +79,7 @@
+ 
+ ## Pin older policy to the 5.4 kernel abi + out of tree network and af_unix
+ #policy-features=/etc/apparmor.d/abi/kernel-5.4-outoftree-network
++
++## Pin feature set (avoid regressions when policy is lagging behind
++## the kernel)
++policy-features=/usr/share/apparmor-features/features
+diff -Naur --no-dereference a/profiles/apparmor/profiles/extras/usr.sbin.lighttpd b/profiles/apparmor/profiles/extras/usr.sbin.lighttpd
+--- a/profiles/apparmor/profiles/extras/usr.sbin.lighttpd
++++ b/profiles/apparmor/profiles/extras/usr.sbin.lighttpd
+@@ -60,6 +60,7 @@
+   /{usr/,}bin/cat mix,
+ 
+   # Debian/Ubuntu integration in default installation
++  include <abstractions/perl>
+   /etc/mime.types r,
+   /usr/share/lighttpd/ r,
+   /usr/share/lighttpd/*.pl mrix,
+diff -Naur --no-dereference a/profiles/apparmor.d/abstractions/base b/profiles/apparmor.d/abstractions/base
+--- a/profiles/apparmor.d/abstractions/base
++++ b/profiles/apparmor.d/abstractions/base
+@@ -33,6 +33,7 @@
+   @{etc_ro}/locale.alias       r,
+   @{etc_ro}/localtime          r,
+   @{etc_rw}/localtime          r,
++  /etc/writable/localtime        r,
+   /usr/share/locale-bundle/**    r,
+   /usr/share/locale-langpack/**  r,
+   /usr/share/locale/             r,
+diff -Naur --no-dereference a/profiles/apparmor.d/abstractions/ubuntu-browsers.d/java b/profiles/apparmor.d/abstractions/ubuntu-browsers.d/java
+--- a/profiles/apparmor.d/abstractions/ubuntu-browsers.d/java
++++ b/profiles/apparmor.d/abstractions/ubuntu-browsers.d/java
+@@ -39,6 +39,7 @@
+     /etc/lsb-release r,
+     /etc/ssl/certs/java/* r,
+     /etc/timezone r,
++    /etc/writable/timezone r,
+ 
+     @{PROC}/@{pid}/ r,
+     @{PROC}/@{pid}/fd/ r,
+@@ -86,6 +87,7 @@
+     /etc/lsb-release r,
+     /etc/ssl/certs/java/* r,
+     /etc/timezone r,
++    /etc/writable/timezone r,
+ 
+     @{PROC}/@{pid}/ r,
+     @{PROC}/@{pid}/fd/ r,
+diff -Naur --no-dereference a/profiles/apparmor.d/glycin.bwrap b/profiles/apparmor.d/glycin.bwrap
+--- a/profiles/apparmor.d/glycin.bwrap
++++ b/profiles/apparmor.d/glycin.bwrap
+@@ -25,6 +25,7 @@
+   capability sys_ptrace,
+   network netlink raw,
+   mount               options=(rw rbind)                              -> /newroot/{,**},
++  mount               options=(rw rbind)                /oldroot/proc/ -> @{PROC}/,
+   mount               options=(rw rbind)                /tmp/newroot/ -> /tmp/newroot/,
+   mount fstype=devpts options=(rw nosuid noexec)               devpts -> /newroot/dev/pts/,
+   mount fstype=proc   options=(rw nosuid nodev noexec)           proc -> /newroot/@{PROC}/,
+@@ -38,7 +39,8 @@
+   pivot_root oldroot=/newroot/ /newroot/,
+   pivot_root oldroot=/tmp/oldroot/ /tmp/,
+   /{,usr/}bin/bwrap mr,
+-  owner /newroot/{,**} w,
++  /newroot/{,**} r,
++  owner /newroot/{,**} rw,
+   owner /tmp/newroot/ w,
+   owner /tmp/oldroot/ w,
+   owner / r,
+@@ -48,6 +50,7 @@
+         @{PROC}/sys/kernel/overflowuid r,
+         @{PROC}/sys/user/max_user_namespaces r,
+         @{PROC}/sys/kernel/seccomp/actions_avail r,
++  owner @{PROC}/ w,
+   owner @{PROC}/@{pid}/fd/ r,
+         @{att}@{PROC}/sys/user/max_user_namespaces rw,
+   owner @{att}@{PROC}/@{pid}/cgroup r,
+diff -Naur --no-dereference a/utils/Makefile b/utils/Makefile
+--- a/utils/Makefile
++++ b/utils/Makefile
+@@ -58,7 +58,7 @@
+ 	$(MAKE) -C po install DESTDIR=${DESTDIR} NAME=${NAME}
+ 	$(MAKE) install_manpages DESTDIR=${DESTDIR}
+ 	$(MAKE) -C vim install DESTDIR=${DESTDIR}
+-	${PYTHON} ${PYSETUP} install --prefix=${PYPREFIX} --root=${DESTDIR} --version=${VERSION}
++	${PYTHON} ${PYSETUP} install --prefix=${PYPREFIX} --root=${DESTDIR}  --install-layout=deb --version=${VERSION}
+ 
+ .PHONY: clean
+ ifndef VERBOSE
+diff -Naur --no-dereference a/utils/notify.conf b/utils/notify.conf
+--- a/utils/notify.conf
++++ b/utils/notify.conf
+@@ -40,7 +40,7 @@
+ # message_body="This is a custom notification message."
+ 
+ # OPTIONAL - custom notification message footer
+-# message_footer="For more information visit https://foo.com"
++message_footer="For more information visit https://wiki.debian.org/AppArmor"
+ 
+ # OPTIONAL - custom notification filtering
+ # filter.profile=""
