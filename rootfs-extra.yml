@@ -354,11 +354,10 @@ packages:
   - binutils:binutils-x86-64-linux-gnu
   - binutils:binutils
 
-  # dracut + linux-base: BLOCKED on glbx-issue-08 (nested dracut.conf.d/debian/
-  # dropped during orig-tarball extraction → upstream Makefile install fails).
-  # Re-add once glbx fixes extraction:
-  #   - linux-base:linux-base      (also needs debconf:debconf runtime dep)
-  #   - dracut:dracut-install
-  #   - dracut:dracut-core
-  #   - dracut:dracut
-  #   - dracut:dracut-network
+  # dracut (initramfs generator — _legacy/metal/vhost) + linux-base (dracut dep).
+  # Unblocked by glbx-issue-08 fix (f53db05: nested */debian/ preserved on extract).
+  - linux-base:linux-base
+  - dracut:dracut-install
+  - dracut:dracut-core
+  - dracut:dracut
+  - dracut:dracut-network
