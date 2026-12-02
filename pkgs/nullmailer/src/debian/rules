@@ -15,10 +15,10 @@ override_dh_auto_test:
 
 override_dh_prep:
 	dh_prep
-	debconf-updatepo
+	# debconf-updatepo dropped: templates removed for the minimal (no-debconf) build
 
 override_dh_auto_configure:
-	dh_auto_configure -- --libexecdir=/usr/lib --enable-tls
+	dh_auto_configure -- --libexecdir=/usr/lib --disable-tls
 
 PKGDIR = $(CURDIR)/debian/nullmailer
 SPOOLDIR = $(PKGDIR)/var/spool/nullmailer
@@ -47,3 +47,7 @@ override_dh_fixperms:
 	chown -R mail:root $(SPOOLDIR)
 	chmod 0755 $(SPOOLDIR)
 	chmod 0750 $(SPOOLDIR)/queue $(SPOOLDIR)/tmp
+
+# Ship without debconf (minimal rootfs): don't install templates/config or inject the debconf dep.
+override_dh_installdebconf:
+	:
