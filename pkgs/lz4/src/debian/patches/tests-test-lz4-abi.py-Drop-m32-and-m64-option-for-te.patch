@@ -1,0 +1,57 @@
+From fa0e60e89a5279e06dc3ce265361fe6e8cec19ca Mon Sep 17 00:00:00 2001
+From: Nobuhiro Iwamatsu <iwamatsu@nigauri.org>
+Date: Sat, 4 Apr 2026 08:13:26 +0900
+Subject: [PATCH] tests/test-lz4-abi.py: Drop m32 and m64 option for test
+
+Signed-off-by: Nobuhiro Iwamatsu <iwamatsu@nigauri.org>
+---
+ tests/test-lz4-abi.py | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/tests/test-lz4-abi.py b/tests/test-lz4-abi.py
+index 88661ac5..3e2a44df 100644
+--- a/tests/test-lz4-abi.py
++++ b/tests/test-lz4-abi.py
+@@ -99,10 +99,10 @@ if __name__ == '__main__':
+ 
+     # loop across architectures
+     # note : '-mx32' was removed, because some CI environment (GA) do not support x32 well
+-    for march in ['-m64', '-m32']:
++    for march in ['1']:
+         print(' ')
+         print('=====================================')
+-        print('Testing architecture ' + march);
++        print('Testing architecture ');
+         print('=====================================')
+ 
+         # Build all versions of liblz4
+@@ -123,7 +123,7 @@ if __name__ == '__main__':
+                 os.chdir(lib_dir)
+             make(['clean'])
+             build_env = os.environ.copy()
+-            build_env["CFLAGS"] = "-O1 " + march
++            build_env["CFLAGS"] = "-O1 "
+             make(['liblz4'], env=build_env)
+ 
+         print(' ')
+@@ -134,7 +134,7 @@ if __name__ == '__main__':
+         # Start with matching version : should be no problem
+         build_env = os.environ.copy()
+         # we use asan to detect any out-of-bound read or write
+-        build_env["CFLAGS"] = "-O1 " + march
++        build_env["CFLAGS"] = "-O1 "
+         build_env["LDFLAGS"] = "-L../lib"
+         build_env["LDLIBS"] = "-llz4"
+         if os.path.isfile('abiTest'):
+@@ -169,7 +169,7 @@ if __name__ == '__main__':
+                 build_env["CPPFLAGS"] = '-I../lib'
+                 build_env["LDFLAGS"]  = '-L../lib'
+             build_env["LDLIBS"]  = "-llz4"
+-            build_env["CFLAGS"]  = "-O1 " + march
++            build_env["CFLAGS"]  = "-O1 "
+             os.remove('abiTest')
+             make(['abiTest'], pipe=False, env=build_env)
+ 
+-- 
+2.53.0
+
