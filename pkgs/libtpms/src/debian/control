@@ -1,0 +1,32 @@
+Source: libtpms
+Maintainer: Luca Boccassi <bluca@debian.org>
+Uploaders: Seunghun Han <kkamagui@gmail.com>,
+Section: libs
+Standards-Version: 4.7.3
+Build-Depends: debhelper-compat (= 13),
+               dh-exec,
+               dh-package-notes,
+               gawk,
+               libssl-dev,
+               libtool,
+               pkgconf,
+Homepage: https://github.com/stefanberger/libtpms
+Vcs-Git: https://salsa.debian.org/debian/libtpms.git
+Vcs-Browser: https://salsa.debian.org/debian/libtpms
+
+Package: libtpms-dev
+Architecture: any
+Multi-Arch: same
+Section: libdevel
+Depends: libtpms0 (= ${binary:Version}), ${misc:Depends}
+Description: libtpms header files and man pages
+ The libtpms-dev package provides header files and man pages for the
+ functions provided by libtpms.
+
+Package: libtpms0
+Architecture: any
+Multi-Arch: same
+Depends: openssl, ${misc:Depends}, ${shlibs:Depends}
+Description: TPM emulation library
+ Libtpms is a library that provides TPM functionality. Libtpm is used
+ by swtpm package.
