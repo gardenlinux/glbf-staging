@@ -1,10 +1,11 @@
 pkg_type: debian
 build_profiles: [nocheck, noudeb, nobiarch]
-build_options: [nostrap, nopgo, nocheck, nodoc, "nolang=go,ada,fortran,d,m2,rust,cobol,algol68,objc,obj-c++,biarch,source", nohppa64, nonvptx, nogcn, nojit, noddebs, noudeb, nosan, nogomp, noitm, nossp, noatomic]
+build_options: [nostrap, nopgo, nocheck, nodoc, "nolang=go,ada,fortran,d,m2,rust,cobol,algol68,objc,obj-c++,biarch,source", nohppa64, nonvptx, nogcn, nojit, noddebs, noudeb, nosan, nogomp, noitm, nossp]
 extra_build_env:
   - "DEB_STAGE=rtlibs"
 runtime_depends:
   libgcc-s1: [gcc-16:gcc-16-base]
   libstdc++6: [gcc-16:gcc-16-base, gcc-16:libgcc-s1, glibc:libc6]
+  libatomic1: [gcc-16:gcc-16-base, glibc:libc6]
 lockfile_deps:
   libgcc-s1: [libc6]
