@@ -1,0 +1,143 @@
+#!/bin/sh
+set -e
+
+added_servers_ipv4="/run/systemd/timesyncd.conf.d/dhcpcd-veth1.dhcp.conf"
+added_servers_ipv6="/run/systemd/timesyncd.conf.d/dhcpcd-veth1.dhcp6.conf"
+server_list_cmd="timedatectl show-timesync"
+sleepy_seconds=5
+
+# These checks ensure that NTP servers obtained from DHCP are passed
+# to timesyncd, and then removed when releasing the DHCP lease.
+#
+# DEBUGGING NOTE: dhcpcd logs verbosely to syslog even with --quiet.
+
+ntp_server_ipv4="192.168.1.50"
+ntp_server_ipv6="fdae:9322:f1cc::7"
+
+prepare_interfaces() {
+	echo "Prepare virtual interfaces..."
+	ip link add veth0 type veth peer name veth1
+	ip addr add 192.168.1.1/24 dev veth0
+	ip addr add fdae:9322:f1cc::1/64 dev veth0
+	ip link set dev veth0 up
+	ip -br addr show dev veth0
+}
+
+dnsmasq_config() {
+	echo "Prepare dnsmasq configuration..."
+	cat <<EOF >/etc/dnsmasq.conf
+interface=veth0
+bind-interfaces
+dhcp-range=192.168.1.100,192.168.1.150,12h
+dhcp-range=fdae:9322:f1cc::9,fdae:9322:f1cc::99,12h
+dhcp-option=42,$ntp_server_ipv4
+dhcp-option=option6:31,[$ntp_server_ipv6]
+dhcp-option=option6:56,time.cloudflare.com
+enable-ra
+log-dhcp
+EOF
+	systemctl restart dnsmasq
+	# Reduce probability of race condition which causes dnsmasq
+	# to send RAs from public interface.
+	sleep $sleepy_seconds
+	journalctl -b -u dnsmasq.service | grep -v systemd
+}
+
+#042   ntp_servers	array ipaddress
+#00031 sntp_servers	array ip6address
+#00056 ntp_server	encap
+
+configure_interface() {
+	echo "Obtain network configuration for veth1 via DHCP... "
+	dhcpcd --quiet \
+		--option=042 --option=00031 --option=00056 \
+		--waitip=4 --waitip=6 \
+		--rebind veth1 2>&1
+	ip -br addr show dev veth1
+	# Wait until the NTP server has reloaded with new configuration.
+	sleep $sleepy_seconds
+}
+
+check_ntp_server_obtained() {
+	printf "Check if the NTP servers are made available to DHCP... "
+	grep -F -q $ntp_server_ipv4 $added_servers_ipv4 &&
+	grep -F -q $ntp_server_ipv6 $added_servers_ipv6 &&
+	$server_list_cmd | grep -F -q $ntp_server_ipv4 &&
+	$server_list_cmd | grep -F -q $ntp_server_ipv6 &&
+	echo "SUCCESS!" &&
+	$server_list_cmd | grep -F -e $ntp_server_ipv4 -e $ntp_server_ipv6
+}
+
+deconfigure_interface() {
+	echo "Release the current lease..."
+	dhcpcd --quiet --release veth1
+	# Wait until the NTP server has reloaded with new configuration.
+	sleep $sleepy_seconds
+}
+
+check_ntp_server_gone() {
+	printf "Check if the NTP servers have been correctly removed... "
+	! grep -F -q -s $ntp_server_ipv4 $added_servers_ipv4 &&
+	! grep -F -q -s $ntp_server_ipv6 $added_servers_ipv6 &&
+	! $server_list_cmd | grep -F -q $ntp_server_ipv4 &&
+	! $server_list_cmd | grep -F -q $ntp_server_ipv6 &&
+	echo "SUCCESS!"
+}
+
+get_conf_hash() {
+	if [ -f "$added_servers_ipv4" ]; then
+		added_servers_ipv4_hash=$(sha256sum "$added_servers_ipv4" | cut -d' ' -f1)
+	fi
+	if [ -f "$added_servers_ipv6" ]; then
+		added_servers_ipv6_hash=$(sha256sum "$added_servers_ipv6" | cut -d' ' -f1)
+	fi
+}
+
+check_conf_hash() {
+	if [ -f "$added_servers_ipv4" ]; then
+		if [ -z "$added_servers_ipv4_hash" ]; then
+			# there's no hash, so the file didn't exist before
+			>&2 echo "ERROR: CONF FILE $added_servers_ipv4 CREATED!"
+			return
+		fi
+		new_ipv4_hash=$(sha256sum "$added_servers_ipv4" | cut -d' ' -f1)
+		if [ "$new_ipv4_hash" != "$added_servers_ipv4_hash" ]; then
+			>&2 echo "ERROR: CONF FILE $added_servers_ipv4 CHANGED!"
+		fi
+	elif [ -n "$added_servers_ipv4_hash" ]; then
+		# there's a hash, so the file existed before
+		>&2 echo "ERROR: CONF FILE $added_servers_ipv4 DELETED!"
+		return
+	fi
+
+	if [ -f "$added_servers_ipv6" ]; then
+		if [ -z "$added_servers_ipv6_hash" ]; then
+			>&2 echo "ERROR: CONF FILE $added_servers_ipv6 CREATED!"
+			return
+		fi
+		new_ipv6_hash=$(sha256sum "$added_servers_ipv6" | cut -d' ' -f1)
+		if [ "$new_ipv6_hash" != "$added_servers_ipv6_hash" ]; then
+			>&2 echo "ERROR: CONF FILE $added_servers_ipv6 CHANGED!"
+		fi
+	elif [ -n "$added_servers_ipv6_hash" ]; then
+		>&2 echo "ERROR: CONF FILE $added_servers_ipv6 DELETED!"
+		return
+	fi
+}
+
+run_test() {
+	get_conf_hash
+
+	prepare_interfaces
+	dnsmasq_config
+
+	configure_interface
+	check_ntp_server_obtained
+
+	deconfigure_interface
+	check_ntp_server_gone
+
+	check_conf_hash
+}
+
+run_test
