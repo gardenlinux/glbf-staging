@@ -1,0 +1,68 @@
+From: Nico Della Torre <nicoz91@ubuntu.com>
+Date: Fri, 13 Nov 2026 20:19:47 +0100
+Subject: adapters: keep IPv6 literals bracketed when building pool host
+
+Since 2.32, _urllib3_request_context() passes urlparse().hostname to
+urllib3, which drops the brackets. urllib3 only unquotes a zone ID
+("%25eth0") inside brackets, so getaddrinfo() gets "fe80::1%25eth0"
+and link-local URLs with a zone ID fail to resolve.
+
+Forwarded: https://github.com/psf/requests/issues/6735
+Bug-Debian: https://bugs.debian.org/1104426
+---
+ src/requests/adapters.py |  6 +++++-
+ tests/test_adapters.py   | 20 ++++++++++++++++++++
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/src/requests/adapters.py b/src/requests/adapters.py
+index 40fe8a6..26f6485 100644
+--- a/src/requests/adapters.py
++++ b/src/requests/adapters.py
+@@ -111,9 +111,13 @@ def _urllib3_request_context(
+             # According to our docs, we allow users to specify just the client
+             # cert path
+             pool_kwargs["cert_file"] = client_cert
++    host = parsed_request_url.hostname
++    if host and ":" in host:
++        # Keep IPv6 literals bracketed so urllib3 unquotes the zone ID
++        host = f"[{host}]"
+     host_params = {
+         "scheme": scheme,
+-        "host": parsed_request_url.hostname,
++        "host": host,
+         "port": port,
+     }
+     return host_params, pool_kwargs
+diff --git a/tests/test_adapters.py b/tests/test_adapters.py
+index 303e4cc..811ccbb 100644
+--- a/tests/test_adapters.py
++++ b/tests/test_adapters.py
+@@ -1,4 +1,5 @@
+ import requests.adapters
++import requests
+ 
+ 
+ def test_request_url_handles_leading_path_separators():
+@@ -6,3 +7,22 @@ def test_request_url_handles_leading_path_separators():
+     a = requests.adapters.HTTPAdapter()
+     p = requests.Request(method="GET", url="http://127.0.0.1:10000//v:h").prepare()
+     assert "//v:h" == a.request_url(p, {})
++
++
++def test_ipv6_zone_id_is_unquoted(monkeypatch):
++    """See also https://github.com/psf/requests/issues/6735."""
++    import socket
++
++    hosts = []
++
++    def fake_getaddrinfo(host, *args, **kwargs):
++        hosts.append(host)
++        raise OSError("stop")
++
++    monkeypatch.setattr(socket, "getaddrinfo", fake_getaddrinfo)
++    for url in ("http://[fe80::1%25eth0]/", "http://[fe80::1%eth0]/"):
++        try:
++            requests.get(url, timeout=1)
++        except requests.exceptions.ConnectionError:
++            pass
++    assert hosts == ["fe80::1%eth0", "fe80::1%eth0"]

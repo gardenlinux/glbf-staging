@@ -1,0 +1,76 @@
+From: Daniele Tricoli <eriol@debian.org>
+Date: Thu, 26 Mar 2020 01:57:09 +0100
+Subject: docs: Remove linking to remote images and GH button
+
+No need for linking to any external logos and images to statistical
+stuff within the Debian packaging.
+Also drop linking to GitHub Stargazers data.
+
+Forwarded: not-needed
+---
+ docs/_templates/sidebar.html |  5 -----
+ docs/conf.py                 |  2 +-
+ docs/index.rst               | 21 ---------------------
+ 3 files changed, 1 insertion(+), 27 deletions(-)
+
+diff --git a/docs/_templates/sidebar.html b/docs/_templates/sidebar.html
+index 3969105..31fab0a 100644
+--- a/docs/_templates/sidebar.html
++++ b/docs/_templates/sidebar.html
+@@ -4,11 +4,6 @@
+   </a>
+ </p>
+ 
+-<p>
+-  <iframe src="https://ghbtns.com/github-btn.html?user=psf&repo=requests&type=watch&count=true&size=large"
+-    allowtransparency="true" frameborder="0" scrolling="0" width="200px" height="35px"></iframe>
+-</p>
+-
+ <p>
+   {{ _('Requests is an elegant and simple HTTP library for Python, built for human beings.') }}
+ </p>
+diff --git a/docs/conf.py b/docs/conf.py
+index fa15d5b..42efb79 100644
+--- a/docs/conf.py
++++ b/docs/conf.py
+@@ -128,7 +128,7 @@ html_theme_options = {
+     "show_powered_by": False,
+     "github_user": "psf",
+     "github_repo": "requests",
+-    "github_banner": True,
++    "github_banner": False,
+     "show_related": False,
+     "note_bg": "#FFF59C",
+ }
+diff --git a/docs/index.rst b/docs/index.rst
+index e8564c1..0f3c7dd 100644
+--- a/docs/index.rst
++++ b/docs/index.rst
+@@ -8,27 +8,6 @@ Requests: HTTP for Humans™
+ 
+ Release v\ |version|. (:ref:`Installation <install>`)
+ 
+-
+-.. image:: https://img.shields.io/pypi/v/requests.svg?maxAge=86400
+-    :target: https://pypi.org/project/requests/
+-    :alt: PyPI Version Badge
+-
+-.. image:: https://img.shields.io/pypi/pyversions/requests.svg
+-    :target: https://pypi.org/project/requests/
+-    :alt: Supported Versions Badge
+-
+-.. image:: https://static.pepy.tech/badge/requests/month
+-    :target: https://pepy.tech/project/requests
+-    :alt: Downloads Per Month Badge
+-
+-.. image:: https://img.shields.io/github/contributors/psf/requests.svg
+-    :target: https://github.com/psf/requests/graphs/contributors
+-    :alt: Contributors Badge
+-
+-.. image:: https://readthedocs.org/projects/requests/badge/?version=latest
+-    :target: https://requests.readthedocs.io
+-    :alt: Documentation Badge
+-
+ **Requests** is an elegant and simple HTTP library for Python, built for human beings.
+ 
+ -------------------
