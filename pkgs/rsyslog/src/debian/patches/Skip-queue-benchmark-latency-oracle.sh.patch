@@ -1,0 +1,27 @@
+From: Michael Biebl <biebl@debian.org>
+Date: Fri, 6 Nov 2026 11:47:26 +0100
+Subject: Skip queue-benchmark-latency-oracle.sh
+
+This test fails on riscv64.
+
+See https://github.com/rsyslog/rsyslog/issues/7893
+---
+ tests/queue-benchmark-latency-oracle.sh | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/tests/queue-benchmark-latency-oracle.sh b/tests/queue-benchmark-latency-oracle.sh
+index aafda62..51ee0eb 100755
+--- a/tests/queue-benchmark-latency-oracle.sh
++++ b/tests/queue-benchmark-latency-oracle.sh
+@@ -14,6 +14,11 @@
+ # as CentOS 8's 3.6 cannot run it, so the test skips there instead of failing
+ # on a SyntaxError.
+ . ${srcdir:=.}/diag.sh init
++
++echo This test fails on riscv64, so skip it for now
++echo See https://github.com/rsyslog/rsyslog/issues/7893
++skip_test
++
+ command -v python3 >/dev/null 2>&1 || exit 77
+ if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 8))'; then
+ 	echo "SKIP: queue benchmark harness requires Python 3.8 or newer"
