@@ -1,0 +1,40 @@
+pkg_type: debian
+# BIND9 DNS client tools (dnsutils — dig/host/nslookup/nsupdate; 46 flavors).
+# --with-gssapi=no drops the krb5/GSS-TSIG cascade (AD dynamic-DNS only; dig/host
+# don't need it). libkrb5-dev kept as a build-dep (headers only, no runtime link).
+# We ship only the client stack: bind9-libs + bind9-host + bind9-dnsutils; the
+# named server (bind9), -utils, -dnsutils-dbg, -dev, -doc are omitted. New leaf
+# runtime libs: libuv1t64, libmaxminddb0, liblmdb0, libfstrm0, libjemalloc2.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  bind9-libs:
+    - libuv1:libuv1t64
+    - openssl:libssl3t64
+    - json-c:libjson-c5
+    - libxml2:libxml2-16
+    - libidn2:libidn2-0
+    - nghttp2:libnghttp2-14
+    - protobuf-c:libprotobuf-c1
+    - libmaxminddb:libmaxminddb0
+    - lmdb:liblmdb0
+    - fstrm:libfstrm0
+    - jemalloc:libjemalloc2
+    - libcap2:libcap2
+    - zlib:zlib1g
+    - libedit:libedit2
+    - glibc:libc6
+  bind9-host:
+    - bind9:bind9-libs
+    - libuv1:libuv1t64
+    - openssl:libssl3t64
+    - jemalloc:libjemalloc2
+    - glibc:libc6
+  bind9-dnsutils:
+    - bind9:bind9-host
+    - bind9:bind9-libs
+    - libuv1:libuv1t64
+    - openssl:libssl3t64
+    - libedit:libedit2
+    - jemalloc:libjemalloc2
+    - glibc:libc6
