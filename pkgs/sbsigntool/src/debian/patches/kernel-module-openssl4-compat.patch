@@ -1,0 +1,75 @@
+Description: Fix kmodsign FTBFS with OpenSSL 4.0 by replacing ENGINE with provider API
+ OpenSSL 4.0 removes the ENGINE API. kmodsign.c is the kernel's
+ scripts/sign-file.c; adapt its PKCS#11 handling from upstream Linux by
+ loading the pkcs11 and default providers and retrieving the key via
+ OSSL_STORE instead of ENGINE_load_private_key().
+Origin: backport, https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=558bdc45dfb2
+Forwarded: no
+Bug-Ubuntu: https://bugs.launchpad.net/bugs/2154972
+Bug-Debian: https://bugs.debian.org/1138427
+Last-Update: 2026-07-16
+Index: sbsigntool/src/kmodsign.c
+===================================================================
+--- sbsigntool.orig/src/kmodsign.c	2026-07-16 13:51:13.881990300 +0200
++++ sbsigntool/src/kmodsign.c	2026-07-16 13:51:22.865018105 +0200
+@@ -25,7 +25,8 @@
+ #include <openssl/evp.h>
+ #include <openssl/pem.h>
+ #include <openssl/err.h>
+-#include <openssl/engine.h>
++#include <openssl/provider.h>
++#include <openssl/store.h>
+ 
+ /*
+  * Use CMS if we have openssl-1.0.0 or newer available - otherwise we have to
+@@ -160,7 +161,7 @@
+ 	unsigned long module_size, sig_size;
+ 	unsigned int use_signed_attrs;
+ 	const EVP_MD *digest_algo;
+-	EVP_PKEY *private_key;
++	EVP_PKEY *private_key = NULL;
+ #ifndef USE_PKCS7
+ 	CMS_ContentInfo *cms;
+ 	unsigned int use_keyid = 0;
+@@ -229,20 +230,29 @@
+ 	 * will point to.
+ 	 */
+ 	if (!strncmp(private_key_name, "pkcs11:", 7)) {
+-		ENGINE *e;
++		OSSL_STORE_CTX *store_ctx;
++		OSSL_STORE_INFO *info;
+ 
+-		ENGINE_load_builtin_engines();
++		ERR(!OSSL_PROVIDER_try_load(NULL, "pkcs11", 1), "Load pkcs11 provider");
++		ERR(!OSSL_PROVIDER_try_load(NULL, "default", 1), "Load default provider");
+ 		drain_openssl_errors();
+-		e = ENGINE_by_id("pkcs11");
+-		ERR(!e, "Load PKCS#11 ENGINE");
+-		if (ENGINE_init(e))
+-			drain_openssl_errors();
+-		else
+-			ERR(1, "ENGINE_init");
+-		if (key_pass)
+-			ERR(!ENGINE_ctrl_cmd_string(e, "PIN", key_pass, 0), "Set PKCS#11 PIN");
+-		private_key = ENGINE_load_private_key(e, private_key_name, NULL,
+-						      NULL);
++		store_ctx = OSSL_STORE_open(private_key_name, NULL, NULL, NULL, NULL);
++		ERR(!store_ctx, "%s", private_key_name);
++		while (!OSSL_STORE_eof(store_ctx)) {
++			info = OSSL_STORE_load(store_ctx);
++			if (!info) {
++				drain_openssl_errors();
++				continue;
++			}
++			if (OSSL_STORE_INFO_get_type(info) == OSSL_STORE_INFO_PKEY) {
++				private_key = OSSL_STORE_INFO_get1_PKEY(info);
++				ERR(!private_key, "%s", private_key_name);
++			}
++			OSSL_STORE_INFO_free(info);
++			if (private_key)
++				break;
++		}
++		OSSL_STORE_close(store_ctx);
+ 		ERR(!private_key, "%s", private_key_name);
+ 	} else {
+ 		b = BIO_new_file(private_key_name, "rb");
