@@ -1,0 +1,16 @@
+pkg_type: debian
+# nodoc drops docbook/pandoc/xsltproc; nocheck drops test harness. curl build-dep
+# flipped to libcurl4-openssl-dev so the binary links our libcurl4t64 (not -gnutls).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  tpm2-tools:
+    - tpm2-tss:libtss2-esys-3.0.2-0t64
+    - tpm2-tss:libtss2-fapi1t64
+    - tpm2-tss:libtss2-tctildr0t64
+    - tpm2-tss:libtss2-rc0t64
+    - tpm2-tss:libtss2-mu-4.0.1-0t64
+    - tpm2-tss:libtss2-sys1t64
+    - curl:libcurl4t64
+    - openssl:libssl3t64
+    - glibc:libc6
