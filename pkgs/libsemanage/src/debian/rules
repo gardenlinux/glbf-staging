@@ -1,0 +1,92 @@
+#!/usr/bin/make -f
+#export DH_VERBOSE=1
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=+lto
+
+include /usr/share/dpkg/architecture.mk
+# for cross compilation
+ifneq ($(DEB_HOST_GNU_TYPE),$(DEB_BUILD_GNU_TYPE))
+export CC := $(DEB_HOST_GNU_TYPE)-gcc
+export PKG_CONFIG := $(DEB_HOST_GNU_TYPE)-pkg-config
+export _PYTHON_SYSCONFIGDATA_NAME=_sysconfigdata__$(DEB_HOST_MULTIARCH)
+define ruby_env
+  RUBYLIB=/usr/lib/$(DEB_HOST_MULTIARCH)/ruby-crossbuild/$$($(1) -e "puts RbConfig::CONFIG['ruby_version']")
+endef
+else
+define ruby_env
+endef
+endif
+
+ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+    NUMJOBS = $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+    MAKEFLAGS += -j$(NUMJOBS)
+endif
+
+DOPACKAGES = $(shell dh_listpackages)
+
+ifneq ($(filter python3-semanage,$(DOPACKAGES)),)
+PY3VERSIONS = $(shell py3versions -rv)
+endif
+ifneq ($(filter ruby-semanage,$(DOPACKAGES)),)
+RUBY_VERSIONS := $(shell dh_ruby --print-supported)
+endif
+
+# Upstream recommends using this flag
+DEB_CFLAGS_MAINT_APPEND = -fno-semantic-interposition
+# Enable Wall and Wextra to spot basic irregularities.
+export DEB_CFLAGS_MAINT_APPEND += -Wall -Wextra
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(MAKE) all
+
+ifneq ($(filter python3-semanage,$(DOPACKAGES)),)
+	set -e; for version in $(PY3VERSIONS); do        \
+	  $(MAKE) pywrap PYTHON=python$$version PYLIBS=; \
+	done;
+endif
+ifneq ($(filter ruby-semanage,$(DOPACKAGES)),)
+	set -e; for version in $(RUBY_VERSIONS); do      \
+	  $(call ruby_env,$$version) \
+	  $(MAKE) -C src rubywrap RUBY=$$version; \
+	done;
+endif
+
+override_dh_auto_install:
+	$(MAKE) install DESTDIR="${CURDIR}/debian/tmp" \
+	  LIBDIR="/usr/lib/${DEB_HOST_MULTIARCH}" \
+	  SHLIBDIR="/usr/lib/${DEB_HOST_MULTIARCH}"
+
+ifneq ($(filter python3-semanage,$(DOPACKAGES)),)
+	set -e; for version in $(PY3VERSIONS); do        \
+	  $(MAKE) install-pywrap PYTHON=python$$version DESTDIR="${CURDIR}/debian/tmp" DEB_PYTHON_INSTALL_LAYOUT=deb; \
+	done;
+endif
+ifneq ($(filter ruby-semanage,$(DOPACKAGES)),)
+	set -e; for version in $(RUBY_VERSIONS); do      \
+	  $(call ruby_env,$$version) \
+	  $(MAKE) -C src install-rubywrap RUBY=$$version DESTDIR="${CURDIR}/debian/tmp"; \
+	done;
+endif
+
+override_dh_auto_clean:
+	dh_auto_clean
+ifneq ($(filter python3-semanage,$(DOPACKAGES)),)
+	set -e; for version in $(PY3VERSIONS); do         \
+	  $(MAKE) clean PYTHON=python$$version;  \
+	done;
+endif
+ifneq ($(filter ruby-semanage,$(DOPACKAGES)),)
+	set -e; for version in $(RUBY_VERSIONS); do      \
+	  $(call ruby_env,$$version) \
+	  $(MAKE) clean RUBY=$$version; \
+	done;
+endif
+
+override_dh_fixperms:
+	dh_fixperms
+ifneq ($(filter python3-semanage,$(DOPACKAGES)),)
+	chmod -x ${CURDIR}/debian/python3-semanage/usr/lib/python*/*-packages/semanage.py
+endif
