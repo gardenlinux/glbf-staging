@@ -1,0 +1,22 @@
+From: Debian EFI Team <debian-efi@lists.debian.org>
+Date: Wed, 24 Jun 2026 10:52:45 +0100
+Subject: Add gnu-efi multiarch library directory
+
+---
+ configure.ac | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+index 3dd67e1..2e0e20b 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -74,7 +74,8 @@ AM_CONDITIONAL(TEST_BINARY_FORMAT, [ test "$EFI_ARCH" = "arm" -o "$EFI_ARCH" = "
+ ##
+ # no consistent view of where gnu-efi should dump the efi stuff, so find it
+ ##
+-for path in /lib /lib64 /usr/lib /usr/lib64 /usr/lib32 /lib/efi /lib64/efi /usr/lib/efi /usr/lib64/efi /usr/lib/gnuefi /usr/lib64/gnuefi ; do
++GNU_EFI_LIDDIR=$($PKG_CONFIG --variable libdir gnu-efi)
++for path in /lib /lib64 /usr/lib /usr/lib64 /usr/lib32 /lib/efi /lib64/efi /usr/lib/efi /usr/lib64/efi /usr/lib/gnuefi /usr/lib64/gnuefi $GNU_EFI_LIDDIR; do
+     if test -e $path/crt0-efi-$EFI_ARCH.o; then
+        CRTPATH=$path
+     fi

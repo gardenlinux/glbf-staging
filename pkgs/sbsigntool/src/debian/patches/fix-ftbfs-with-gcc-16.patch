@@ -1,0 +1,31 @@
+From: Sergio Durigan Junior <sergiodj@debian.org>
+Date: Tue, 21 Apr 2026 18:22:12 -0400
+Subject: Fix FTBFS with GCC 16
+
+---
+ src/image.c | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/src/image.c b/src/image.c
+index 82b79ce..e6d72f2 100644
+--- a/src/image.c
++++ b/src/image.c
+@@ -514,17 +514,14 @@ int image_hash_sha256(struct image *image, uint8_t digest[])
+ {
+ 	struct region *region;
+ 	SHA256_CTX ctx;
+-	int rc, i, n;
++	int rc, i;
+ 
+ 	rc = SHA256_Init(&ctx);
+ 	if (!rc)
+ 		return -1;
+ 
+-	n = 0;
+-
+ 	for (i = 0; i < image->n_checksum_regions; i++) {
+ 		region = &image->checksum_regions[i];
+-		n += region->size;
+ #if 0
+ 		printf("sum region: 0x%04lx -> 0x%04lx [0x%04x bytes]\n",
+ 				region->data - image->buf,
