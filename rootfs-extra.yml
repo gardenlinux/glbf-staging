@@ -121,6 +121,10 @@ packages:
   - systemd:systemd-coredump
   - systemd:systemd-cryptsetup
   - systemd:systemd-boot-efi
+  - systemd:systemd-boot
+  - systemd:systemd-boot-tools
+  # systemd-timesyncd builds green but Conflicts with chrony (also in this test
+  # rootfs); GL flavors pick one NTP daemon. Verified separately, not installed here.
   - acl:acl
   - audit:auditd
   - util-linux:bsdextrautils
@@ -349,3 +353,12 @@ packages:
   - binutils:libgprofng0
   - binutils:binutils-x86-64-linux-gnu
   - binutils:binutils
+
+  # dracut + linux-base: BLOCKED on glbx-issue-08 (nested dracut.conf.d/debian/
+  # dropped during orig-tarball extraction → upstream Makefile install fails).
+  # Re-add once glbx fixes extraction:
+  #   - linux-base:linux-base      (also needs debconf:debconf runtime dep)
+  #   - dracut:dracut-install
+  #   - dracut:dracut-core
+  #   - dracut:dracut
+  #   - dracut:dracut-network

@@ -1,0 +1,23 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  dracut-install:
+    - util-linux:libmount1
+    - kmod:libkmod2
+    - glibc:libc6
+  dracut-core:
+    - dracut:dracut-install
+    - cpio:cpio
+    - e2fsprogs:e2fsprogs
+    - kmod:kmod
+    - util-linux:mount
+    - systemd:systemd-sysv
+    - systemd:udev
+  dracut:
+    - dracut:dracut-core
+    - linux-base:linux-base
+  dracut-network:
+    - dracut:dracut-core
+    - iproute2:iproute2
+    - systemd:systemd
