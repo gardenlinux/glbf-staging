@@ -1,0 +1,27 @@
+From: Rodrigo Stachlewski Palma
+ <86628053+Rodrigo-Palma@users.noreply.github.com>
+Date: Fri, 2 Oct 2026 18:49:44 -0300
+Subject: Pass server_hostname in test_start_closed_socket (#5289)
+
+Co-authored-by: Illia Volochii <illia.volochii@gmail.com>
+
+Origin: upstream, https://github.com/urllib3/urllib3/commit/be5a3f30aae8e0ee89759083b8ec01cfe8d60195
+Bug-Debian: https://bugs.debian.org/1149756
+Last-Update: 2026-10-05
+---
+ test/test_ssltransport.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/test/test_ssltransport.py b/test/test_ssltransport.py
+index 0097179..c9f7923 100644
+--- a/test/test_ssltransport.py
++++ b/test/test_ssltransport.py
+@@ -135,7 +135,7 @@ class SingleTLSLayerTestCase(SocketDummyServerTestCase):
+         context = ssl.create_default_context()
+         sock.close()
+         with pytest.raises(OSError):
+-            SSLTransport(sock, context)
++            SSLTransport(sock, context, server_hostname="localhost")
+ 
+     @pytest.mark.timeout(PER_TEST_TIMEOUT)
+     def test_close_after_handshake(self) -> None:
