@@ -1,0 +1,32 @@
+#!/usr/bin/make -f
+# -*- makefile -*-
+# Uncomment this to turn on verbose mode.
+# export DH_VERBOSE=1
+
+# see FEATURE AREAS in dpkg-buildflags(1)
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+# see ENVIRONMENT in dpkg-buildflags(1)
+# package maintainers to append CFLAGS
+#export DEB_CFLAGS_MAINT_APPEND  = -Wall -pedantic
+# package maintainers to append LDFLAGS
+export DEB_LDFLAGS_MAINT_APPEND =
+
+# Test does not work when built with system libzstd library
+export PYBUILD_TEST_ARGS=-k 'not test_features'
+
+export ZSTD_EXTRA_COMPILER_ARGS = -I/usr/include
+
+%:
+	dh $@ --buildsystem=pybuild
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+	    --configure-args=--system-zstd \
+	    $(NULL)
+
+execute_after_dh_auto_build:
+	cd docs; LC_ALL=C.UTF-8 LANGUAGE=C.UTF-8 sphinx-build -bhtml . _build/html
+
+execute_after_dh_installdocs:
+	dh_sphinxdoc
