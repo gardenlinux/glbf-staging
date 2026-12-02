@@ -2,7 +2,23 @@
 
 set -e
 
-. /usr/share/debconf/confmodule
+# debconf stripped for minimal rootfs (no debconf present). No-op db_* stubs:
+# with no preseeded values, db_get returns empty → MaaS/local-config handlers no-op.
+if [ -r /usr/share/debconf/confmodule ]; then
+   . /usr/share/debconf/confmodule
+else
+   db_capb() { :; }
+   db_get() { RET=""; return 1; }
+   db_set() { :; }
+   db_unregister() { :; }
+   db_subst() { :; }
+   db_input() { :; }
+   db_go() { :; }
+   db_stop() { :; }
+   db_fset() { :; }
+   db_reset() { :; }
+   db_register() { :; }
+fi
 
 set -f # disable pathname expansion
 db_capb escape # to support carriage return / multi-line values
