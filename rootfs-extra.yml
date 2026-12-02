@@ -467,3 +467,19 @@ packages:
   - nfs-utils:libnfsidmap1
   - nfs-utils:nfs-common
 
+  # cifs-utils stays 🟨: hard-requires libtalloc (cifscreds), and in current testing
+  # libtalloc2 is bundled in the samba megasource — pulling it in is a full samba
+  # cascade. Deferred until talloc is a standalone source again.
+
+  # dnsutils (bind9 client tools — dig/host/nslookup/nsupdate; 46 flavors, the
+  # top-coverage target). --with-gssapi=no drops the krb5 cascade. Ships the client
+  # stack only (bind9-libs/-host/-dnsutils); named server omitted. New leaf libs:
+  - libuv1:libuv1t64
+  - libmaxminddb:libmaxminddb0
+  - lmdb:liblmdb0
+  - fstrm:libfstrm0
+  - jemalloc:libjemalloc2
+  - bind9:bind9-libs
+  - bind9:bind9-host
+  - bind9:bind9-dnsutils
+
