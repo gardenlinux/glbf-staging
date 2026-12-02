@@ -1,0 +1,24 @@
+Description: Do not pull revision info from GIT
+ Stop trying to pull version info from GIT when autoconf is run.
+Author: Andreas Metzler <ametzler@debian.org>
+Origin: vendor
+Forwarded: no
+Last-Update: 2025-01-29
+
+--- a/autogen.sh
++++ b/autogen.sh
+@@ -283,12 +283,12 @@ if [ "$myhost" = "find-version" ]; then
+       cid=$(git rev-parse --verify HEAD | tr -d '\n\r')
+       rev=$(git rev-parse --short HEAD | tr -d '\n\r')
+       rvd=$((0x$(echo ${rev} | dd bs=1 count=4 2>/dev/null)))
+     else
+       ingit=no
+-      beta=yes
+-      tmp="-unknown"
++      beta=no
++      tmp=""
+       cid="0000000"
+       rev="0000000"
+       rvd="0"
+     fi
+ 
