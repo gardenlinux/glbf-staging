@@ -382,3 +382,16 @@ packages:
 
   # google-compute-engine-oslogin (gcp — C++; libcurl/json-c/pam/libstdc++)
   - google-compute-engine-oslogin:google-compute-engine-oslogin
+
+  # xxhash + libyang (frr prerequisite chain; nodoc/nocheck drop doxygen/graphviz/
+  # cmocka/tcl). libyang 6.4.13 satisfies frr's libyang-dev >= 6.4.0.
+  - xxhash:libxxhash0
+  - xxhash:xxhash
+  - libyang:libyang5
+  - libyang:libyang-tools
+
+  # frr (FRRouting BGP/OSPF/etc. — bluefield/metal routing). nolua/nortrlib/nopim6d +
+  # nodoc/nocheck trim lua/rtrlib/ssh/pim6d/sphinx; only the `frr` binary is shipped
+  # (frr-snmp/-rpki-rtrlib/-pythontools/-doc/-dev omitted). c-ares is a new runtime dep.
+  - c-ares:libcares2
+  - frr:frr
