@@ -274,3 +274,19 @@ packages:
   - elfutils:libdw1t64
   - makedumpfile:makedumpfile
 
+
+  # dnsmasq-base (caching DNS proxy / DHCP / TFTP, vhost) — exec only, no daemon infra
+  - dnsmasq:dnsmasq-base
+
+  # fuse3 (FUSE 3.x: libfuse3-4 + fusermount3/mount.fuse3) — unlocks sshfs
+  - fuse3:libfuse3-4
+  - fuse3:fuse3
+
+  # sshfs (SSH filesystem client, lima) — needs fuse3 + openssh-client
+  - sshfs-fuse:sshfs
+
+  # ucf chain (ucf/libtext-*-perl/liblockfile) + aide-common PARKED: blocked by
+  # glbx-issue-07 (locality check ignores perl-base's build-time perlapi-5.44.0
+  # Provides → XS perl module libtext-charwidth-perl fails). build.yml files exist
+  # in pkgs/; re-add here once glbx-issue-07 is fixed.
+
