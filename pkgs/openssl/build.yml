@@ -5,3 +5,7 @@ runtime_depends:
   libssl3t64: [openssl:openssl-provider-legacy, zlib:zlib1g, libzstd:libzstd1, glibc:libc6]
   openssl-provider-legacy: [openssl:libssl3t64, zlib:zlib1g, libzstd:libzstd1, glibc:libc6]
   openssl: [openssl:libssl3t64, glibc:libc6]
+  # headers/static libs/pkg-config for libssl+libcrypto (_fips toolchain). Only
+  # runtime dep is the shared lib (already shipped); the build-tool deps (perl,
+  # cpkgconf) are not runtime.
+  libssl-dev: [openssl:libssl3t64]
