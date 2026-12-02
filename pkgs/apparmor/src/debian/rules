@@ -95,10 +95,6 @@ override_dh_auto_install:
 override_dh_installinit:
 	dh_installinit --no-start --no-stop-on-upgrade --error-handler=true
 
-# Ship without debconf: don't install templates/config or inject the debconf dep.
-override_dh_installdebconf:
-	:
-
 # We intentionally ship only apparmor + libapparmor1, so many built files
 # (extra-profiles, dev manpages, apparmor-profiles content) belong to dropped
 # packages and are legitimately uninstalled — warn, don't fail.
