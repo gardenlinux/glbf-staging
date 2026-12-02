@@ -308,3 +308,32 @@ packages:
   # btrfs-progs (gardener) + libbtrfsutil1 — ext2fs/acl/blkid/uuid/lzo2/udev/zlib/zstd
   - btrfs-progs:libbtrfsutil1t64
   - btrfs-progs:btrfs-progs
+
+  # gnupg crypto lib chain (libgpg-error foundation → libgcrypt/libassuan/libksba/npth)
+  - libgpg-error:libgpg-error0
+  - libgcrypt20:libgcrypt20
+  - libassuan:libassuan9
+  - libksba:libksba8
+  - npth:libnpth0t64
+
+  # gnutls cascade (needed by gnupg dirmngr + independently useful: gnutls-bin is a GL target)
+  - libtasn1-6:libtasn1-6
+  - libevent:libevent-core-2.1-7t64
+  - libevent:libevent-2.1-7t64
+  - p11-kit:libp11-kit0
+  - unbound:libunbound8
+  - gnutls28:libgnutls30t64
+  - gnutls28:libgnutls-dane0t64
+  - gnutls28:gnutls-bin
+
+  # pinentry (tty frontend only — onlytty profile drops fltk/qt6/gcr/glib/kf6/gnome3);
+  # pinentry-tty Provides: pinentry, satisfying gpg-agent's alternative dep
+  - pinentry:pinentry-tty
+
+  # gnupg2 — full gpg + gpgv (dirmngr/scdaemon graphics universe omitted)
+  - gnupg2:gpgconf
+  - gnupg2:gpg
+  - gnupg2:gpgv
+  - gnupg2:gpg-agent
+  - gnupg2:gpgsm
+  - gnupg2:gnupg-utils

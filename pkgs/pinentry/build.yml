@@ -1,0 +1,12 @@
+pkg_type: debian
+# onlytty drops all GUI frontends (fltk/qt6/gcr/glib/kf6/gnome3/libsecret);
+# builds only pinentry-tty, which Provides: pinentry (satisfies gpg-agent's
+# "pinentry-curses | pinentry" alternative without the graphics universe).
+build_profiles: [nocheck, nodoc, pkg.pinentry.onlytty]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  pinentry-tty:
+    - libassuan:libassuan9
+    - libgpg-error:libgpg-error0
+    - ncurses:libtinfo6
+    - glibc:libc6
