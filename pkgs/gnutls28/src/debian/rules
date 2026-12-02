@@ -83,7 +83,7 @@ endif
 
 override_dh_installinfo:
 	dh_installinfo $(BDIR)
-	if test -e debian/gnutls-doc ; then \
+	if ls debian/gnutls-doc/usr/share/info/*.info* >/dev/null 2>&1 ; then \
 		cd debian/gnutls-doc/usr/share/info && \
 		sed -i -e 's:image src="\([^"]*.png"\):image src="/usr/share/doc/gnutls-doc/html/\1:g' *.info* ; \
 	fi
