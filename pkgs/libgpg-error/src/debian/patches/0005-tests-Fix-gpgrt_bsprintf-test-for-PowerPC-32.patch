@@ -1,0 +1,40 @@
+From 747eb8798bed752ede9b4cec03507e64bf6a497a Mon Sep 17 00:00:00 2001
+From: NIIBE Yutaka <gniibe@fsij.org>
+Date: Wed, 26 Aug 2026 10:55:02 +0900
+Subject: [PATCH] tests: Fix gpgrt_bsprintf test for PowerPC 32.
+
+* tests/t-printf.c (check_large_float): Use _ARCH_PPC to identify
+Power architecture, both of 32-bit and 64-bit.
+
+--
+
+Fixes-commit: 9cc750a816554e46d3e1496533f927b17ef3fcef
+Signed-off-by: NIIBE Yutaka <gniibe@fsij.org>
+---
+ tests/t-printf.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/t-printf.c b/tests/t-printf.c
+index fb8bdc3..eb25c35 100644
+--- a/tests/t-printf.c
++++ b/tests/t-printf.c
+@@ -465,15 +465,15 @@ check_large_float (void)
+       fail ("format \"%%.100Lf\" with DBL_MAX failed: errno=%d (%s)\n",
+             errno, strerror (errno));
+     }
+   else if (verbose)
+     show ("format \"%%.100Lf\" with DBL_MAX: ->%s<-\n", buf);
+   gpgrt_free (buf);
+ 
+-# if defined(__powerpc64__) && LDBL_MANT_DIG == 106
++# if defined(_ARCH_PPC) && LDBL_MANT_DIG == 106
+   if (verbose)
+     show ("IBM double-double - skipping LDBL_MAX test\n");
+ # elif defined(HAVE_LONG_DOUBLE_WIDER)
+   ld = LDBL_MAX;
+   buf = gpgrt_bsprintf ("%.100Lf\n", ld);
+   if (buf)
+     {
+-- 
+2.53.0
+

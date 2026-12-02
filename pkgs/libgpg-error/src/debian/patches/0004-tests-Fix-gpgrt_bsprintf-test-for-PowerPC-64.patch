@@ -1,0 +1,49 @@
+From 9cc750a816554e46d3e1496533f927b17ef3fcef Mon Sep 17 00:00:00 2001
+From: NIIBE Yutaka <gniibe@fsij.org>
+Date: Thu, 30 Jul 2026 08:48:32 +0900
+Subject: [PATCH] tests: Fix gpgrt_bsprintf test for PowerPC 64.
+
+* tests/t-printf.c (check_large_float): Skip the test when
+it's IBM double-double.
+
+--
+
+Reported-by: C. Neidahl
+Signed-off-by: NIIBE Yutaka <gniibe@fsij.org>
+---
+ tests/t-printf.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/tests/t-printf.c b/tests/t-printf.c
+index b0a3f3f..fb8bdc3 100644
+--- a/tests/t-printf.c
++++ b/tests/t-printf.c
+@@ -465,20 +465,23 @@ check_large_float (void)
+       fail ("format \"%%.100Lf\" with DBL_MAX failed: errno=%d (%s)\n",
+             errno, strerror (errno));
+     }
+   else if (verbose)
+     show ("format \"%%.100Lf\" with DBL_MAX: ->%s<-\n", buf);
+   gpgrt_free (buf);
+ 
+-# ifdef HAVE_LONG_DOUBLE_WIDER
++# if defined(__powerpc64__) && LDBL_MANT_DIG == 106
++  if (verbose)
++    show ("IBM double-double - skipping LDBL_MAX test\n");
++# elif defined(HAVE_LONG_DOUBLE_WIDER)
+   ld = LDBL_MAX;
+   buf = gpgrt_bsprintf ("%.100Lf\n", ld);
+   if (buf)
+     {
+-      fail ("format \"%%.100Lf\" with LDBL_MAX unexpectly did not fail\n");
++      fail ("format \"%%.100Lf\" with LDBL_MAX unexpectedly did not fail\n");
+     }
+   else if (verbose)
+     show ("format \"%%.100Lf\" with LDBL_MAX failed as expected\n");
+   gpgrt_free (buf);
+ # else
+   if (verbose)
+     show ("LDBL_MAX == DBL_MAX - skipping LDBL_MAX test\n");
+-- 
+2.53.0
+
