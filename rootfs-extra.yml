@@ -258,5 +258,19 @@ packages:
   - apparmor:libapparmor1
   - apparmor:apparmor
 
-  # nullmailer (minimal MTA for aide alerts) — TLS disabled, debconf stubbed (db_get->0)
+  # nullmailer (minimal MTA for aide alerts) — TLS disabled (--disable-tls dep-trim)
   - nullmailer:nullmailer
+
+  # aide (file-integrity IDS) — dynamic binary; aide-common integration deferred (needs ucf/liblockfile)
+  - aide:aide
+
+  # tcpd + libwrap0 (TCP wrappers, CIS) — no debconf, pure C
+  - tcp-wrappers:libwrap0
+  - tcp-wrappers:tcpd
+
+  # makedumpfile (kdump vmcore extraction) + elfutils libs (libdw1/libelf1,
+  # built nodebuginfod to skip libarchive/microhttpd/curl/sqlite cascade)
+  - elfutils:libelf1t64
+  - elfutils:libdw1t64
+  - makedumpfile:makedumpfile
+
