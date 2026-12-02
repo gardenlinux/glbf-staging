@@ -1,0 +1,124 @@
+From: Dimitri John Ledkov <dimitri.ledkov@canonical.com>
+Date: Mon, 21 Nov 2022 10:53:49 +0000
+Subject: sbverify: support certificate bundle
+
+It is often convenient to have a single cert bundle, and verify
+binaries against it. For example, a cert bundle of all the
+certificates in shim+db+mok, and then verify if a binary passes
+verification and thus will boot. Or a cert bundle of all the dbx+mokx
+certs and check if a given binary will not boot, if verification
+passes.
+
+This is similar to some of the openssl commands that also support
+loading cert-bundles for verification.
+
+Signed-off-by: Dimitri John Ledkov <dimitri.ledkov@canonical.com>
+---
+ src/fileio.c         | 33 +++++++++++++++++++++++++++++++++
+ src/fileio.h         |  1 +
+ src/sbverify.c       | 14 +-------------
+ tests/sign-verify.sh |  3 +++
+ 4 files changed, 38 insertions(+), 13 deletions(-)
+
+diff --git a/src/fileio.c b/src/fileio.c
+index 26e335b..810735e 100644
+--- a/src/fileio.c
++++ b/src/fileio.c
+@@ -138,6 +138,39 @@ out:
+ 	return cert;
+ }
+ 
++int fileio_read_certs(X509_STORE *certs, const char *filename)
++{
++	X509 *cert = NULL;
++	BIO *bio;
++	int rc = 0;
++
++	bio = BIO_new_file(filename, "r");
++	if (!bio)
++		goto out;
++
++	while (1) {
++		cert = PEM_read_bio_X509(bio, NULL, NULL, NULL);
++		if (!cert) {
++			unsigned long err = ERR_peek_last_error();
++			if (ERR_GET_LIB(err) == ERR_LIB_PEM &&
++			    ERR_GET_REASON(err) == PEM_R_NO_START_LINE) {
++				ERR_clear_error();
++				break;
++			}
++			fprintf(stderr, "Can't load certificate from file '%s'\n",
++				filename);
++			ERR_print_errors_fp(stderr);
++			rc = -1;
++			goto out;
++		}
++		X509_STORE_add_cert(certs, cert);
++	}
++
++out:
++	BIO_free_all(bio);
++	return rc;
++}
++
+ static int __fileio_read_file(void *ctx, const char *filename,
+ 		 uint8_t **out_buf, size_t *out_len, int flags)
+ {
+diff --git a/src/fileio.h b/src/fileio.h
+index b3ed22c..37f4a94 100644
+--- a/src/fileio.h
++++ b/src/fileio.h
+@@ -40,6 +40,7 @@
+ EVP_PKEY *fileio_read_pkey(const char *filename);
+ EVP_PKEY *fileio_read_engine_key(const char *engine, const char *filename);
+ X509 *fileio_read_cert(const char *filename);
++int fileio_read_certs(X509_STORE *certs, const char *filename);
+ 
+ int fileio_read_file(void *ctx, const char *filename,
+ 		uint8_t **out_buf, size_t *out_len);
+diff --git a/src/sbverify.c b/src/sbverify.c
+index 422b3e0..3fabd27 100644
+--- a/src/sbverify.c
++++ b/src/sbverify.c
+@@ -102,18 +102,6 @@ static void version(void)
+ 	printf("%s %s\n", toolname, VERSION);
+ }
+ 
+-int load_cert(X509_STORE *certs, const char *filename)
+-{
+-	X509 *cert;
+-
+-	cert = fileio_read_cert(filename);
+-	if (!cert)
+-		return -1;
+-
+-	X509_STORE_add_cert(certs, cert);
+-	return 0;
+-}
+-
+ static void print_signature_info(PKCS7 *p7)
+ {
+ 	char subject_name[cert_name_len + 1], issuer_name[cert_name_len + 1];
+@@ -272,7 +260,7 @@ int main(int argc, char **argv)
+ 
+ 		switch (c) {
+ 		case 'c':
+-			rc = load_cert(certs, optarg);
++			rc = fileio_read_certs(certs, optarg);
+ 			if (rc)
+ 				return EXIT_FAILURE;
+ 			break;
+diff --git a/tests/sign-verify.sh b/tests/sign-verify.sh
+index a61aff8..c4fde45 100755
+--- a/tests/sign-verify.sh
++++ b/tests/sign-verify.sh
+@@ -8,6 +8,9 @@ signed="test.signed"
+ # there's no intermediate cert in the image so it can't chain to the ca which
+ # is why this should fail
+ "$sbverify" --cert "$cacert" "$signed" && exit 1
++# check that verification with a bundle of certs works
++"$sbverify" --verbose --verbose --cert <(cat "$intcert" "$cacert") "$signed" || exit 1
++"$sbverify" --verbose --verbose --cert <(cat "$cacert" "$intcert") "$signed" || exit 1
+ 
+ # now add the intermediates and each level should succeed
+ "$sbsign" --cert "$cert" --addcert "$intcert" --key "$key" --output "$signed" "$image" || exit 1
