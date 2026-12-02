@@ -1,0 +1,18 @@
+#! /usr/bin/make -f
+
+export PYBUILD_NAME=attr
+
+%:
+	dh $@ --buildsystem=pybuild
+
+execute_after_dh_auto_build:
+ifeq (,$(filter nodoc,$(DEB_BUILD_OPTIONS)))
+	PYTHONPATH=$(shell pybuild --print build_dir --interpreter python3) \
+	   http_proxy='127.0.0.1:9' \
+	   https_proxy='127.0.0.1:9' \
+	   python3 -m sphinx -N -b html docs/ $(CURDIR)/.pybuild/docs/html/
+endif
+
+execute_after_dh_auto_install:
+	find $(CURDIR)/debian/python3-attr/usr/lib -name .hypothesis -type d -print0 | xargs -r0 rm -rv
+
