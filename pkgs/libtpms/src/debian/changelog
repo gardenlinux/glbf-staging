@@ -1,0 +1,155 @@
+libtpms (0.10.2-5) unstable; urgency=medium
+
+  * Further fix for x32 FTBFS
+
+ -- Luca Boccassi <bluca@debian.org>  Thu, 05 Mar 2026 01:41:33 +0000
+
+libtpms (0.10.2-4) unstable; urgency=medium
+
+  * Backport patch to fix build on x32
+
+ -- Luca Boccassi <bluca@debian.org>  Thu, 05 Mar 2026 00:21:51 +0000
+
+libtpms (0.10.2-3) unstable; urgency=medium
+
+  * Disable native hardening flags and let dh handle it (Closes: #1129665)
+
+ -- Luca Boccassi <bluca@debian.org>  Wed, 04 Mar 2026 15:55:38 +0000
+
+libtpms (0.10.2-2) unstable; urgency=medium
+
+  * Backport patch to fix FTBFS with glibc 2.43 (Closes: #1126816)
+  * Drop Rules-Requires-Root, now defaults to no
+  * Add Origin: to 0003-set-man-page-date-to-last-changelog.patch
+
+ -- Luca Boccassi <bluca@debian.org>  Sat, 07 Feb 2026 12:22:02 +0000
+
+libtpms (0.10.2-1) unstable; urgency=medium
+
+  * New upstream version 0.10.2 (Closes: #1124557) (CVE-2026-21444)
+  * Drop priority from d/control, now defaults to optional
+  * Bump Standards-version to 4.7.3
+
+ -- Luca Boccassi <bluca@debian.org>  Sat, 03 Jan 2026 00:39:07 +0100
+
+libtpms (0.10.1-2) unstable; urgency=medium
+
+  * d/t/control: allow-stderr
+
+ -- Luca Boccassi <bluca@debian.org>  Wed, 01 Oct 2025 09:05:28 +0200
+
+libtpms (0.10.1-1) unstable; urgency=medium
+
+  * Implement package salvaging protocol (Closes: #1113720)
+  * Import autopkgtest from Ubuntu (Closes: #998654)
+  * d/control: bump Standards-Version to 4.7.2, no changes
+  * New upstream version 0.10.1 (Closes: #1032182)
+  * Drop CVE patches, merged upstream
+  * Refresh do_not_inline_makeiv.patch for new upstream release
+  * Run wrap-and-sort for build deps
+  * Switch from pkg-config to pkgconf
+  * Build with package-notes ELF stamping
+  * Mark libtpms-dev as MA: same
+  * Update symbols file for 0.10.1
+  * d/rules: drop unused dh_usrlocal override
+  * Enable hardening options
+  * Drop 0004-fix-ftbfs-bug.patch, no longer needed
+  * Drop do_not_inline_makeiv.patch, no longer needed
+  * Rework no_local_check.patch
+  * Set forwarded tag in 0003-set-man-page-date-to-last-changelog.patch
+  * Add d/salsa-ci.yml
+  * Backport patch to fix dist-clean (Closes: #1046479)
+
+ -- Luca Boccassi <bluca@debian.org>  Mon, 22 Sep 2025 12:44:18 +0100
+
+libtpms (0.9.2-3.2) unstable; urgency=medium
+
+  * Non-maintainer upload
+  * Fix potential out-of-bound access (Closes: #1107617, CVE-2025-49133)
+
+ -- Bastian Germann <bage@debian.org>  Thu, 12 Jun 2025 08:15:52 +0200
+
+libtpms (0.9.2-3.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * tpm2: Check size of buffer before accessing it (CVE-2023-1017,
+    CVE-2023-1018) (Closes: #1032420)
+
+ -- Salvatore Bonaccorso <carnil@debian.org>  Tue, 07 Mar 2023 22:32:00 +0100
+
+libtpms (0.9.2-3) unstable; urgency=medium
+
+  * Fix ppc64el build errors (Closes: #997969)
+  * debian/patches: Import upstream patches for fixing build errors
+
+ -- Seunghun Han <kkamagui@gmail.com>  Tue, 08 Mar 2022 17:34:16 +0900
+
+libtpms (0.9.2-2) unstable; urgency=medium
+
+  * Upload source only for upstream version 0.9.2
+
+ -- Seunghun Han <kkamagui@gmail.com>  Tue, 22 Feb 2022 17:29:00 +0900
+
+libtpms (0.9.2-1) unstable; urgency=medium
+
+  * New upstream version 0.9.2 (Closes: #1006213)
+
+ -- Seunghun Han <kkamagui@gmail.com>  Tue, 22 Feb 2022 15:19:28 +0900
+
+libtpms (0.9.1-1) unstable; urgency=medium
+
+  * New upstream version 0.9.1
+  * Fix a security issue, CVE-2021-3623 (Closes: #990522)
+  * debian/patches: Remove some useless patches because of new upstream
+    version
+  * debian/control: Change Standards-Version to 4.6.0
+
+ -- Seunghun Han <kkamagui@gmail.com>  Fri, 04 Feb 2022 15:03:03 +0900
+
+libtpms (0.8.2-1) unstable; urgency=medium
+
+  * New upstream version 0.8.2
+  * Fix a security issue, CVE-2021-3446 (Closes: #986799)
+  * debian/patches: Remove some useless patches because of new upstream
+    version
+  * debian/copyright: Fix lintian issues
+
+ -- Seunghun Han <kkamagui@gmail.com>  Wed, 14 Apr 2021 13:49:01 +0900
+
+libtpms (0.8.0~dev1-1.2) unstable; urgency=medium
+
+  * Fix a non-reproducible bug caused by the invalid path (Closes: #964768)
+  * Fix a FTBFS bug caused by the incomplete condition (Closes: #966857)
+
+ -- Seunghun Han <kkamagui@gmail.com>  Sun, 09 Aug 2020 02:31:09 +0900
+
+libtpms (0.8.0~dev1-1.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * debian/control: Set git packaging repo to be under Salsa Debian
+    group.
+  * Source-only upload to allow testing migration.
+  * debian/install: Also install static library for -dev package.
+
+ -- Boyuan Yang <byang@debian.org>  Tue, 07 Jul 2020 10:58:58 -0400
+
+libtpms (0.8.0~dev1-1) unstable; urgency=medium
+
+  * New maintainer (Closes: #958071)
+  * Updated standards version to 4.5.0 in debian/control
+  * Updated debhelper version to 12 in debian/control
+  * Added Rules-Requires-Root to debian/control
+  * Added Vcs-Browser and Vcs-Git to debian/control
+  * Removed autotools-dev and dh-autoreconf from debian/control since enabled
+    by default
+  * Removed autotools-dev, parallel options from debian/rules since deprecated
+    and enabled by default
+  * Converted debian/copyright to dep5-copyright format
+  * Added debian/watch file
+  * Added debian/libtpms.symbols file
+  * Added debian/upstream/metadata file
+  * Changed section of man pages from 1 to 3
+  * Fixed typos and a long line warning in man pages
+  * Set date of man pages to last changelog entry
+
+ -- Seunghun Han <kkamagui@gmail.com>  Sat, 18 Apr 2020 09:20:03 +0900

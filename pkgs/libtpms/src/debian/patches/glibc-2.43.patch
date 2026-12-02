@@ -1,0 +1,15 @@
+Author: Stefan Berger <stefanb@linux.ibm.com>
+Origin: https://github.com/stefanberger/libtpms/commit/fc8820cfaa8b5e17328f731df93911f6ab92443b
+Forwarded: https://github.com/stefanberger/libtpms/pull/545
+Description: fix a compilation error in TPMLIB_GetPlaintext
+--- a/src/tpm_library.c
++++ b/src/tpm_library.c
+@@ -435,7 +435,7 @@
+                                           const char *endtag,
+                                           size_t *length)
+ {
+-    char *start, *end;
++    const char *start, *end;
+     unsigned char *plaintext = NULL;
+ 
+     start = strstr(stream, starttag);

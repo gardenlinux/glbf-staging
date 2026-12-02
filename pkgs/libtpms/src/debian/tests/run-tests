@@ -1,0 +1,8 @@
+#!/bin/sh
+
+set -e
+
+dh_autoreconf 2>/dev/null
+./configure --prefix=/usr --with-openssl --with-tpm2 --disable-hardening
+
+make check VERBOSE=1
