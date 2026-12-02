@@ -4,16 +4,10 @@
 # see: dh_installdeb(1)
 set -e
 
-# debconf stripped for minimal rootfs: templates not registered (dh_installdebconf
-# no-op'd), so never source confmodule — stub db_* (db_get returns empty → the
-# HOMEDIRS tunable is written with no extra dirs, which is the correct default).
-db_version() { :; }
-db_get() { RET=""; return 0; }
-db_set() { :; }
-db_go() { :; }
-db_input() { :; }
-db_stop() { :; }
+. /usr/share/debconf/confmodule
 . /lib/apparmor/rc.apparmor.functions
+
+# summary of how this script can be called:
 #        * <postinst> `configure' <most-recently-configured-version>
 #        * <old-postinst> `abort-upgrade' <new version>
 #        * <conflictor's-postinst> `abort-remove' `in-favour' <package>
