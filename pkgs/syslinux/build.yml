@@ -1,0 +1,15 @@
+pkg_type: debian
+# nodoc drops doc; the 16/32-bit bootloader blobs need gcc-multilib + libc6-dev-i386
+# + nasm (from the build-container lockfile). Arch:all companions (isolinux/syslinux-
+# common/pxelinux) are free. syslinux installer Depends on mtools.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  syslinux-common: []
+  isolinux: []
+  pxelinux: []
+  syslinux:
+    - glibc:libc6
+  syslinux-utils:
+    - util-linux:libuuid1
+    - glibc:libc6
