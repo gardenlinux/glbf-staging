@@ -1,0 +1,31 @@
+#
+# This is not a development library in the usual sense, but a module to be
+# LD_PRELOADed. Usage is explained in section "Prioritizing messages".
+#
+gettext: lacks-versioned-link-to-shared-library usr/lib/*/libgnuintl.so.8 [usr/lib/*/preloadable_libintl.so]
+gettext: shared-library-is-multi-arch-foreign usr/lib/*/preloadable_libintl.so
+gettext: no-symbols-control-file usr/lib/*/preloadable_libintl.so
+#
+# Not for use by other packages.
+#
+gettext: package-name-doesnt-match-sonames libgettextlib-1.0 libgettextsrc-1.0 libgnuintl8 libtextstyle0
+gettext: no-symbols-control-file usr/lib/*/libgettextsrc-1.0.so
+#
+# These files are not really documentation, and must be in their current locations
+# for some programs shipped in this package to work correctly.
+#
+gettext: package-contains-documentation-outside-usr-share-doc [usr/share/gettext/projects/*/teams.html]
+#
+# This is as designed.
+#
+gettext: bad-jar-name [usr/share/java/gettext.jar]
+gettext: package-installs-java-bytecode [usr/share/gettext/javaversion.class]
+#
+# This is ok and it's explained in the script itself.
+#
+gettext: bash-term-in-posix-shell '$RANDOM' [usr/bin/gettextize:*]
+gettext: bash-term-in-posix-shell '$RANDOM' [usr/bin/po-fetch:*]
+#
+# This is inside a sed regular expression.
+#
+gettext: bash-term-in-posix-shell '[[' [usr/bin/gettextize:*]
