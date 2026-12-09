@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 
 PYTHON3S:=$(shell py3versions -vr)
-export PYBUILD_INSTALL_ARGS=--init-system=systemd
+export PYBUILD_INSTALL_ARGS=--init-system=systemd,sysvinit_deb
 
 %:
 	dh $@ --with python3 --buildsystem meson
@@ -25,10 +25,17 @@ override_dh_auto_test:
 		PYTHON=python$$pyvers PYTHONPATH=. python$$pyvers -m pytest -v tests/unittests --ignore-glob $(CURDIR)/tests/unittests/test_datasource/test_opennebula.py ; \
 	done
 
-# sysvinit dropped (systemd-only rootfs): no execute_before_dh_auto_install
-# .init staging loop, no dh_installinit. systemd units handled below.
+execute_before_dh_auto_install:
+	for f in sysvinit/debian/*; do \
+	  echo $$(basename $$f); \
+	  install "$$f" "debian/$$(basename $$f).init"; \
+	done
 
 override_dh_installinit:
+	dh_installinit --no-start --no-stop-on-upgrade --name cloud-init-main
+	dh_installinit --no-start --no-stop-on-upgrade --name cloud-init-local
+	dh_installinit --no-start --no-stop-on-upgrade --name cloud-config
+	dh_installinit --no-start --no-stop-on-upgrade --name cloud-final
 
 override_dh_installsystemd:
 	dh_installsystemd --no-restart-on-upgrade --no-start
