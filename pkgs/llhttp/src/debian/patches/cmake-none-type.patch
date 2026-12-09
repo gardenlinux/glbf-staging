@@ -1,0 +1,28 @@
+Description: Ignore CMAKE_BUILD_TYPE checks
+Forwarded: not-needed
+Author: Jérémy Lal <kapouer@melix.org>
+Last-Update: 2025-07-16
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -7,20 +7,6 @@
+ 
+ set(CMAKE_C_STANDARD 99)
+ 
+-# By default build in relwithdebinfo type, supports both lowercase and uppercase
+-if(NOT CMAKE_CONFIGURATION_TYPES)
+-  set(allowableBuildTypes DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+-  set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "${allowableBuildTypes}")
+-  if(NOT CMAKE_BUILD_TYPE)
+-  set(CMAKE_BUILD_TYPE RELWITHDEBINFO CACHE STRING "" FORCE)
+-  else()
+-    string(TOUPPER ${CMAKE_BUILD_TYPE} CMAKE_BUILD_TYPE)
+-    if(NOT CMAKE_BUILD_TYPE IN_LIST allowableBuildTypes)
+-      message(FATAL_ERROR "Invalid build type: ${CMAKE_BUILD_TYPE}")
+-    endif()
+-  endif()
+-endif()
+-
+ #
+ # Options
+ #

@@ -1,0 +1,80 @@
+Description: fix build with TypeScript 6
+ Drop the deprecated node10 module resolution, set rootDir explicitly and
+ restore the TypeScript 5 defaults (no @types autodiscovery, esModuleInterop
+ off, package.json exports ignored) so the emitted code stays identical.
+Author: Xavier Guimard <yadd@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-08-16
+
+--- a/llparse-builder/tsconfig.json
++++ b/llparse-builder/tsconfig.json
+@@ -1,10 +1,14 @@
+ {
+   "compilerOptions": {
+     "strict": true,
++    "types": ["node"],
++    "esModuleInterop": false,
++    "ignoreDeprecations": "6.0",
+     "target": "es2017",
+     "module": "commonjs",
+-    "moduleResolution": "node",
++    "resolvePackageJsonExports": false,
+     "outDir": "./lib",
++    "rootDir": "./src",
+     "declaration": true,
+     "pretty": true,
+     "sourceMap": true
+--- a/llparse-frontend/tsconfig.json
++++ b/llparse-frontend/tsconfig.json
+@@ -1,10 +1,14 @@
+ {
+   "compilerOptions": {
+     "strict": true,
++    "types": ["node"],
++    "esModuleInterop": false,
++    "ignoreDeprecations": "6.0",
+     "target": "es2017",
+     "module": "commonjs",
+-    "moduleResolution": "node",
++    "resolvePackageJsonExports": false,
+     "outDir": "./lib",
++    "rootDir": "./src",
+     "declaration": true,
+     "pretty": true,
+     "sourceMap": true
+--- a/llparse/tsconfig.json
++++ b/llparse/tsconfig.json
+@@ -1,10 +1,14 @@
+ {
+   "compilerOptions": {
+     "strict": true,
++    "types": ["node"],
++    "esModuleInterop": false,
++    "ignoreDeprecations": "6.0",
+     "target": "es2022",
+     "module": "commonjs",
+-    "moduleResolution": "node",
++    "resolvePackageJsonExports": false,
+     "outDir": "./lib",
++    "rootDir": "./src",
+     "declaration": true,
+     "pretty": true,
+     "sourceMap": true,
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -2,12 +2,14 @@
+   "compilerOptions": {
+     "lib": ["es2022"],
+     "module": "commonjs",
+-    "moduleResolution": "node",
++    "resolvePackageJsonExports": false,
+     "target": "es2022",
+     "strict": true,
++    "types": ["node"],
+     "esModuleInterop": true,
+     "skipLibCheck": true,
+     "outDir": "./lib",
++    "rootDir": "./src",
+     "declaration": true,
+     "pretty": true,
+     "sourceMap": true,

@@ -1,0 +1,43 @@
+From 57133f49849b2fde9c6aaa5835031fe8a5d158d1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?J=C3=A9r=C3=A9my=20Lal?= <kapouer@melix.org>
+Date: Sat, 19 Jul 2025 16:36:13 +0200
+Subject: [PATCH] Export map for shared library symbols
+
+---
+ CMakeLists.txt | 3 +++
+ Makefile       | 1 +
+ libllhttp.map  | 6 ++++++
+ 3 files changed, 10 insertions(+)
+ create mode 100644 libllhttp.map
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -14,6 +14,9 @@
+ option(LLHTTP_BUILD_SHARED_LIBS "Build shared libraries (.dll/.so)" ON)
+ option(LLHTTP_BUILD_STATIC_LIBS "Build static libraries (.lib/.a)" OFF)
+ 
++# Shared library versioning support
++set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/libllhttp.map")
++
+ # Source code
+ set(LLHTTP_SOURCES
+   ${CMAKE_CURRENT_SOURCE_DIR}/src/llhttp.c
+--- a/Makefile
++++ b/Makefile
+@@ -58,6 +58,7 @@
+ 	cp -rf cmake/llhttpConfig.cmake.in release/cmake
+ 	sed s/_RELEASE_/$(RELEASE)/ CMakeLists.txt > release/CMakeLists.txt
+ 	cp -rf libllhttp.pc.in release/
++	cp -rf libllhttp.map release/
+ 	cp -rf README.md release/
+ 	cp -rf LICENSE release/
+ 
+--- /dev/null
++++ b/libllhttp.map
+@@ -0,0 +1,6 @@
++{
++	global:
++		*;
++	local:
++		llhttp__internal_*;
++};

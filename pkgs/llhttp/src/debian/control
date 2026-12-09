@@ -1,0 +1,80 @@
+Source: llhttp
+Section: javascript
+Maintainer: Debian Javascript Maintainers <pkg-javascript-devel@lists.alioth.debian.org>
+Uploaders: Jérémy Lal <kapouer@melix.org>
+Build-Depends: debhelper-compat (= 13)
+Build-Depends-Arch:
+ , dh-cmake-compat (=1)
+ , dh-cmake
+ , cmake
+ , libllhttp-source (>= 9.4.4+~cs12.11.9~)
+Build-Depends-Indep:
+ , dh-nodejs
+ , binaryen
+ , clang
+ , libclang-rt-dev-wasm32
+ , lld (>= 1:16)
+ , node-debug
+ , node-markdown-it (>= 22.2.3+dfsg+~12.2.3-2~) <!nocheck>
+ , node-semver
+ , node-typescript
+ , node-tsx
+ , ts-node
+ , wasi-libc
+Standards-Version: 4.7.4
+Homepage: https://llhttp.org/
+Vcs-Git: https://salsa.debian.org/js-team/llhttp.git
+Vcs-Browser: https://salsa.debian.org/js-team/llhttp
+
+Package: libllhttp-source
+Section: libs
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Description: HTTP messages parser library - source
+ llhttp generates a C HTTP messages parser from typescript
+ definitions, making it easier to maintain.
+ .
+ This package contains the generated sources.
+
+Package: node-llhttp
+Architecture: all
+Depends: ${misc:Depends}
+ , node-debug
+ , node-semver
+Provides: ${nodejs:Provides}
+Breaks: node-undici (<< 7.15.0+dfsg+~cs3.2.0-1)
+Replaces: node-undici (<< 7.15.0+dfsg+~cs3.2.0-1)
+Multi-Arch: foreign
+Description: HTTP messages parser library - Node.js module
+ llhttp generates a C HTTP messages parser from typescript
+ definitions, making it easier to maintain.
+ .
+ This package contains the Node.js module that exposes
+ constants and exports the WebAssembly blobs.
+
+Package: libllhttp-dev
+Multi-Arch: same
+Section: libdevel
+Architecture: any
+Depends: ${misc:Depends}
+ , libllhttp9.4 (= ${binary:Version})
+Description: HTTP messages parser library dev files
+ A C HTTP messages parser generated from typescript
+ definitions, making it easier to maintain.
+ .
+ This package contains the development files.
+
+Package: libllhttp9.4
+Multi-Arch: same
+Section: libs
+Architecture: any
+Depends: ${misc:Depends}
+ , ${shlibs:Depends}
+Breaks: libllhttp9.1 (<< 6)
+Replaces: libllhttp9.1
+Description: HTTP messages parser library
+ A C HTTP messages parser generated from typescript
+ definitions, making it easier to maintain.
+ .
+ This package contains the shared library.
