@@ -1,0 +1,24 @@
+Description: declare @types/node in tsconfig for TypeScript 6
+ The sources use the process global, but the tsconfig never declared
+ @types/node: TypeScript 5 found it by scanning node_modules/@types
+ automatically.  TypeScript 6 only walks the type roots when "types"
+ contains the "*" wildcard, so the build fails with TS2591 ("Cannot find
+ name 'process'").
+ .
+ Listing "node" in "types" is accepted by both TypeScript 5.2 and 6.0.
+Author: Yadd <yadd@debian.org>
+Bug-Debian: https://bugs.debian.org/1145963
+Forwarded: not-needed
+Last-Update: 2026-08-29
+
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -13,6 +13,7 @@
+     "skipLibCheck": true,
+     "sourceMap": true,
+     "strict": true,
+-    "target": "es2022"
++    "target": "es2022",
++    "types": ["node"]
+   }
+ }

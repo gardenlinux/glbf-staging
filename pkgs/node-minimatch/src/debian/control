@@ -1,0 +1,27 @@
+Source: node-minimatch
+Maintainer: Debian Javascript Maintainers <pkg-javascript-devel@lists.alioth.debian.org>
+Uploaders: Jérémy Lal <kapouer@melix.org>
+Section: javascript
+Testsuite: autopkgtest-pkg-nodejs
+Build-Depends: debhelper-compat (= 13)
+ , dh-sequence-nodejs
+ , node-brace-expansion <!nocheck>
+ , node-tshy
+Standards-Version: 4.7.4
+Vcs-Browser: https://salsa.debian.org/js-team/node-minimatch
+Vcs-Git: https://salsa.debian.org/js-team/node-minimatch.git
+Homepage: https://github.com/isaacs/minimatch
+
+Package: node-minimatch
+Architecture: all
+Depends: ${misc:Depends}
+ , node-brace-expansion
+Breaks: node-typescript-types (<< 20201105-1~)
+ , node-glob (<< 8.0.3+~cs8.4.15-2~)
+Provides: ${nodejs:Provides}
+Multi-Arch: foreign
+Description: Convert glob expressions into RegExp objects for Node.js
+ A pure javascript, not strictly compatible, implementation of fnmatch/glob.
+ Supports negation, comment, double-star, brace expansion.
+ .
+ Node.js is an event-based server-side javascript engine.
