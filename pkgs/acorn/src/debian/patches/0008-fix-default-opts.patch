@@ -1,0 +1,26 @@
+From: Yadd <yadd@debian.org>
+Date: Wed, 8 Nov 2023 20:39:22 +0000
+Subject: fix default option
+
+Bug-Debian: https://bugs.debian.org/1016300
+ https://bugs.debian.org/1016326
+ https://bugs.debian.org/1016339
+Forwarded: no
+Last-Update: 2022-07-30
+---
+ acorn/src/options.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+Index: acorn/acorn/src/options.js
+===================================================================
+--- acorn.orig/acorn/src/options.js	2026-06-20 16:34:59.389073981 +0200
++++ acorn/acorn/src/options.js	2026-06-20 16:34:59.386284093 +0200
+@@ -109,7 +109,7 @@
+ 
+ let warnedAboutEcmaVersion = false
+ 
+-export function getOptions(opts) {
++export function getOptions(opts = {}) {
+   let options = {}
+ 
+   for (let opt in defaultOptions)

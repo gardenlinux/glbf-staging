@@ -1,0 +1,71 @@
+Source: acorn
+Maintainer: Debian Javascript Maintainers <pkg-javascript-devel@lists.alioth.debian.org>
+Uploaders: Bastien Roucariès <rouca@debian.org>
+Section: javascript
+Testsuite: autopkgtest-pkg-nodejs
+Priority: optional
+Build-Depends: debhelper-compat (= 13)
+ , dh-sequence-nodejs (>= 0.14.5~)
+ , docbook2x <!nodoc>
+ , jdupes
+ , mocha <!nocheck>
+ , node-ast-types
+ , node-babel7
+ , node-graceful-fs
+ , node-mkdirp (>= 2.1.6~)
+ , node-rollup-plugin-babel (>= 4.4~)
+ , node-rollup-plugin-buble (>= 1.0.3)
+ , node-tap <!nocheck>
+ , node-babel7 <!nocheck>
+ , node-tape <!nocheck>
+ , node-unicode-lastest
+ , node-xtend <!nocheck>
+ , node-chai <!nocheck>
+ , ava <!nocheck>
+ , nodejs:native
+ , rollup
+Standards-Version: 4.7.3
+Vcs-Browser: https://salsa.debian.org/js-team/acorn
+Vcs-Git: https://salsa.debian.org/js-team/acorn.git
+Homepage: https://github.com/ternjs/acorn/
+Rules-Requires-Root: no
+
+Package: node-acorn
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+ , node-xtend
+ , nodejs:any
+Breaks: node-debbundle-acorn (<< 8.8.1+ds+~cs25.17.7-3~)
+ , node-acorn-dynamic-import (<< 4.0.0~)
+ , node-acorn-jsx (<< 5.0.0~)
+ , node-acorn-object-spread (<<6~)
+ , node-babel (<< 7)
+ , node-espree (<< 6~)
+ , node-falafel (<<2.1.0-9~)
+ , webpack (<< 5.107.2+dfsg1+~cs15.16.25-2~)
+ , node-eslint-visitor-keys (<< 3.3.0+~1.0.0-3~)
+Provides: ${nodejs:Provides}
+ , node-debbundle-acorn (= ${binary:Version})
+Replaces: node-debbundle-acorn (<< 8.8.1+ds+~cs25.17.7-3~)
+ , node-acorn-dynamic-import (<< 4.0.0+really4.0.0~)
+ , node-acorn-jsx (<< 5.0.0~)
+ , node-eslint-visitor-keys (<< 3.3.0+~1.0.0-3~)
+ , webpack (<< 5.107.2+dfsg1+~cs15.16.25-2~)
+Conflicts: node-debbundle-acorn (<< 8.8.1+ds+~cs25.17.7-3~)
+Description: ECMAScript parser for Node.js
+ Acorn is a tiny, fast JavaScript parser written in JavaScript.
+ .
+ acorn.js defines the main parser interface. The library also comes with a
+ error-tolerant parser and an abstract syntax tree walker, defined in other
+ files.
+ .
+ This package contains the acorn module for Node.js.
+ .
+ This package contains also small pluggins packages acorn-bigint,
+ acorn-dynamic-import, acorn-jsx, acorn-node, acorn-private-class-elements,
+ acorn-class-fields, acorn-static-class-features, acorn-export-ns-from,
+ acorn-numeric-separator, acorn-private-methods, @types/estree,
+ acorn-import-assertions, acorn-import-attributes.
+ .
+ Node.js is an event-based server-side JavaScript engine.

@@ -1,0 +1,21 @@
+From: Yadd <yadd@debian.org>
+Date: Wed, 8 Nov 2023 20:39:22 +0000
+Subject: fix loneSurrogate value
+
+Bug-Debian: https://bugs.debian.org/1010344
+Forwarded: no
+Last-Update: 2022-06-24
+---
+ acorn/src/util.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/acorn/src/util.js b/acorn/src/util.js
+index 54c192c..d53eb7c 100644
+--- a/acorn/src/util.js
++++ b/acorn/src/util.js
+@@ -21,4 +21,4 @@ export function codePointToString(code) {
+   return String.fromCharCode((code >> 10) + 0xD800, (code & 1023) + 0xDC00)
+ }
+ 
+-export const loneSurrogate = /[\uD800-\uDFFF]/u
++export const loneSurrogate = /(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/
