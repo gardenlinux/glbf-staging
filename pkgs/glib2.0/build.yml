@@ -1,5 +1,6 @@
 pkg_type: debian
-build_profiles: [nocheck, nodoc, nogir, noinsttest]
+# gir enabled (gir1.2-glib-2.0 + libgirepository-2.0-0 for python3-gi / networkd-dispatcher, gcp)
+build_profiles: [nocheck, nodoc, noinsttest]
 build_options: [nocheck, nodoc]
 runtime_depends:
   libglib2.0-0t64:
@@ -10,3 +11,6 @@ runtime_depends:
     - zlib:zlib1g
     - gcc-16:libatomic1
     - glibc:libc6
+  libgirepository-2.0-0: [glib2.0:libglib2.0-0t64, libffi:libffi8, glibc:libc6]
+  gir1.2-glib-2.0: [glib2.0:libgirepository-2.0-0, glib2.0:libglib2.0-0t64]
+  gir1.2-girepository-3.0: [glib2.0:gir1.2-glib-2.0, glib2.0:libgirepository-2.0-0]
