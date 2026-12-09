@@ -1,0 +1,14 @@
+--- a/lenses/chrony.aug
++++ b/lenses/chrony.aug
+@@ -408,7 +408,10 @@
+ (* View: filter
+  *   The files parsed by default
+  *)
+-let filter = incl "/etc/chrony.conf"
++let filter = (incl "/etc/chrony.conf")
++            . (incl "/etc/chrony/chrony.conf")
++            . (incl "/etc/chrony/conf.d/*.conf")
++            . (incl "/etc/chrony/sources.d/*.sources")
+ 
+ let xfm = transform lns filter
+ 
