@@ -1,0 +1,21 @@
+#!/usr/bin/make -f
+PYTHON3S:=$(shell py3versions -vr)
+export PYBUILD_TEST_ARGS= tests/ -k "not testCanPostBinaryData and not test_content_type_override and not test_url_is_native_str and not test_login"
+
+%:
+	dh $@ --buildsystem=pybuild
+
+execute_after_dh_clean:
+	rm -rf build requests-oauthlib.egg-info
+	rm -rf docs/_build/
+
+ifeq (,$(findstring nodoc,$(DEB_BUILD_OPTIONS) $(DEB_BUILD_PROFILES)))
+execute_after_dh_auto_build:
+	make -C docs html
+endif
+
+override_dh_auto_install:
+	set -e && for pyvers in $(PYTHON3S); do \
+		python$$pyvers setup.py install --install-layout=deb \
+			--root $(CURDIR)/debian/python3-requests-oauthlib; \
+	done
