@@ -1,0 +1,15 @@
+pkg_type: debian
+# nginx (checkbox feature) — core server only: nginx + nginx-common. Dynamic module
+# packages (geoip, image-filter→libgd, xslt, perl, mail, stream) and -full/-light/
+# -extras/-dev/-doc are built but not shipped, so libgd/geoip/xslt stay build-only.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  nginx:
+    - nginx:nginx-common
+    - libxcrypt:libcrypt1
+    - pcre2:libpcre2-8-0
+    - openssl:libssl3t64
+    - zlib:zlib1g
+    - glibc:libc6
+  nginx-common: [debconf:debconf]
