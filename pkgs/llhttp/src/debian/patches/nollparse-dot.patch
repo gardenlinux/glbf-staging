@@ -1,0 +1,23 @@
+Description: we do not need to generate a nice graph
+Forwarded: not-needed
+Author: Jérémy Lal <kapouer@melix.org>
+Last-Update: 2026-05-02
+--- a/test/fixtures/index.ts
++++ b/test/fixtures/index.ts
+@@ -1,6 +1,5 @@
+ import fs from 'fs';
+ import { ICompilerResult, LLParse } from 'llparse';
+-import { Dot } from 'llparse-dot';
+ import {
+   Fixture, FixtureResult, IFixtureBuildOptions,
+ } from 'llparse-test-fixture';
+@@ -84,9 +83,6 @@
+   llparse: LLParse, node: Node, outFile: string,
+   options: IFixtureBuildOptions = {},
+   ty: TestType = 'none'): Promise<FixtureResult> {
+-  const dot = new Dot();
+-  fs.writeFileSync(path.join(BUILD_DIR, outFile + '.dot'),
+-    dot.build(node));
+ 
+   let artifacts: ICompilerResult;
+   if (cache.has(node)) {
