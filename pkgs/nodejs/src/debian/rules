@@ -409,11 +409,13 @@ ifeq ($(filter nodoc,$(DEB_BUILD_PROFILES)),)
 endif
 
 override_dh_auto_build-indep:
+ifeq ($(filter nodoc,$(DEB_BUILD_PROFILES)),)
 	mkdir -p node_modules
 	ln -sf /usr/share/nodejs/marked node_modules/
 	ln -sf /usr/share/nodejs/acorn node_modules/
 	ln -sf /usr/share/nodejs/js-yaml node_modules/
 	$(MAKE) doc-only
+endif
 
 override_dh_auto_test-indep:
 	# skip tests
