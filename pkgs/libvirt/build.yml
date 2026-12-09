@@ -1,0 +1,140 @@
+pkg_type: debian
+# libvirt (vhost: libvirt-clients, libvirt-daemon-system, libvirt0). glbf profile
+# pkg.glbf.lean disables ceph-rbd, gluster, parted (storage-disk), sanlock, xen/libxl,
+# vbox, wireshark, cyrus-sasl and libssh2 (their packages carry <!pkg.glbf.lean>);
+# esx curl switched to the openssl flavour. QEMU/network/nwfilter/nodedev/secret/
+# storage(dir/fs/lvm/scsi/iscsi/mpath) drivers + log/lock daemons are shipped.
+build_profiles: [nocheck, nodoc, pkg.glbf.lean]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libvirt-common:
+    - glibc:libc6
+  libvirt0:
+    - libvirt:libvirt-common
+    - libtirpc:libtirpc3t64
+    - audit:libaudit1
+    - apparmor:libapparmor1
+    - glib2.0:libglib2.0-0t64
+    - numactl:libnuma1
+    - curl:libcurl4t64
+    - libcap-ng:libcap-ng0
+    - libnl3:libnl-3-200
+    - libxml2:libxml2-16
+    - json-c:libjson-c5
+    - acl:libacl1
+    - libselinux:libselinux1
+    - libbsd:libbsd0
+    - libssh:libssh-4
+    - gnutls28:libgnutls30t64
+    - glibc:libc6
+  libvirt-clients:
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - libxml2:libxml2-utils
+    - sensible-utils:sensible-utils
+    - glib2.0:libglib2.0-0t64
+    - gnutls28:libgnutls30t64
+    - glibc:libc6
+  libvirt-daemon-log:
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - glib2.0:libglib2.0-0t64
+    - libtirpc:libtirpc3t64
+    - glibc:libc6
+  libvirt-daemon-lock:
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - glib2.0:libglib2.0-0t64
+    - libtirpc:libtirpc3t64
+    - glibc:libc6
+  libvirt-daemon-common:
+    - dmidecode:dmidecode
+    - gettext:gettext-base
+    - iproute2:iproute2
+    - kmod:kmod
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - policykit-1:polkitd
+    - sensible-utils:sensible-utils
+    - readline:libreadline8t64
+    - acl:libacl1
+    - glibc:libc6
+  libvirt-daemon:
+    - libvirt:libvirt-common
+    - libvirt:libvirt-daemon-common
+    - libvirt:libvirt-daemon-log
+    - libvirt:libvirt0
+    - logrotate:logrotate
+    - libxml2:libxml2-16
+    - libtirpc:libtirpc3t64
+    - glibc:libc6
+  libvirt-daemon-driver-qemu:
+    - libvirt:libvirt-common
+    - libvirt:libvirt-daemon-log
+    - libvirt:libvirt0
+    - logrotate:logrotate
+    - qemu:qemu-system-x86
+    - systemd:systemd-container
+    - debconf:debconf
+    - glibc:libc6
+  libvirt-daemon-driver-network:
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - dnsmasq:dnsmasq-base
+    - iptables:iptables
+    - libvirt:libvirt-daemon
+    - glib2.0:libglib2.0-0t64
+    - glibc:libc6
+  libvirt-daemon-driver-nwfilter:
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - iptables:iptables
+    - libpcap:libpcap0.8t64
+    - libvirt:libvirt-daemon
+    - glib2.0:libglib2.0-0t64
+    - glibc:libc6
+  libvirt-daemon-driver-nodedev:
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - mdevctl:mdevctl
+    - libvirt:libvirt-daemon
+    - glib2.0:libglib2.0-0t64
+    - libpciaccess:libpciaccess0
+    - glibc:libc6
+  libvirt-daemon-driver-secret:
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - libvirt:libvirt-daemon
+    - glib2.0:libglib2.0-0t64
+    - glibc:libc6
+  libvirt-daemon-driver-storage:
+    - libvirt:libvirt-common
+    - libvirt:libvirt0
+    - util-linux:mount
+    - libxml2:libxml2-16
+    - libvirt:libvirt-daemon
+    - glib2.0:libglib2.0-0t64
+    - glibc:libc6
+  libvirt-daemon-config-network:
+    - libvirt:libvirt-common
+    - libvirt:libvirt-daemon-driver-network
+    - libvirt:libvirt0
+  libvirt-daemon-config-nwfilter:
+    - libvirt:libvirt-common
+    - libvirt:libvirt-daemon-driver-nwfilter
+    - libvirt:libvirt0
+  libvirt-daemon-system:
+    - libvirt:libvirt-clients
+    - libvirt:libvirt-common
+    - libvirt:libvirt-daemon
+    - libvirt:libvirt-daemon-common
+    - libvirt:libvirt-daemon-config-network
+    - libvirt:libvirt-daemon-config-nwfilter
+    - libvirt:libvirt-daemon-driver-network
+    - libvirt:libvirt-daemon-driver-nodedev
+    - libvirt:libvirt-daemon-driver-nwfilter
+    - libvirt:libvirt-daemon-driver-qemu
+    - libvirt:libvirt-daemon-driver-secret
+    - libvirt:libvirt-daemon-driver-storage
+    - libvirt:libvirt-daemon-log
+    - libvirt:libvirt0
