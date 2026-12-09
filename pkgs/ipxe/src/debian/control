@@ -11,25 +11,25 @@ Build-Depends:
     zlib1g-dev:native,
     expect <!nocheck>,
 Build-Depends-Indep:
-    dosfstools:native,
-    gcc-x86-64-linux-gnu,
-    gcc-aarch64-linux-gnu,
-    gcc-loongarch64-linux-gnu,
-    gcc-riscv64-linux-gnu,
-    isolinux,
-    mtools,
-    syslinux-common,
-    xorriso,
-    seabios <!nocheck>,
-    ovmf <!nocheck>,
-    qemu-efi-aarch64 <!nocheck>,
-    qemu-efi-riscv64 <!nocheck>,
-    qemu-efi-loongarch64 <!nocheck>,
-    qemu-system-i386 <!nocheck>,
-    qemu-system-amd64 <!nocheck>,
-    qemu-system-arm64 <!nocheck>,
-    qemu-system-riscv64 <!nocheck>,
-    qemu-system-loong64 <!nocheck>,
+    dosfstools:native <!pkg.glbf.qemu-roms-only>,
+    gcc-x86-64-linux-gnu <!pkg.glbf.qemu-roms-only>,
+    gcc-aarch64-linux-gnu <!pkg.glbf.qemu-roms-only>,
+    gcc-loongarch64-linux-gnu <!pkg.glbf.qemu-roms-only>,
+    gcc-riscv64-linux-gnu <!pkg.glbf.qemu-roms-only>,
+    isolinux <!pkg.glbf.qemu-roms-only>,
+    mtools <!pkg.glbf.qemu-roms-only>,
+    syslinux-common <!pkg.glbf.qemu-roms-only>,
+    xorriso <!pkg.glbf.qemu-roms-only>,
+    seabios <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    ovmf <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    qemu-efi-aarch64 <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    qemu-efi-riscv64 <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    qemu-efi-loongarch64 <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    qemu-system-i386 <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    qemu-system-amd64 <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    qemu-system-arm64 <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    qemu-system-riscv64 <!pkg.glbf.qemu-roms-only> <!nocheck>,
+    qemu-system-loong64 <!pkg.glbf.qemu-roms-only> <!nocheck>,
 Build-Depends-Arch:
     seabios [i386 amd64] <!nocheck>,
     ovmf [amd64] <!nocheck>,
@@ -50,6 +50,7 @@ Vcs-Git: https://salsa.debian.org/debian/ipxe.git
 Vcs-Browser: https://salsa.debian.org/debian/ipxe
 
 Package: ipxe
+Build-Profiles: <!pkg.glbf.qemu-roms-only>
 Architecture: all
 Multi-Arch: foreign
 Depends: ${misc:Depends},
@@ -66,6 +67,7 @@ Description: PXE boot firmware
  binary and several bootable formats.
 
 Package: ipxe-qemu
+Build-Profiles: <!pkg.glbf.qemu-roms-only>
 Architecture: all
 Multi-Arch: foreign
 Depends: ${misc:Depends},
@@ -83,6 +85,7 @@ Description: PXE boot firmware - ROM images for qemu
 
 
 Package: grub-ipxe
+Build-Profiles: <!pkg.glbf.qemu-roms-only>
 Architecture: i386 amd64 arm64 riscv64 loong64
 Suggests: grub2-common
 Depends: ${misc:Depends}
