@@ -1,0 +1,41 @@
+Source: liburing
+Section: libs
+Maintainer: Guillem Jover <guillem@debian.org>
+Vcs-Browser: https://git.hadrons.org/cgit/debian/pkgs/liburing.git
+Vcs-Git: https://git.hadrons.org/git/debian/pkgs/liburing.git
+Homepage: https://github.com/axboe/liburing
+Standards-Version: 4.7.4
+Build-Depends:
+ debhelper-compat (= 13),
+ procps <!nocheck>,
+Description: Linux kernel io_uring access library
+ This library provides helpers to setup and teardown io_uring instances,
+ and also a simplified interface for applications that do not need (or
+ want) to deal with the full kernel side implementation.
+
+Package: liburing2
+Architecture: linux-any
+Multi-Arch: same
+Pre-Depends:
+ ${misc:Pre-Depends},
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: ${source:Synopsis} - shared library
+ ${source:Extended-Description}
+ .
+ This package contains the shared library.
+
+Package: liburing-dev
+Section: libdevel
+Architecture: linux-any
+Multi-Arch: same
+Depends:
+ ${misc:Depends},
+ liburing2 (= ${binary:Version}),
+ libc6-dev | libc-dev,
+ linux-libc-dev (>= 5.1),
+Description: ${source:Synopsis} - development files
+ ${source:Extended-Description}
+ .
+ This package contains the static library and the header files.
