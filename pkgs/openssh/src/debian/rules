@@ -77,6 +77,7 @@ confflags += PATH_PASSWD_PROG=/usr/bin/passwd
 confflags_udeb := $(confflags)
 
 # Options specific to the deb build.
+confflags += --with-tcp-wrappers
 confflags += --with-pam
 confflags += --with-libedit
 ifeq ($(shell dpkg --compare-versions "$$(dpkg-query -Wf '$${Version}' libssl-dev)" lt 4.0.0 && echo 1),1)
@@ -212,11 +213,10 @@ endif
 override_dh_installpam: debian/openssh-server.sshd.pam
 	dh_installpam --name sshd
 
-
 execute_after_dh_fixperms-arch:
 	chmod u+s debian/openssh-client/usr/lib/openssh/ssh-keysign
-	-chmod +x debian/openssh-tests/usr/lib/openssh/regress/scp-ssh-wrapper.sh 2>/dev/null || true
-	-chmod +x debian/openssh-tests/usr/lib/openssh/regress/unittests/hostkeys/mktestdata.sh 2>/dev/null || true
+	chmod +x debian/openssh-tests/usr/lib/openssh/regress/scp-ssh-wrapper.sh
+	chmod +x debian/openssh-tests/usr/lib/openssh/regress/unittests/hostkeys/mktestdata.sh
 
 # Work around dh-exec https://bugs.debian.org/1121699.
 override_dh_missing:

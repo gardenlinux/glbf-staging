@@ -1,17 +1,7 @@
 #!/bin/sh
 set -e
 
-db_get(){ RET=''; }
-db_set(){ :; }
-db_input(){ :; }
-db_go(){ :; }
-db_subst(){ :; }
-db_capb(){ :; }
-db_stop(){ :; }
-db_fset(){ :; }
-db_reset(){ :; }
-db_metaget(){ RET=''; }
-db_version(){ :; }
+. /usr/share/debconf/confmodule
 db_version 2.0
 
 action="$1"
@@ -106,14 +96,10 @@ create_sshdconfig() {
 			"$new_config"
 	fi
 	mkdir -pZ "$DPKG_ROOT/etc/ssh"
-	if command -v ucf >/dev/null; then
-		ucf --three-way --debconf-ok \
-			--sum-file "$DPKG_ROOT/usr/share/openssh/sshd_config.md5sum" \
-			"$new_config" /etc/ssh/sshd_config
-		command -v ucfr >/dev/null && ucfr openssh-server /etc/ssh/sshd_config
-	else
-		[ -f /etc/ssh/sshd_config ] || cp "$new_config" /etc/ssh/sshd_config
-	fi
+	ucf --three-way --debconf-ok \
+		--sum-file "$DPKG_ROOT/usr/share/openssh/sshd_config.md5sum" \
+		"$new_config" /etc/ssh/sshd_config
+	ucfr openssh-server /etc/ssh/sshd_config
 }
 
 if [ "$action" = configure ]; then
