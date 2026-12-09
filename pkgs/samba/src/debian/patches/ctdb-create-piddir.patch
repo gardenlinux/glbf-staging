@@ -1,0 +1,12 @@
+From: Michael Tokarev <mjt@tls.msk.ru>
+Date: Fri, 09 Sep 2022 12:49:55 +0300
+Subject: create ctdb pid directory
+
+(which is /run/samba/ctdb/). Create it in the sysv-init script.
+
+--- a/ctdb/doc/examples/ctdb.init
++++ b/ctdb/doc/examples/ctdb.init
+@@ -76,2 +76,3 @@ start()
+ 	debian)
++		mkdir -p -m0755 ${pidfile%/*}
+ 		eval start-stop-daemon --start --quiet --background --exec "$ctdbd"
