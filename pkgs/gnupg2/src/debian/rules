@@ -50,6 +50,7 @@ execute_after_dh_auto_configure:
 	dh_auto_configure --builddirectory=build --verbose -- \
 		--libexecdir=\$${prefix}/lib/gnupg \
 		--enable-wks-tools \
+		--disable-ldap \
 		--enable-all-tests \
 		--with-agent-s2k-calibration=300 \
 		--enable-large-secmem \
@@ -111,8 +112,7 @@ override_dh_auto_test:
 	dh_auto_test --builddirectory=build -- verbose=3 TESTFLAGS=$(AUTOTEST_FLAGS)
 
 override_dh_shlibdeps:
-# Make ldap a recommends rather than a hard dependency.
-	dpkg-shlibdeps -Tdebian/dirmngr.substvars -dRecommends debian/dirmngr/usr/lib/gnupg/dirmngr_ldap -dDepends debian/dirmngr/usr/bin/dirmngr*
+	dpkg-shlibdeps -Tdebian/dirmngr.substvars debian/dirmngr/usr/bin/dirmngr*
 	dh_shlibdeps -Ndirmngr
 
 else # ifeq ($(filter pkg.gnupg2.gpgvonly,$(DEB_BUILD_PROFILES)),)

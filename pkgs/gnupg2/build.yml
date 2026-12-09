@@ -54,3 +54,21 @@ runtime_depends:
     - bzip2:libbz2-1.0
     - zlib:zlib1g
     - glibc:libc6
+  # dirmngr: LDAP helper (dirmngr_ldap → libldap) is only a Recommends in Debian;
+  # hard deps are the gnutls/gcrypt/ksba/assuan/npth stack we already ship.
+  dirmngr:
+    - gnupg2:gpgconf
+    - gnutls28:libgnutls30t64
+    - libgcrypt20:libgcrypt20
+    - libksba:libksba8
+    - libassuan:libassuan9
+    - npth:libnpth0t64
+    - libgpg-error:libgpg-error0
+    - glibc:libc6
+  gnupg-l10n: []
+  gnupg:
+    - gnupg2:dirmngr
+    - gnupg2:gnupg-l10n
+    - gnupg2:gpg
+    - gnupg2:gpg-agent
+    - gnupg2:gpgsm
