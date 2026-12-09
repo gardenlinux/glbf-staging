@@ -1,0 +1,17 @@
+Description: declare the "node" types explicitly
+ TypeScript 6 no longer scans node_modules/@types automatically, so process
+ and NodeJS.Timeout were missing from the build.
+Author: Xavier Guimard <yadd@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-08-16
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -13,6 +13,7 @@
+     "skipLibCheck": true,
+     "sourceMap": true,
+     "strict": true,
+-    "target": "es2022"
++    "target": "es2022",
++    "types": ["node"]
+   }
+ }
