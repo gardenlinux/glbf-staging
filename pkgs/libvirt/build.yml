@@ -1,10 +1,11 @@
 pkg_type: debian
-# libvirt (vhost: libvirt-clients, libvirt-daemon-system, libvirt0). glbf profile
-# pkg.glbf.lean disables ceph-rbd, gluster, parted (storage-disk), sanlock, xen/libxl,
-# vbox, wireshark, cyrus-sasl and libssh2 (their packages carry <!pkg.glbf.lean>);
-# esx curl switched to the openssl flavour. QEMU/network/nwfilter/nodedev/secret/
-# storage(dir/fs/lvm/scsi/iscsi/mpath) drivers + log/lock daemons are shipped.
-build_profiles: [nocheck, nodoc, pkg.glbf.lean]
+# libvirt (vhost: libvirt-clients, libvirt-daemon-system, libvirt0). Pristine control:
+# rbd/gluster/sanlock/xen/vbox/wireshark/storage-disk packages are built but not shipped.
+# Only two edits: -Dlibssh2=disabled (libssh2 not imported; libvirt0 would link it) and
+# libvirt_parthelper moved from -storage to -storage-disk (it links libparted; parted
+# not imported). QEMU/network/nwfilter/nodedev/secret/storage drivers + log/lock daemons
+# are shipped.
+build_profiles: [nocheck, nodoc]
 build_options: [nocheck, nodoc]
 runtime_depends:
   libvirt-common:
@@ -16,7 +17,8 @@ runtime_depends:
     - apparmor:libapparmor1
     - glib2.0:libglib2.0-0t64
     - numactl:libnuma1
-    - curl:libcurl4t64
+    - curl:libcurl4-gnutls
+    - cyrus-sasl2:libsasl2-2
     - libcap-ng:libcap-ng0
     - libnl3:libnl-3-200
     - libxml2:libxml2-16

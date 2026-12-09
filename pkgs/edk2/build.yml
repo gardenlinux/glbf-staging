@@ -1,7 +1,8 @@
 pkg_type: debian
 # edk2 → ovmf (UEFI firmware for qemu-system-x86; vhost). glbf profile
 # pkg.glbf.x86-only builds only the x86 firmware (ovmf*, efi-shell-x64, cloudhv) and
-# drops the aarch64/riscv64/loongarch64 stanzas + their cross-gcc/qemu build-deps.
+# drops the aarch64/riscv64/loongarch64 stanzas (skips their cross firmware builds;
+# the cross-gcc/qemu build-deps stay in the lockfile, unused).
 build_profiles: [nocheck, nodoc, pkg.glbf.x86-only]
 build_options: [nocheck, nodoc]
 runtime_depends:

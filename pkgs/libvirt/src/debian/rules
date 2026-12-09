@@ -138,23 +138,6 @@ else
     WITH_NBDKIT               = -Dnbdkit=disabled -Dnbdkit_config_default=disabled
 endif
 
-# glbf: pkg.glbf.lean drops features whose libraries are not built in glbf-staging
-# (ceph rbd, gluster, parted/storage-disk, sanlock, xen/libxl, vbox, wireshark,
-# cyrus-sasl, libssh2). Their binary packages carry Build-Profiles <!pkg.glbf.lean>.
-GLBF_SASL    = -Dsasl=enabled
-GLBF_LIBSSH2 = -Dlibssh2=enabled
-ifneq (,$(filter pkg.glbf.lean,$(DEB_BUILD_PROFILES)))
-    WITH_STORAGE_RBD          = -Dstorage_rbd=disabled
-    WITH_STORAGE_GLUSTER      = -Dstorage_gluster=disabled -Dglusterfs=disabled
-    WITH_STORAGE_DISK         = -Dstorage_disk=disabled
-    WITH_SANLOCK              = -Dsanlock=disabled
-    WITH_LIBXL                = -Ddriver_libxl=disabled
-    WITH_VBOX                 = -Ddriver_vbox=disabled
-    WITH_WIRESHARK            = -Dwireshark_dissector=disabled
-    GLBF_SASL                 = -Dsasl=disabled
-    GLBF_LIBSSH2              = -Dlibssh2=disabled
-endif
-
 DEB_CONFIGURE_EXTRA_ARGS := \
     --libexecdir=/usr/lib/libvirt \
     -Drunstatedir=/run \
@@ -186,8 +169,8 @@ DEB_CONFIGURE_EXTRA_ARGS := \
     -Dnls=enabled \
     -Dtls_priority=NORMAL \
     $(WITH_OPENVZ) \
-    $(GLBF_SASL) \
-    $(GLBF_LIBSSH2) \
+    -Dsasl=enabled \
+    -Dlibssh2=disabled \
     -Dlibssh=enabled \
     -Dreadline=enabled \
     -Dbash_completion=enabled \

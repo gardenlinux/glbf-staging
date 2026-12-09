@@ -744,16 +744,11 @@ b/u-boot-sam460ex/u-boot.bin \
 	build-indep pre-install-indep install-indep binary-indep
 $(addprefix build-  , ${sysdata-components}): | b
 $(addprefix install-, ${sysdata-components}): | ${sysdataidir}
-# glbf: with pkg.qemu.omit-system no arch:all (firmware/data) binary is built,
-# so skip the cross-compiled firmware/vdso components entirely.
-ifneq (,$(filter pkg.qemu.omit-system,$(DEB_BUILD_PROFILES)))
-sysdata-components :=
-else ifneq (,$(filter pkg.glbf.headless,$(DEB_BUILD_PROFILES)))
-# glbf: native (x86) firmware only — optionroms + qboot + keymaps/misc + html.
-# Every other component needs a cross toolchain (s390x/ppc/alpha/hppa/...).
+# glbf: pkg.glbf.headless builds only the native x86 firmware (optionroms, qboot,
+# keymaps/misc, html); every other component needs a cross toolchain.
+ifneq (,$(filter pkg.glbf.headless,$(DEB_BUILD_PROFILES)))
 sysdata-components := $(filter x86-optionrom qboot misc html,${sysdata-components})
 endif
-
 build-indep: $(addprefix build-, ${sysdata-components})
 pre-install-indep:
 	dh_testroot
