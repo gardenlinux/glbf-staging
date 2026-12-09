@@ -1,0 +1,42 @@
+From: Yadd <yadd@debian.org>
+Date: Wed, 8 Nov 2023 20:39:22 +0000
+Subject: fix test for autopkgtest
+
+Forwarded: not-needed
+Last-Update: 2022-04-28
+---
+ test/run.js   | 7 ++-----
+ test/tests.js | 2 +-
+ 2 files changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/test/run.js b/test/run.js
+index 7156fd0..c54ea75 100644
+--- a/test/run.js
++++ b/test/run.js
+@@ -29,11 +29,8 @@
+   require("./tests-numeric-separators.js");
+   require("./tests-class-features-2022.js");
+   require("./tests-module-string-names.js");
+-  require("./tests-import-attributes.js");
+-  require("./tests-using.js");
+-  require("./tests-commonjs.js");
+-  var acorn = require("../acorn")
+-  var acorn_loose = require("../acorn-loose")
++  var acorn = require("acorn")
++  var acorn_loose = require("acorn-loose")
+ 
+   var htmlLog = typeof document === "object" && document.getElementById('log');
+   var htmlGroup = htmlLog;
+diff --git a/test/tests.js b/test/tests.js
+index 4e91d7b..7c5e733 100644
+--- a/test/tests.js
++++ b/test/tests.js
+@@ -4,7 +4,7 @@
+ if (typeof exports !== "undefined") {
+   var driver = require("./driver.js");
+   var test = driver.test, testFail = driver.testFail, testAssert = driver.testAssert;
+-  var acorn = require("../acorn");
++  var acorn = require("acorn");
+ }
+ 
+ test("import ''", {

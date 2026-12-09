@@ -1,0 +1,34 @@
+From: =?utf-8?q?Bastien=5FRoucari=C3=A8s?= <rouca@debian.org>
+Date: Wed, 8 Nov 2023 20:39:22 +0000
+Subject: Depends on lastest unicode
+
+Bug-Debian: https://bugs.debian.org/934079
+Forwarded: not-needed
+Reviewed-By: Yadd <yadd@debian.org>
+Last-Update: 2022-04-28
+
+Depends on newly virtual package node-unicode-lastest
+---
+ bin/generate-identifier-regex.js | 7 ++-----
+ 1 file changed, 2 insertions(+), 5 deletions(-)
+
+diff --git a/bin/generate-identifier-regex.js b/bin/generate-identifier-regex.js
+index 28175f1..1ffe84f 100644
+--- a/bin/generate-identifier-regex.js
++++ b/bin/generate-identifier-regex.js
+@@ -2,13 +2,10 @@
+ 
+ const fs = require("fs")
+ const path = require("path")
+-const pkg = require("../package.json")
+-const dependencies = Object.keys(pkg.devDependencies)
+-const unicodeVersion = dependencies.find((name) => /^@unicode\/unicode-\d/.test(name))
+ 
+-const start = require(unicodeVersion + "/Binary_Property/ID_Start/code-points.js").filter(ch => ch > 0x7f)
++const start = require('unicode-lastest' + "/Binary_Property/ID_Start/code-points.js").filter(ch => ch > 0x7f)
+ let last = -1
+-const cont = [0x200c, 0x200d].concat(require(unicodeVersion + "/Binary_Property/ID_Continue/code-points.js")
++const cont = [0x200c, 0x200d].concat(require('unicode-lastest' + "/Binary_Property/ID_Continue/code-points.js")
+   .filter(ch => ch > 0x7f && search(start, ch, last + 1) === -1))
+ 
+ function search(arr, ch, starting) {
