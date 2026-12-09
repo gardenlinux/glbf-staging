@@ -8,16 +8,18 @@ SHELL := sh -e
 CFLAGS := $(patsubst -O2,-Os,$(CFLAGS) $(CPPFLAGS))
 
 %:
-	dh ${@} --with bash-completion
+	dh ${@} --with bash-completion,python3
 
 override_dh_autoreconf:
 	dh_autoreconf ./autogen.sh
 
 override_dh_auto_configure:
-	dh_auto_configure -- --disable-python --disable-documentation
+	dh_auto_configure
 
 override_dh_auto_install:
 	dh_auto_install -- install
+	cd libbtrfsutil/python; \
+		python3 setup.py install --install-layout=deb --skip-build --root ../../debian/tmp --prefix /usr
 	mkdir -p debian/tmp/usr/sbin
 	mv debian/tmp/usr/bin/fsck.btrfs debian/tmp/usr/sbin/fsck.btrfs
 	mv debian/tmp/usr/bin/mkfs.btrfs debian/tmp/usr/sbin/mkfs.btrfs
