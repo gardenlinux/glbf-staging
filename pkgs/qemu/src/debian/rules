@@ -748,6 +748,10 @@ $(addprefix install-, ${sysdata-components}): | ${sysdataidir}
 # so skip the cross-compiled firmware/vdso components entirely.
 ifneq (,$(filter pkg.qemu.omit-system,$(DEB_BUILD_PROFILES)))
 sysdata-components :=
+else ifneq (,$(filter pkg.glbf.headless,$(DEB_BUILD_PROFILES)))
+# glbf: native (x86) firmware only — optionroms + qboot + keymaps/misc + html.
+# Every other component needs a cross toolchain (s390x/ppc/alpha/hppa/...).
+sysdata-components := $(filter x86-optionrom qboot misc html,${sysdata-components})
 endif
 
 build-indep: $(addprefix build-, ${sysdata-components})

@@ -1,8 +1,13 @@
 pkg_type: debian
-# Guest-side/tooling subset only (kvm/lima/vhost): Debian's own pkg.qemu.omit-system +
-# pkg.qemu.omit-user profiles drop every qemu-system-* and qemu-user* binary, leaving
-# qemu-guest-agent, qemu-utils (qemu-img/nbd) and qemu-block-extra.
-build_profiles: [nocheck, nodoc, pkg.qemu.omit-system, pkg.qemu.omit-user]
+# Headless qemu (kvm/lima/vhost). pkg.qemu.omit-user drops qemu-user*, omit-system-xen
+# the Xen helper (no libxen). glbf profile
+# pkg.glbf.headless drops the GUI/spice/opengl module packages and limits the arch:all
+# qemu-system-data firmware to native x86 components (optionroms, qboot, keymaps);
+# GUI/audio/brlapi/smartcard/usbredir/rdma/vde/xen/pmem/bpf/capstone/vnc-jpeg|png|sasl
+# features are --disable'd in debian/control (no GUI libs in any runtime closure).
+# Ships qemu-guest-agent, qemu-utils, qemu-block-extra, qemu-system-{x86,common,data};
+# the other qemu-system-<arch> binaries are built but not shipped.
+build_profiles: [nocheck, nodoc, pkg.qemu.omit-user, pkg.qemu.omit-system-xen, pkg.glbf.headless]
 build_options: [nocheck, nodoc]
 runtime_depends:
   qemu-guest-agent:
@@ -33,4 +38,44 @@ runtime_depends:
     - libnfs:libnfs14
     - libssh:libssh-4
     - bzip2:libbz2-1.0
+    - glibc:libc6
+  qemu-system-data: []
+  qemu-system-common:
+    - gmp:libgmp10
+    - gnutls28:libgnutls30t64
+    - nettle:libnettle8t64
+    - nettle:libhogweed6t64
+    - numactl:libnuma1
+    - liburing:liburing2
+    - glib2.0:libglib2.0-0t64
+    - libcap-ng:libcap-ng0
+    - ncurses:libncursesw6
+    - ncurses:libtinfo6
+    - libusb-1.0:libusb-1.0-0
+    - pixman:libpixman-1-0
+    - systemd:libudev1
+    - glibc:libc6
+  qemu-system-x86:
+    - qemu:qemu-system-common
+    - qemu:qemu-system-data
+    - seabios:seabios
+    - ipxe:ipxe-qemu-amd64
+    - glib2.0:libglib2.0-0t64
+    - pixman:libpixman-1-0
+    - libslirp:libslirp0
+    - device-tree-compiler:libfdt1
+    - libseccomp:libseccomp2
+    - libcap-ng:libcap-ng0
+    - numactl:libnuma1
+    - liburing:liburing2
+    - libaio:libaio1t64
+    - gnutls28:libgnutls30t64
+    - nettle:libnettle8t64
+    - nettle:libhogweed6t64
+    - gmp:libgmp10
+    - libzstd:libzstd1
+    - systemd:libudev1
+    - fuse3:libfuse3-4
+    - zlib:zlib1g
+    - gcc-16:libgcc-s1
     - glibc:libc6
