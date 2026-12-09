@@ -37,7 +37,7 @@ common_configure_flags := \
 	-Dtest_socket_dir=/tmp \
 	-Dtools=true \
 	-Dtraditional_activation=true \
-	-Dx11_autolaunch=disabled \
+	-Dx11_autolaunch=enabled \
 	$(NULL)
 
 
@@ -66,7 +66,7 @@ true_on_linux = false
 endif
 
 common_configure_flags += \
-	-Dapparmor=disabled \
+	-Dapparmor=$(enable_on_linux) \
 	-Depoll=$(enable_on_linux) \
 	-Dinotify=$(enable_on_linux) \
 	-Dlibaudit=$(enable_on_linux) \
@@ -307,7 +307,7 @@ export DPKG_GENSYMBOLS_CHECK_LEVEL = 1
 endif
 
 override_dh_makeshlibs: debian/$(libdbusN).symbols
-	dh_makeshlibs -V -- -c4
+	dh_makeshlibs -Ndbus-tests -V --add-udeb=$(libdbusN)-udeb -- -c4
 
 override_dh_shlibdeps:
 ifneq ($(filter dbus-tests,$(binaries)),)
