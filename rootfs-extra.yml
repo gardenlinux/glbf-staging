@@ -490,3 +490,23 @@ packages:
   - bind9:bind9-dnsutils
 
 
+  # _fips: OpenSSL FIPS provider (fips.so; Debian builds it with enable-fips) +
+  # libgnutls28-dev header stack (-dev of already-built sources incl. libc6-dev).
+  - openssl:openssl-provider-fips
+  - linux:linux-libc-dev
+  - glibc:libc-dev-bin
+  - glibc:libc6-dev
+  - gmp:libgmpxx4ldbl
+  - gmp:libgmp-dev
+  - nettle:nettle-dev
+  - libidn2:libidn2-dev
+  - p11-kit:libp11-kit-dev
+  - libtasn1-6:libtasn1-6-dev
+  - gnutls28:libgnutls28-dev
+
+  # qemu subset (kvm/lima guest agent + qemu-img tooling). Debian profiles
+  # pkg.qemu.omit-system + omit-user drop all emulator binaries (and with them every
+  # GUI/audio/spice consumer); firmware/indep build skipped under omit-system.
+  # qemu-block-extra (rbd/gluster/iscsi backends) not shipped.
+  - qemu:qemu-guest-agent
+  - qemu:qemu-utils
