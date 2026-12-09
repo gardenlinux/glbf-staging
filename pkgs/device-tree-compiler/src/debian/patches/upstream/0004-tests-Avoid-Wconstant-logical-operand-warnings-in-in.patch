@@ -1,0 +1,44 @@
+From d245851f0629ab5cbf3e6caad7d2c3ce753ac23c Mon Sep 17 00:00:00 2001
+From: David Gibson <david@gibson.dropbear.id.au>
+Date: Thu, 28 May 2026 15:31:00 +1000
+Subject: [PATCH 04/20] tests: Avoid -Wconstant-logical-operand warnings in
+ integer-expressions.c
+
+Our examples trip this warning new in gcc 17, but we still want them.
+
+Reported-by: Ahmad Fatoum
+Signed-off-by: David Gibson <david@gibson.dropbear.id.au>
+---
+ tests/integer-expressions.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/tests/integer-expressions.c b/tests/integer-expressions.c
+index 2f164d9..fe12eb3 100644
+--- a/tests/integer-expressions.c
++++ b/tests/integer-expressions.c
+@@ -17,6 +17,14 @@
+ #include "tests.h"
+ #include "testdata.h"
+ 
++/*
++ * Some of these trip the -Wconstant-logical-operand warning introduced in gcc
++ * 17.  Disable it temporarily, we also have to disable -Wpragmas for the
++ * benefit of older compiler versions that don't know about that warning.
++ */
++#pragma GCC diagnostic push
++#pragma GCC diagnostic ignored "-Wpragmas"
++#pragma GCC diagnostic ignored "-Wconstant-logical-operand"
+ static struct test_expr {
+ 	const char *expr;
+ 	uint32_t result;
+@@ -51,6 +59,7 @@ static struct test_expr {
+ 	TE(11 * 257 * 1321517ULL),
+ 	TE(123456790 - 4/2 + 17%4),
+ };
++#pragma GCC diagnostic pop
+ 
+ #define ARRAY_SIZE(x)	(sizeof(x) / sizeof((x)[0]))
+ 
+-- 
+2.55.0
+

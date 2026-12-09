@@ -1,0 +1,33 @@
+From a74b952f94c85a1b522f93e4cefc4e385f879061 Mon Sep 17 00:00:00 2001
+From: David Gibson <david@gibson.dropbear.id.au>
+Date: Tue, 26 May 2026 20:13:33 +1000
+Subject: [PATCH 03/20] tests: Fix mkdir() call for Windows compatibility
+
+Windows mkdir() takes only one argument (no mode parameter).
+Guard the two-argument POSIX form with #ifndef _WIN32.
+
+Assisted-by: Claude:claude-opus-4-6
+Signed-off-by: David Gibson <david@gibson.dropbear.id.au>
+---
+ tests/fs_tree1.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/tests/fs_tree1.c b/tests/fs_tree1.c
+index 978f6a3..27eea55 100644
+--- a/tests/fs_tree1.c
++++ b/tests/fs_tree1.c
+@@ -24,7 +24,11 @@ static void start_dir(const char *name)
+ {
+ 	int rc;
+ 
++#ifndef _WIN32
+ 	rc = mkdir(name, 0777);
++#else
++	rc = mkdir(name);
++#endif
+ 	if (rc != 0)
+ 		FAIL("mkdir(\"%s\"): %s", name, strerror(errno));
+ 
+-- 
+2.55.0
+
