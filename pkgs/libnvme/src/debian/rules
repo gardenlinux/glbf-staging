@@ -9,10 +9,10 @@ export _PYTHON_SYSCONFIGDATA_NAME=_sysconfigdata__${DEB_HOST_ARCH_OS}_${DEB_HOST
 endif
 
 %:
-	dh ${@} --buildsystem=meson
+	dh ${@} --buildsystem=meson --with python3
 
 override_dh_auto_configure:
-	dh_auto_configure -- -Ddocs=man -Ddocs-build=true -Dpython=disabled -Dopenssl=enabled --default-library=both
+	dh_auto_configure -- -Ddocs=man -Ddocs-build=true -Dpython=enabled -Dopenssl=enabled --default-library=both
 
 execute_after_dh_auto_install:
 	# remove empty manpages
