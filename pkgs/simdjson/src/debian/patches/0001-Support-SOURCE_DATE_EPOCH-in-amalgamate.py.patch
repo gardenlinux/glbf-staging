@@ -1,0 +1,32 @@
+From: Jochen Sprickerhof <jspricke@debian.org>
+Date: Sun, 15 Nov 2026 22:08:06 +0100
+Subject: Support SOURCE_DATE_EPOCH in amalgamate.py
+
+---
+ singleheader/amalgamate.py | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/singleheader/amalgamate.py b/singleheader/amalgamate.py
+index f18d66e..61ab8fb 100755
+--- a/singleheader/amalgamate.py
++++ b/singleheader/amalgamate.py
+@@ -704,8 +704,17 @@ try:
+     log("the commandline is {}".format(proc.args))
+     timestamp = proc.stdout.decode('utf-8').strip()
+ except:
+-    print("git not found, timestamp based on current time")
+-    timestamp = str(datetime.datetime.now())
++    if "SOURCE_DATE_EPOCH" in os.environ:
++        print("git not found, timestamp based on SOURCE_DATE_EPOCH")
++        timestamp = str(
++            datetime.datetime.fromtimestamp(
++                int(os.environ["SOURCE_DATE_EPOCH"]),
++                tz=datetime.timezone.utc,
++            )
++        )
++    else:
++        print("git not found, timestamp based on current time")
++        timestamp = str(datetime.datetime.now(tz=datetime.timezone.utc))
+ log(f"timestamp is {timestamp}")
+ 
+ os.makedirs(AMALGAMATE_OUTPUT_PATH, exist_ok=True)
