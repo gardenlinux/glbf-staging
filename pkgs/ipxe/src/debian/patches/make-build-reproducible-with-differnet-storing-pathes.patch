@@ -1,0 +1,36 @@
+From: Miao Wang <shankerwangmiao@gmail.com>
+Date: Sat, 7 Mar 2026 16:48:34 +0800
+Subject: make build reproducible with differnet storing pathes
+
+Use -ffile-prefix-map= to prevent storing the path of the source files
+into the debug info of the object files, so that the object files will
+not change whereever the source code is stored, and thus the build-id,
+which is the checksum of all the objects, stored in the final built
+binary will not change.
+
+Signed-off-by: Miao Wang <shankerwangmiao@gmail.com>
+---
+ src/Makefile.housekeeping | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/Makefile.housekeeping b/src/Makefile.housekeeping
+index 7af0ea3..63882af 100644
+--- a/src/Makefile.housekeeping
++++ b/src/Makefile.housekeeping
+@@ -523,6 +523,16 @@ CFLAGS		+= $(FS_FLAGS) $(DS_FLAGS)
+ endif
+ LDFLAGS		+= --gc-sections
+ 
++# Use -ffile-prefix-map if supported by the compiler, to make build
++# output more reproducible. This option is supported by not only
++# gcc but also clang.
++
++FFPM_TEST	= $(CC) -ffile-prefix-map=/test=. -c -x c /dev/null \
++		  -o /dev/null 2>/dev/null
++FFPM_FLAGS	:= $(shell $(FFPM_TEST) && $(ECHO) \
++		  '-ffile-prefix-map=$(abspath $(CURDIR)/..)=.')
++CFLAGS		+= $(FFPM_FLAGS)
++
+ # Force creation of static binaries (required for OpenBSD, does no
+ # harm on other platforms).
+ #

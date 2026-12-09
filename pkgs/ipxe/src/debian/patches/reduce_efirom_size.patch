@@ -1,0 +1,138 @@
+From: Miao Wang <shankerwangmiao@gmail.com>
+Date: Mon, 9 Mar 2026 15:55:23 +0000
+Subject: remove unnecessary objects
+
+Bug: https://github.com/ipxe/ipxe/pull/1417
+Last-Update: 2025-02-27
+
+Last-Update: 2025-02-27
+---
+ src/Makefile.housekeeping        |  2 +-
+ src/config/config_efi.c          |  4 ++++
+ src/config/config_root.c         |  5 +++++
+ src/interface/efi/efi_init.c     |  8 ++++++++
+ src/interface/efi/efi_snp.c      | 10 ++++++++++
+ src/interface/efi/efidrvprefix.c |  3 +++
+ src/usr/autoboot.c               |  3 +++
+ 7 files changed, 34 insertions(+), 1 deletion(-)
+ create mode 100644 src/config/config_root.c
+
+diff --git a/src/Makefile.housekeeping b/src/Makefile.housekeeping
+index 78d256b..7af0ea3 100644
+--- a/src/Makefile.housekeeping
++++ b/src/Makefile.housekeeping
+@@ -1147,7 +1147,7 @@ TGT_LD_ENTRY	= _$(TGT_PREFIX)_start
+ #		  --defsym pci_vendor=0x1186 --defsym pci_device=0x1300")
+ #
+ TGT_LD_FLAGS	= $(foreach SYM,$(TGT_LD_ENTRY) $(TGT_LD_DRIVERS) \
+-		    $(TGT_LD_DEVLIST) obj_config obj_config_$(PLATFORM),\
++		    $(TGT_LD_DEVLIST) obj_config_root obj_config_$(PLATFORM),\
+ 		    -u $(SYMBOL_PREFIX)$(SYM) \
+ 		    --defsym check_$(SYM)=$(SYMBOL_PREFIX)$(SYM) ) \
+ 		  $(patsubst %,--defsym %,$(TGT_LD_IDS)) \
+diff --git a/src/config/config_efi.c b/src/config/config_efi.c
+index 8daaa43..e3f3027 100644
+--- a/src/config/config_efi.c
++++ b/src/config/config_efi.c
+@@ -38,6 +38,7 @@ PROVIDE_REQUIRING_SYMBOL();
+  *
+  */
+ 
++#ifndef EFI_DOWNGRADE_UX
+ #ifdef CONSOLE_EFI
+ REQUIRE_OBJECT ( efi_console );
+ #endif
+@@ -50,3 +51,6 @@ REQUIRE_OBJECT ( efi_fbcon );
+ #ifdef DOWNLOAD_PROTO_FILE
+ REQUIRE_OBJECT ( efi_local );
+ #endif
++#endif
++
++PROVIDE_SYMBOL ( obj_config_efi_console );
+diff --git a/src/config/config_root.c b/src/config/config_root.c
+new file mode 100644
+index 0000000..1f12e5b
+--- /dev/null
++++ b/src/config/config_root.c
+@@ -0,0 +1,5 @@
++#include <config/general.h>
++
++PROVIDE_REQUIRING_SYMBOL();
++
++REQUIRE_OBJECT ( device );
+diff --git a/src/interface/efi/efi_init.c b/src/interface/efi/efi_init.c
+index 9fd2d0c..81cb292 100644
+--- a/src/interface/efi/efi_init.c
++++ b/src/interface/efi/efi_init.c
+@@ -31,6 +31,14 @@ FILE_SECBOOT ( PERMITTED );
+ #include <ipxe/efi/efi_path.h>
+ #include <ipxe/efi/efi_cmdline.h>
+ #include <ipxe/efi/Protocol/LoadedImage.h>
++#include <config/general.h>
++
++#ifdef EFI_DOWNGRADE_UX
++static const wchar_t *dummy_efi_cmdline;
++static size_t dummy_efi_cmdline_len;
++#define efi_cmdline dummy_efi_cmdline
++#define efi_cmdline_len dummy_efi_cmdline_len
++#endif
+ 
+ /** Image handle passed to entry point */
+ EFI_HANDLE efi_image_handle;
+diff --git a/src/interface/efi/efi_snp.c b/src/interface/efi/efi_snp.c
+index fc03d2e..a8722aa 100644
+--- a/src/interface/efi/efi_snp.c
++++ b/src/interface/efi/efi_snp.c
+@@ -42,6 +42,8 @@ FILE_SECBOOT ( PERMITTED );
+ #include <usr/autoboot.h>
+ #include <config/general.h>
+ 
++PROVIDE_REQUIRING_SYMBOL();
++
+ /** List of SNP devices */
+ static LIST_HEAD ( efi_snp_devices );
+ 
+@@ -82,6 +84,10 @@ static EFI_GUID dummy_load_file_protocol_guid = {
+ 	{ 0x6e, 0x68, 0x65, 0x6c, 0x70, 0x66, 0x75, 0x6c }
+ };
+ #define efi_load_file_protocol_guid dummy_load_file_protocol_guid
++#define is_efi_downgrade_ux 1
++#else
++REQUIRE_OBJECT ( config_efi_console );
++#define is_efi_downgrade_ux 0
+ #endif
+ 
+ /**
+@@ -1727,6 +1733,10 @@ efi_snp_load_file ( EFI_LOAD_FILE_PROTOCOL *load_file,
+ 	struct net_device *netdev = snpdev->netdev;
+ 	int rc;
+ 
++	if ( is_efi_downgrade_ux ) {
++		return EFI_UNSUPPORTED;
++	}
++
+ 	/* Fail unless this is a boot attempt */
+ 	if ( ! booting ) {
+ 		DBGC ( snpdev, "SNPDEV %p cannot load non-boot file\n",
+diff --git a/src/interface/efi/efidrvprefix.c b/src/interface/efi/efidrvprefix.c
+index 9ca54ff..faefd28 100644
+--- a/src/interface/efi/efidrvprefix.c
++++ b/src/interface/efi/efidrvprefix.c
+@@ -89,3 +89,6 @@ struct root_device efi_root_device __root_device = {
+ 	.dev = { .name = "EFI" },
+ 	.driver = &efi_root_driver,
+ };
++
++PROVIDE_REQUIRING_SYMBOL();
++REQUIRE_SYMBOL ( efi_snp_driver );
+diff --git a/src/usr/autoboot.c b/src/usr/autoboot.c
+index 3d46e65..9372aaa 100644
+--- a/src/usr/autoboot.c
++++ b/src/usr/autoboot.c
+@@ -638,3 +638,6 @@ int ipxe ( struct net_device *netdev ) {
+ 		}
+ 	}
+ }
++
++PROVIDE_REQUIRING_SYMBOL();
++REQUIRE_OBJECT ( config );
