@@ -8,13 +8,6 @@ endif
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
-# glbf: pkg.glbf.lean drops avahi (mDNS/dbus cascade) from samba-libs
-ifneq (,$(filter pkg.glbf.lean,$(DEB_BUILD_PROFILES)))
-GLBF_AVAHI = --disable-avahi
-else
-GLBF_AVAHI = --enable-avahi
-endif
-
 # build is done in bin/default/ subdir
 DEB_CFLAGS_MAINT_APPEND = -ffile-prefix-map=../../=
 
@@ -121,7 +114,7 @@ config-args = \
 	--with-ldap \
 	--with-ads \
 	--with-gpgme \
-	$(GLBF_AVAHI) \
+	--disable-avahi \
 	--enable-spotlight \
 	--with-profiling-data \
 	--disable-rpath --disable-rpath-install \
