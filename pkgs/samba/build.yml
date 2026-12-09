@@ -1,0 +1,8 @@
+pkg_type: debian
+# Built ONLY to ship libtalloc2 (cifs-utils hard-requires talloc; in current Debian
+# talloc/tdb/tevent/ldb are bundled in the samba source). Everything else samba
+# builds is build-time only and not shipped.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libtalloc2: [glibc:libc6]
