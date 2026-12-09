@@ -1,0 +1,22 @@
+Description: Rename library as libada-url0
+Forwarded: not-needed
+Author: Jérémy Lal <kapouer@melix.org>
+Last-Update: 2025-10-26
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+-project(ada
++project(ada-url${ADA_LIB_ABI}
+   DESCRIPTION "Fast spec-compliant URL parser"
+   LANGUAGES C CXX
+   VERSION 4.1.1
+@@ -123,6 +123,7 @@
+ 
+ set_target_properties(
+   ada PROPERTIES
++  SUFFIX "-url${ADA_LIB_ABI}.so"
+   VERSION "${ADA_LIB_VERSION}"
+   SOVERSION "${ADA_LIB_SOVERSION}"
+   WINDOWS_EXPORT_ALL_SYMBOLS YES
