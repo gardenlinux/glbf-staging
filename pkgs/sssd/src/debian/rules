@@ -26,14 +26,6 @@ PKGDATE = $(shell dpkg-parsechangelog | \
 CURDATE = $(shell date +%m/%d/%Y | sed 's/\//\\\//g')
 export CK_VERBOSITY=verbose
 
-# glbf: pkg.glbf.lean drops passkey (libfido2/libcbor) and the GDM pam-extension
-# integration; sssd-passkey carries <!pkg.glbf.lean>.
-ifneq (,$(filter pkg.glbf.lean,$(DEB_BUILD_PROFILES)))
-GLBF_PASSKEY = --without-passkey
-else
-GLBF_PASSKEY = --with-passkey
-endif
-
 override_dh_auto_configure:
 	dh_auto_configure -- --enable-krb5-locator-plugin \
 	--datadir=/usr/share/ \
@@ -56,7 +48,7 @@ override_dh_auto_configure:
 	--with-sssd-user=root \
 	--with-sudo \
 	--with-subid \
-	$(GLBF_PASSKEY)
+	--with-passkey
 
 override_dh_auto_test:
 ifeq ($(filter nocheck,$(DEB_BUILD_OPTIONS)),)
