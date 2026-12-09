@@ -18,20 +18,31 @@ endif
 override_dh_auto_configure:
 	dh_auto_configure -- \
 		$(confflags) \
+		--enable-mysql \
+		--enable-pgsql \
+		--enable-ommongodb \
+		--enable-elasticsearch \
+		--enable-clickhouse \
+		--enable-imkafka \
+		--enable-omkafka \
 		--enable-mail \
 		--enable-imfile \
+		--enable-imfile-tests \
 		--enable-impstats \
 		--disable-impstats-push \
 		--enable-klog \
-		--disable-gnutls \
+		--enable-gssapi-krb5 \
+		--enable-gnutls \
 		--enable-openssl \
 		--enable-relp \
+		--enable-snmp \
 		--enable-pmaixforwardedfrom \
 		--enable-pmciscoios \
 		--enable-pmcisconames \
 		--enable-pmlastmsg \
 		--enable-pmnormalize \
 		--enable-pmsnare \
+		--enable-omhttp \
 		--enable-omstdout \
 		--enable-omprog \
 		--enable-omuxsock \
@@ -43,9 +54,20 @@ override_dh_auto_configure:
 		--enable-mmsequence \
 		--enable-mmfields \
 		--enable-mmrm1stspace \
+		--enable-mmkubernetes \
+		--enable-imkubernetes \
+		--enable-imdocker \
+		--enable-imczmq \
+		--enable-omczmq \
+		--enable-imhiredis \
+		--enable-omhiredis \
+		--enable-imdtls \
+		--enable-omdtls \
 		--enable-fmhash \
+		--enable-testbench \
+		--enable-extended-tests \
+		--enable-imdiag \
 		--enable-libzstd \
-		--disable-libyaml \
 		--disable-libgcrypt \
 		--disable-generate-man-pages \
 		--disable-fmhttp \
@@ -60,6 +82,10 @@ override_dh_auto_build-indep:
 override_dh_auto_install-indep:
 
 execute_after_dh_auto_install-arch:
+	install --mode=644 -D plugins/ommysql/createDB.sql \
+		debian/rsyslog-mysql/usr/share/dbconfig-common/data/rsyslog-mysql/install/mysql
+	install --mode=644 -D plugins/ompgsql/createDB.sql \
+		debian/rsyslog-pgsql/usr/share/dbconfig-common/data/rsyslog-pgsql/install/pgsql
 
 execute_before_dh_install-arch:
 	find debian/tmp -name '*.la' -print -delete
