@@ -14,6 +14,7 @@ define CONFIGURE_ARGS
 	--with-fqdn
 	--with-logging=syslog
 	--with-logfac=authpriv
+	--with-devel
 	--with-env-editor
 	--with-editor=/usr/bin/editor
 	--with-timeout=15
@@ -30,7 +31,7 @@ define CONFIGURE_ARGS
 endef
 
 ifeq ($(DEB_HOST_ARCH_OS),linux)
-CONFIGURE_ARGS += --with-selinux --with-linux-audit --enable-tmpfiles.d=/usr/lib/tmpfiles.d
+CONFIGURE_ARGS += --with-apparmor --with-selinux --with-linux-audit --enable-tmpfiles.d=/usr/lib/tmpfiles.d
 endif
 
 # Consistently use /bin/mv to ensure reproducible builds regardless of
