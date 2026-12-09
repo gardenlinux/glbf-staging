@@ -6,13 +6,25 @@ Build-Depends: debhelper-compat (= 14),
                autoconf-archive,
                zlib1g-dev,
                libzstd-dev (>= 1.4.0),
+               libhiredis-dev,
+               libevent-dev,
+               libmariadb-dev-compat | libmysqlclient-dev,
+               libpq-dev,
+               libmongoc-dev,
+               libcurl4-openssl-dev,
+               librdkafka-dev (>= 0.9.1),
+               libkrb5-dev,
+               libgnutls28-dev,
                libssl-dev,
                librelp-dev (>= 1.4.0),
                libestr-dev (>= 0.1.9),
                liblognorm-dev (>= 2.0.3),
                libfastjson-dev (>= 0.99.8),
+               libczmq-dev (>= 3.0.2),
+               libsnmp-dev,
                uuid-dev,
                libsystemd-dev (>= 209) [linux-any],
+               libyaml-dev,
                pkgconf,
                bison,
                flex,
@@ -72,6 +84,67 @@ Description: reliable system and kernel logging daemon
  .
  It is the default syslogd on Debian systems.
 
+Package: rsyslog-mysql
+Architecture: any
+Depends: rsyslog (= ${binary:Version}),
+         dbconfig-mysql | dbconfig-no-thanks,
+         ucf
+Recommends: mariadb-client | mysql-client
+Suggests: mariadb-server | mysql-server
+Description: MySQL/MariaDB output plugin for rsyslog
+ This plugin allows rsyslog to write syslog messages into a MySQL/MariaDB database.
+
+Package: rsyslog-pgsql
+Architecture: any
+Depends: rsyslog (= ${binary:Version}),
+         dbconfig-pgsql | dbconfig-no-thanks,
+         ucf
+Recommends: postgresql-client
+Suggests: postgresql
+Description: PostgreSQL output plugin for rsyslog
+ This plugin allows rsyslog to write syslog messages into a PostgreSQL
+ database.
+
+Package: rsyslog-mongodb
+Architecture: any
+Depends: rsyslog (= ${binary:Version}),
+Description: MongoDB output plugin for rsyslog
+ This plugin allows rsyslog to write syslog messages to MongoDB, a
+ scalable, high-performance, open source NoSQL database.
+
+Package: rsyslog-elasticsearch
+Architecture: any
+Depends: rsyslog (= ${binary:Version}),
+Description: Elasticsearch output plugin for rsyslog
+ This plugin allows rsyslog to write syslog messages to Elasticsearch, a
+ distributed, multitenant-capable full-text search engine with a RESTful web
+ interface and schema-free JSON documents.
+
+Package: rsyslog-kafka
+Architecture: any
+Depends: rsyslog (= ${binary:Version}),
+Description: Apache Kafka support for rsyslog
+ These plugins allow rsyslog to send and receive syslog messages via Apache
+ Kafka, a distributed and scalable message broker offering strong durability
+ and fault-tolerance guarantees.
+
+Package: rsyslog-gssapi
+Architecture: any
+Depends: rsyslog (= ${binary:Version})
+Suggests: krb5-user
+Description: GSSAPI authentication and encryption support for rsyslog
+ These plugins allow rsyslog to write and/or receive GSSAPI authenticated and
+ encrypted syslog messages. GSSAPI is commonly used for Kerberos
+ authentication.
+
+Package: rsyslog-gnutls
+Architecture: any
+Depends: rsyslog (= ${binary:Version})
+Suggests: gnutls-bin
+Description: TLS protocol support for rsyslog (GnuTLS)
+ This netstream plugin allows rsyslog to send and receive encrypted syslog
+ messages via the syslog-transport-tls IETF standard protocol using GnuTLS.
+
 Package: rsyslog-openssl
 Architecture: any
 Depends: rsyslog (= ${binary:Version})
@@ -91,3 +164,68 @@ Description: RELP protocol support for rsyslog
  RELP protocol. RELP ensures reliable transport over the network even on
  connection loss or if a peer becomes unavailable.
 
+Package: rsyslog-czmq
+Architecture: any
+Depends: rsyslog (= ${binary:Version})
+Description: ZeroMQ protocol support for rsyslog via CZMQ
+ These plugins allow rsyslog to send and receive ZeroMQ syslog
+ messages via the CZMQ library.
+
+Package: rsyslog-hiredis
+Architecture: any
+Depends: rsyslog (= ${binary:Version})
+Description: Redis support for rsyslog
+ These plugins allow rsyslog to write syslog messages to Redis and read entries
+ from it. Redis is a key-value database with optional persistency.
+
+Package: rsyslog-snmp
+Architecture: any
+Depends: rsyslog (= ${binary:Version})
+Description: SNMP protocol support for rsyslog
+ This plugin allows rsyslog to send syslog messages via SNMPv1 and SNMPv2c
+ traps. By default, SNMPv2c is preferred.
+
+Package: rsyslog-kubernetes
+Architecture: any
+Depends: rsyslog (= ${binary:Version})
+Description: Kubernetes metadata support for rsyslog
+ These plugins allow rsyslog to augment syslog messages with Kubernetes
+ metadata.
+
+Package: rsyslog-docker
+Architecture: any
+Depends: rsyslog (= ${binary:Version}),
+Suggests: docker.io
+Description: Docker input plugin for rsyslog
+ This plugin allows rsyslog to receive container logs from Docker (engine) via
+ the Docker Rest API.
+
+Package: rsyslog-clickhouse
+Architecture: any
+Depends: rsyslog (= ${binary:Version}),
+Description: ClickHouse output plugin for rsyslog
+ This plugin provides native support for logging to ClickHouse.
+ ClickHouse is a column-oriented DBMS (columnar database management system) for
+ online analytical processing (OLAP) that allows users to generate analytical
+ reports using SQL queries in real-time.
+
+Package: rsyslog-http
+Architecture: any
+Depends: rsyslog (= ${binary:Version}),
+Description: Generic HTTP output plugin for rsyslog
+ This plugin allows rsyslog to send syslog messages encoded in JSON over
+ HTTP REST APIs, including Grafana Loki.
+
+Package: rsyslog-doc
+Section: doc
+Architecture: all
+Suggests: doc-base,
+          www-browser
+Multi-Arch: foreign
+Build-Profiles: <!nodoc>
+Description: documentation for rsyslog
+ This package contains detailed HTML documentation for rsyslog.
+ .
+ It describes the general configuration file syntax for filters, actions,
+ templates, etc, and has detailed information for all available configuration
+ directives.

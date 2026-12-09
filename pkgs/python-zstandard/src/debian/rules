@@ -26,11 +26,7 @@ override_dh_auto_configure:
 	    $(NULL)
 
 execute_after_dh_auto_build:
-ifeq (,$(filter nodoc,$(DEB_BUILD_OPTIONS) $(DEB_BUILD_PROFILES)))
 	cd docs; LC_ALL=C.UTF-8 LANGUAGE=C.UTF-8 sphinx-build -bhtml . _build/html
-endif
 
 execute_after_dh_installdocs:
-ifeq (,$(filter nodoc,$(DEB_BUILD_OPTIONS) $(DEB_BUILD_PROFILES)))
 	dh_sphinxdoc
-endif
