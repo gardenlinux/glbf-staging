@@ -1,0 +1,35 @@
+Source: node-semver
+Section: javascript
+Maintainer: Debian Javascript Maintainers <pkg-javascript-devel@lists.alioth.debian.org>
+Uploaders: Jérémy Lal <kapouer@melix.org>
+Testsuite: autopkgtest-pkg-nodejs
+Build-Depends: debhelper-compat (= 13)
+ , dh-sequence-nodejs
+ , node-lru-cache <!nocheck>
+ , node-marked-man
+ , node-tap (>= 15) <!nocheck>
+ , node-tape
+Standards-Version: 4.7.4
+Homepage: https://github.com/isaacs/node-semver
+Vcs-Git: https://salsa.debian.org/js-team/node-semver.git
+Vcs-Browser: https://salsa.debian.org/js-team/node-semver
+
+Package: node-semver
+Architecture: all
+Depends: ${misc:Depends}
+ , node-lru-cache
+ , nodejs:any
+Breaks: node-gyp (<< 6.0.1-1)
+ , node-typescript-types (<< 20201117~)
+ , node-semver-diff (<< 3.1.1-4~)
+Provides: ${nodejs:Provides}
+Multi-Arch: foreign
+Description: Semantic Versioning for Node.js
+ Test if version(s) satisfy the supplied range(s), and sort them.
+ Multiple versions or ranges may be supplied.
+ Program exits successfully if any valid version satisfies
+ all supplied ranges, and prints all satisfying versions.
+ .
+ This package provides the `semver` executable and the Node.js module.
+ .
+ Node.js is an event-based server-side javascript engine.
