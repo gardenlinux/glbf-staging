@@ -1,0 +1,35 @@
+---
+include:
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
+blhc:
+  allow_failure: true
+build:
+  extends: .build-package
+  timeout: 3h
+debrebuild:
+  allow_failure: true
+  timeout: 3h
+test-build-all:
+  timeout: 3h
+test-build-profiles:
+  timeout: 3h
+test-build-validate-cleanup:
+  timeout: 3h
+variables:
+  BUILD_PROFILES: nocheck
+  # Current runners have 2 CPUs but have slow I/O so 'parallel=4' is
+  # a bit faster. Lifted from:
+  #   https://salsa.debian.org/kernel-team/linux/-/blob/e508c9bc6d39119e5ba9308bce0f70c1c026f7e1/debian/salsa-ci.yml#L15
+  DEB_BUILD_OPTIONS: 'parallel=4'
+  # -D_FORTIFY_SOURCE is a GLIBC feature. edk2 doesn't use GLIBC.
+  # -Wl,-z,relro would be discarded during the ELF->PE/COFF conversion
+  SALSA_CI_BLHC_ARGS: '--ignore-flag -D_FORTIFY_SOURCE=2 --ignore-flag -Wl,-z,relro'
+  SALSA_CI_DISABLE_AUTOPKGTEST_ARM64: 0
+  SALSA_CI_DISABLE_AUTOPKGTEST_ARMEL: 0
+  SALSA_CI_DISABLE_AUTOPKGTEST_ARMHF: 0
+  SALSA_CI_DISABLE_BUILD_PACKAGE_I386: 1
+  SALSA_CI_DISABLE_LICENSERECON: 0
+  SALSA_CI_DISABLE_VALIDATE_PACKAGE_CLEAN_UP: 0
+  SALSA_CI_DISABLE_WRAP_AND_SORT: 0
+  SALSA_CI_ENABLE_BUILD_PACKAGE_PROFILES: 1
+  SALSA_CI_WRAP_AND_SORT_ARGS: '--wrap-always --short-indent --trailing-comma'
