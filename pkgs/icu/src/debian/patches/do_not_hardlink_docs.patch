@@ -1,0 +1,21 @@
+Description: do not try to hardlink docs to its existing ones
+ For some reason hardlinks tried on already existing non-namespaced class
+ documentation files. This causes the following on all html files:
+ ln: failed to create hard link '[html file with path]': File exists
+Author: Laszlo Boszormenyi (GCS) <gcs@debian.org>
+Forwarded: no
+Last-Update: 2025-08-16
+
+---
+
+--- icu-77.1.orig/source/Makefile.in
++++ icu-77.1/source/Makefile.in
+@@ -122,7 +122,7 @@ doc: doc/html/index.html
+ doc-searchengine: Doxyfile $(wildcard ./common/unicode/platform.h $(srcdir)/common/unicode/*.h $(srcdir)/i18n/unicode/*.h $(srcdir)/io/unicode/*.h)
+ 	sed < Doxyfile -e 's%[^#]*SEARCHENGINE.*%SEARCHENGINE=YES%' | $(DOXYGEN) -
+ 	@echo adding links from non-namespaced class files
+-	find doc/html -name 'classicu_1_1*' -print | sed -e 's%^\(.*class\)icu_1_1\(.*\)$$%ln & \1\2%' | sh
++#	find doc/html -name 'classicu_1_1*' -print | sed -e 's%^\(.*class\)icu_1_1\(.*\)$$%ln & \1\2%' | sh
+ 	@echo Docs created - WARNING, probably contains non-GPL .js files
+ 
+ doc/html/index.html: Doxyfile $(wildcard ./common/unicode/platform.h $(srcdir)/common/unicode/*.h $(srcdir)/i18n/unicode/*.h $(srcdir)/io/unicode/*.h)
