@@ -8,6 +8,9 @@
 %:
 	dh $@
 
+execute_before_dh_clean:
+	debconf-updatepo
+
 execute_before_dh_install:
 	$(MAKE) install DESTDIR=$(CURDIR)/debian/ca-certificates
 	# udeb handling
