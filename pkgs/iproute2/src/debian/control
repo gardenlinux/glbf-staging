@@ -13,6 +13,8 @@ Build-Depends: bison,
                libxtables-dev,
                libbsd-dev,
                libcap-dev,
+               libdb-dev,
+               libelf-dev,
                libmnl-dev,
                libselinux-dev,
                linux-libc-dev,
@@ -23,9 +25,11 @@ Build-Depends: bison,
 Package: iproute2
 Priority: important
 Architecture: linux-any
+Provides: arpd
+Conflicts: arpd
 Breaks: iproute2-doc
 Replaces: iproute2-doc
-Depends: ${shlibs:Depends}, ${misc:Depends},
+Depends: libcap2-bin,
 Suggests: python3:any
 Multi-Arch: foreign
 Description: networking and traffic control tools

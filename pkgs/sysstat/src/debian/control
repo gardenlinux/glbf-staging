@@ -14,7 +14,9 @@ Vcs-Browser: https://salsa.debian.org/debian/sysstat
 
 Package: sysstat
 Architecture: linux-any
-Depends: ${misc:Depends},
+Depends: ucf (>= 2.003),
+         xz-utils,
+         ${misc:Depends},
          ${shlibs:Depends}
 Pre-Depends: ${misc:Pre-Depends}
 Recommends: systemd | cron | cron-daemon
@@ -34,3 +36,16 @@ Description: system performance tools for Linux
  network activity, memory and swap space utilization, CPU
  utilization, kernel activities and TTY statistics, among
  others. Both UP and SMP machines are fully supported.
+
+Package: isag
+Architecture: all
+Depends: gnuplot-x11,
+         sysstat (>= ${source:Version}),
+         tk | wish,
+         ${misc:Depends}
+Pre-Depends: ${misc:Pre-Depends}
+Suggests: rcs
+Description: Interactive System Activity Grapher for sysstat
+ This package provides the command isag, which graphically displays the
+ system activity data stored in the binary logs produced by sar (in the
+ package sysstat).
