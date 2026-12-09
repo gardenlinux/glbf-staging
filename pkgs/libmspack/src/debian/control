@@ -1,0 +1,56 @@
+Source: libmspack
+Section: libs
+Priority: optional
+Maintainer: Marc Dequènes (Duck) <Duck@DuckCorp.org>
+Standards-Version: 4.7.4
+Build-Depends: dpkg-dev (>= 1.22.5), dpkg-dev (>= 1.16.1.1), debhelper-compat (= 14)
+Build-Depends-indep: doxygen, graphviz
+Vcs-Browser: https://salsa.debian.org/debian/libmspack
+Vcs-Git: https://salsa.debian.org/debian/libmspack.git
+Homepage: https://www.cabextract.org.uk/libmspack/
+
+Package: libmspack0t64
+Provides: ${t64:Provides}
+Replaces: libmspack0
+Breaks: libmspack0 (<< ${source:Version})
+Architecture: any
+Multi-Arch: same
+Description: library for Microsoft compression formats (shared library)
+ The purpose of libmspack is to provide both compression and decompression of
+ some loosely related file formats used by Microsoft. The intention is to
+ support all of the following formats: COMPRESS.EXE [SZDD],
+ Microsoft Help (.HLP), COMPRESS.EXE [KWAJ], Microsoft Cabinet (.CAB),
+ HTML Help (.CHM), Microsoft eBook (.LIT), Windows Imaging Format (.WIM),
+ Exchange Offline Address Book (.LZX).
+
+Package: libmspack-dev
+Architecture: any
+Multi-Arch: same
+Section: libdevel
+Depends: libmspack0t64 (= ${binary:Version})
+Description: library for Microsoft compression formats (development files)
+ The purpose of libmspack is to provide both compression and decompression of
+ some loosely related file formats used by Microsoft. The intention is to
+ support all of the following formats: COMPRESS.EXE [SZDD],
+ Microsoft Help (.HLP), COMPRESS.EXE [KWAJ], Microsoft Cabinet (.CAB),
+ HTML Help (.CHM), Microsoft eBook (.LIT), Windows Imaging Format (.WIM),
+ Exchange Offline Address Book (.LZX).
+ .
+ This package contains the development files, including headers and
+ pkgconf configuration.
+
+Package: libmspack-doc
+Architecture: all
+Multi-Arch: foreign
+Section: doc
+Depends: libjs-jquery
+Suggests: doc-base
+Description: library for Microsoft compression formats (documentation)
+ The purpose of libmspack is to provide both compression and decompression of
+ some loosely related file formats used by Microsoft. The intention is to
+ support all of the following formats: COMPRESS.EXE [SZDD],
+ Microsoft Help (.HLP), COMPRESS.EXE [KWAJ], Microsoft Cabinet (.CAB),
+ HTML Help (.CHM), Microsoft eBook (.LIT), Windows Imaging Format (.WIM),
+ Exchange Offline Address Book (.LZX).
+ .
+ This package contains the API documentation.
