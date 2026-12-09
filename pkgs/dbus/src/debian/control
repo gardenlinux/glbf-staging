@@ -129,6 +129,38 @@ Description: ${source:Synopsis} (reference message bus)
  dbus-user-session. The recommended implementation is indicated by
  the default-dbus-session-bus virtual package.
 
+Package: dbus-user-session
+Architecture: linux-any
+Multi-Arch: foreign
+Provides:
+ dbus-session-bus,
+ default-dbus-session-bus,
+Depends:
+ dbus-daemon (= ${binary:Version}) | dbus-broker,
+ dbus-session-bus-common (>= ${source:Version}),
+ init-system-helpers (>= 1.66~),
+ libpam-systemd | openrc-dbus-user-session | turnstile-dbus-user-session,
+Description: ${source:Synopsis} (one session bus per user ID)
+ ${source:Extended-Description}
+ .
+ This package opts in to a systemd-style unified session model in which
+ a user's session starts the first time they log in, and does not end
+ until all their login sessions have ended. This model merges all
+ parallel non-graphical login sessions (text mode, ssh, cron, etc.), and up
+ to one graphical session, into a single "user-session" or "super-session"
+ within which all background D-Bus services are shared.
+ .
+ Multiple graphical sessions per user are not currently supported in this
+ mode; as a result, it is particularly suitable for gdm, which responds to
+ requests to open a parallel graphical session by switching to the existing
+ graphical session and unlocking it.
+ .
+ To retain dbus' traditional session semantics, in which login sessions
+ are artificially isolated from each other, remove this package and install
+ dbus-x11 instead.
+ .
+ See the dbus package description for more information about D-Bus in general.
+
 Package: libdbus-1-3
 Architecture: any
 Multi-Arch: same
