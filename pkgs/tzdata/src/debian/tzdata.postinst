@@ -22,18 +22,7 @@ remove_etc_timezone() {
 	fi
 }
 
-# debconf stripped for minimal rootfs: provide no-op db_* stubs so defaults apply
-db_version() { :; }
-db_get() { RET=""; return 1; }
-db_set() { :; }
-db_input() { :; }
-db_go() { :; }
-db_stop() { :; }
-db_subst() { :; }
-db_fset() { :; }
-db_reset() { :; }
-db_metaget() { RET=""; return 1; }
-db_capb() { :; }
+. /usr/share/debconf/confmodule
 db_version 2.0
 
 if [ "$1" = configure ]; then
