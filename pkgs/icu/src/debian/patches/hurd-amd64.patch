@@ -1,0 +1,40 @@
+--- ./source/configure.orig	2026-05-09 13:27:04.788402298 +0200
++++ ./source/configure	2026-05-09 13:53:24.585520330 +0200
+@@ -6003,7 +6003,7 @@
+             OLD_LDFLAGS="${LDFLAGS}"
+ 
+             case "${host}" in
+-            *-linux*|i*86-*-*bsd*|i*86-pc-gnu|*-haiku*)
++            *-linux*|i*86-*-*bsd*|*-pc-gnu|*-haiku*)
+                 if test "$GCC" = yes; then
+                     CPPFLAGS="${CPPFLAGS} -ffunction-sections -fdata-sections"
+                     LDFLAGS="${LDFLAGS} -Wl,--gc-sections"
+@@ -7008,7 +7008,7 @@
+ # Check to see if genccode can generate simple assembly.
+ GENCCODE_ASSEMBLY=
+ case "${host}" in
+-*-linux*|*-kfreebsd*-gnu*|i*86-*-*bsd*|i*86-pc-gnu)
++*-linux*|*-kfreebsd*-gnu*|i*86-*-*bsd*|*-pc-gnu)
+     if test "$GCC" = yes; then
+         # We're using gcc, and the simple -a gcc command line works for genccode
+         GENCCODE_ASSEMBLY="-a gcc"
+--- ./source/configure.ac.orig	2026-05-09 13:26:57.727150479 +0200
++++ ./source/configure.ac	2026-05-09 13:53:55.193177365 +0200
+@@ -306,7 +306,7 @@
+             OLD_LDFLAGS="${LDFLAGS}"
+ 
+             case "${host}" in
+-            *-linux*|i*86-*-*bsd*|i*86-pc-gnu|*-haiku*)
++            *-linux*|i*86-*-*bsd*|*-pc-gnu|*-haiku*)
+                 if test "$GCC" = yes; then
+                     CPPFLAGS="${CPPFLAGS} -ffunction-sections -fdata-sections"
+                     LDFLAGS="${LDFLAGS} -Wl,--gc-sections"
+@@ -613,7 +613,7 @@
+ # Check to see if genccode can generate simple assembly.
+ GENCCODE_ASSEMBLY=
+ case "${host}" in
+-*-linux*|*-kfreebsd*-gnu*|i*86-*-*bsd*|i*86-pc-gnu)
++*-linux*|*-kfreebsd*-gnu*|i*86-*-*bsd*|*-pc-gnu)
+     if test "$GCC" = yes; then
+         # We're using gcc, and the simple -a gcc command line works for genccode
+         GENCCODE_ASSEMBLY="-a gcc"
