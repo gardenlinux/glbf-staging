@@ -22,3 +22,15 @@ runtime_depends:
     - numactl:libnuma1
     - liburing:liburing2
     - glibc:libc6
+  # qemu-block-extra: curl/iscsi/nfs/ssh (+dmg-bz2) modules. rbd (ceph) and blkio
+  # build-deps removed (huge cascades); curl dev switched to the openssl flavour so
+  # block-curl.so links our libcurl4t64.
+  qemu-block-extra:
+    - qemu:qemu-utils
+    - glib2.0:libglib2.0-0t64
+    - curl:libcurl4t64
+    - libiscsi:libiscsi7
+    - libnfs:libnfs14
+    - libssh:libssh-4
+    - bzip2:libbz2-1.0
+    - glibc:libc6
