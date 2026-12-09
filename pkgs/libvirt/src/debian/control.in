@@ -19,33 +19,33 @@ Build-Depends:
  libbsd-dev,
  libc-dev (>= 2.31-14~),
  libcap-ng-dev [linux-any],
- libcurl4-gnutls-dev [linux-any],
+ libcurl4-openssl-dev [linux-any],
  libdevmapper-dev [linux-any],
  libfuse3-dev [linux-any],
  libglib2.0-dev,
- libglusterfs-dev [${ARCHES_GLUSTER}],
+ libglusterfs-dev [${ARCHES_GLUSTER}] <!pkg.glbf.lean>,
  libgnutls28-dev,
  libiscsi-dev [linux-any],
  libjson-c-dev [linux-any],
  libnl-3-dev [linux-any],
  libnl-route-3-dev [linux-any],
  libnuma-dev [linux-any],
- libparted-dev [linux-any],
+ libparted-dev [linux-any] <!pkg.glbf.lean>,
  libpcap0.8-dev [linux-any],
  libpciaccess-dev [linux-any],
- librados-dev [${ARCHES_CEPH}],
- librbd-dev [${ARCHES_CEPH}],
+ librados-dev [${ARCHES_CEPH}] <!pkg.glbf.lean>,
+ librbd-dev [${ARCHES_CEPH}] <!pkg.glbf.lean>,
  libreadline-dev,
- libsanlock-dev [linux-any],
- libsasl2-dev,
+ libsanlock-dev [linux-any] <!pkg.glbf.lean>,
+ libsasl2-dev <!pkg.glbf.lean>,
  libselinux1-dev [linux-any],
  libssh-dev,
- libssh2-1-dev,
+ libssh2-1-dev <!pkg.glbf.lean>,
  libtasn1-6-dev,
  libtirpc-dev,
  libudev-dev [linux-any],
- libwireshark-dev [${ARCHES_WIRESHARK}],
- libxen-dev [${ARCHES_XEN}],
+ libwireshark-dev [${ARCHES_WIRESHARK}] <!pkg.glbf.lean>,
+ libxen-dev [${ARCHES_XEN}] <!pkg.glbf.lean>,
  libxml2-dev,
  libxml2-utils,
  meson,
@@ -307,6 +307,7 @@ Description: virtualization daemon - LXC connection driver
 Homepage: https://libvirt.org/drvlxc.html
 
 Package: libvirt-daemon-driver-vbox
+Build-Profiles: <!pkg.glbf.lean>
 Section: admin
 Architecture: ${ARCHES_VBOX}
 Multi-Arch: no
@@ -323,6 +324,7 @@ Description: virtualization daemon - VirtualBox connection driver
 Homepage: https://libvirt.org/drvvbox.html
 
 Package: libvirt-daemon-driver-xen
+Build-Profiles: <!pkg.glbf.lean>
 Section: admin
 Architecture: ${ARCHES_XEN}
 Multi-Arch: no
@@ -370,6 +372,7 @@ Description: virtualization daemon - storage driver
 Homepage: https://libvirt.org/storage.html
 
 Package: libvirt-daemon-driver-storage-disk
+Build-Profiles: <!pkg.glbf.lean>
 Section: admin
 Architecture: linux-any
 Multi-Arch: no
@@ -393,6 +396,7 @@ Description: virtualization daemon - disk storage driver
 Homepage: https://libvirt.org/storage.html#disk-pool
 
 Package: libvirt-daemon-driver-storage-gluster
+Build-Profiles: <!pkg.glbf.lean>
 Section: admin
 Architecture: ${ARCHES_GLUSTER}
 Multi-Arch: no
@@ -496,6 +500,7 @@ Description: virtualization daemon - multipath (mpath) storage driver
 Homepage: https://libvirt.org/storage.html#multipath-pool
 
 Package: libvirt-daemon-driver-storage-rbd
+Build-Profiles: <!pkg.glbf.lean>
 Section: admin
 Architecture: ${ARCHES_CEPH}
 Multi-Arch: no
@@ -680,6 +685,7 @@ Description: virtualization daemon - locking plugin (virtlockd)
 Homepage: https://libvirt.org/kbase/locking-lockd.html
 
 Package: libvirt-daemon-plugin-sanlock
+Build-Profiles: <!pkg.glbf.lean>
 Section: admin
 Architecture: linux-any
 Multi-Arch: no
@@ -886,6 +892,7 @@ Description: virtualization library - SSH proxy
 Homepage: https://libvirt.org/ssh-proxy.html
 
 Package: libvirt-wireshark
+Build-Profiles: <!pkg.glbf.lean>
 Section: admin
 Architecture: ${ARCHES_WIRESHARK}
 Multi-Arch: same
@@ -920,6 +927,7 @@ Description: isolate user sessions using LXC containers
  login shell to isolate their sessions using LXC containers.
 
 Package: libvirt-sanlock
+Build-Profiles: <!pkg.glbf.lean>
 Section: admin
 Architecture: linux-any
 Multi-Arch: no
