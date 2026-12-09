@@ -1,0 +1,42 @@
+pkg_type: debian
+# clamav (clamav feature): clamscan + freshclam + libclamav12 + clamav-base.
+# clamd/clamdscan/milter/-dev/-doc/-testfiles built but not shipped (GL only runs
+# clamscan from cron + freshclam). Bytecode runtime = interpreter (no LLVM).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  clamav-base: [logrotate:logrotate, systemd:systemd, ucf:ucf]
+  libclamav12:
+    - bzip2:libbz2-1.0
+    - json-c:libjson-c5
+    - libmspack:libmspack0t64
+    - curl:libcurl4t64
+    - pcre2:libpcre2-8-0
+    - openssl:libssl3t64
+    - libxml2:libxml2-16
+    - zlib:zlib1g
+    - gcc-16:libgcc-s1
+    - glibc:libc6
+  clamav:
+    - clamav:clamav-freshclam
+    - clamav:libclamav12
+    - json-c:libjson-c5
+    - openssl:libssl3t64
+    - curl:libcurl4t64
+    - zlib:zlib1g
+    - gcc-16:libgcc-s1
+    - glibc:libc6
+  clamav-freshclam:
+    - clamav:clamav-base
+    - clamav:libclamav12
+    - dpkg:dpkg
+    - logrotate:logrotate
+    - procps:procps
+    - ucf:ucf
+    - json-c:libjson-c5
+    - openssl:libssl3t64
+    - curl:libcurl4t64
+    - systemd:libsystemd0
+    - zlib:zlib1g
+    - gcc-16:libgcc-s1
+    - glibc:libc6
