@@ -18,10 +18,12 @@ override_dh_auto_configure:
 			--libdir=\$${prefix}/lib/$(DEB_HOST_MULTIARCH) \
 			--without-kernel-modules \
 			--with-pic \
-			--enable-xmlsec1 \
-			--with-gtk3  \
-			--enable-servicediscovery \
-			--enable-salt-minion \
+			--without-x \
+			--without-icu \
+			--disable-vgauth \
+			--disable-containerinfo \
+			--disable-servicediscovery \
+			--disable-salt-minion \
 			--with-fuse=fuse3 \
 			CFLAGS="-fPIC -Wno-error=deprecated-declarations -Wno-error=address-of-packed-member -Wno-nonnull $(CFLAGS)" \
 			CUSTOM_PROCPS_NAME=procps
@@ -31,13 +33,9 @@ override_dh_auto_install:
 
 	# permissions
 	chmod 0644 debian/*/etc/pam.d/*
-	chmod 4755 debian/*/usr/bin/vmware-user-suid-wrapper
 
-	install -D -m 0644 debian/local/xautostart.conf debian/open-vm-tools-desktop/etc/vmware-tools/xautostart.conf
 	install -D -m 0644 debian/local/tools.conf debian/open-vm-tools/etc/vmware-tools/tools.conf
 
-	install -D -m 0644 debian/local/run-vmblock\\x2dfuse.mount debian/open-vm-tools-desktop/lib/systemd/system/run-vmblock\\x2dfuse.mount
-	install -D -m 0644 debian/local/open-vm-tools-desktop.conf debian/open-vm-tools-desktop/usr/lib/modules-load.d/open-vm-tools-desktop.conf
 
 	# open-vm-tools-dev
 	mkdir -p debian/open-vm-tools-dev/usr/share/doc/open-vm-tools
@@ -58,38 +56,7 @@ override_dh_auto_install:
 	# only meant for build/test time - https://github.com/vmware/open-vm-tools/issues/527
 	rm -f debian/open-vm-tools/usr/bin/vmware-vgauth-smoketest
 
-	# moving open-vm-tools-desktop files
-	mkdir -p debian/open-vm-tools-desktop/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins
-	mv debian/open-vm-tools/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins/vmusr debian/open-vm-tools-desktop/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins
-
-	mkdir -p debian/open-vm-tools-desktop/usr/bin
-	mv debian/open-vm-tools/usr/bin/vmware-user-suid-wrapper debian/open-vm-tools-desktop/usr/bin
-	mv debian/open-vm-tools/usr/bin/vmware-user debian/open-vm-tools-desktop/usr/bin
-	mv debian/open-vm-tools/usr/bin/vmwgfxctrl debian/open-vm-tools-desktop/usr/bin
-
-	mkdir -p debian/open-vm-tools-desktop/etc/xdg/autostart
-	mv debian/open-vm-tools/etc/xdg/autostart/vmware-user.desktop debian/open-vm-tools-desktop/etc/xdg/autostart
-	rm -rf debian/open-vm-tools/etc/xdg
-
-	mkdir -p debian/open-vm-tools-desktop/lib/systemd/system/open-vm-tools.service.d
-	cp debian/desktop.conf debian/open-vm-tools-desktop/lib/systemd/system/open-vm-tools.service.d/
-
-	mkdir -p debian/open-vm-tools-sdmp/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins/vmsvc/
-	mv debian/open-vm-tools/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins/vmsvc/libserviceDiscovery.so debian/open-vm-tools-sdmp/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins/vmsvc/
-
-	mkdir -p debian/open-vm-tools-sdmp/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/serviceDiscovery/scripts/
-	mv debian/open-vm-tools/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/serviceDiscovery/scripts/* debian/open-vm-tools-sdmp/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/serviceDiscovery/scripts/
-	rm -rf debian/open-vm-tools/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/serviceDiscovery/
-
-	# moving open-vm-tools-containerinfo files
-	mkdir -p debian/open-vm-tools-containerinfo/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins/vmsvc/
-	mv debian/open-vm-tools/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins/vmsvc/libcontainerInfo.so debian/open-vm-tools-containerinfo/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/plugins/vmsvc/
-
-ifneq (,$(findstring $(DEB_HOST_ARCH), amd64))
-	# moving open-vm-tools-salt-minion files
-	mkdir -p debian/open-vm-tools-salt-minion/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/componentMgr/saltMinion/
-	mv debian/open-vm-tools/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/componentMgr/saltMinion/svtminion.sh debian/open-vm-tools-salt-minion/usr/lib/$(DEB_HOST_MULTIARCH)/open-vm-tools/componentMgr/saltMinion/
-endif
+	# glbf: headless build — desktop/sdmp/containerinfo/salt-minion packages dropped.
 
 override_dh_gencontrol:
 	if [ "${VENDOR}" = "UBUNTU" ]; \
@@ -105,12 +72,10 @@ override_dh_fixperms:
 	chmod ugo+x debian/open-vm-tools/etc/vmware-tools/scripts/vmware/*
 	chmod ugo+x debian/open-vm-tools/etc/vmware-tools/*-vm-default
 
-	dh_fixperms -Xvmware-user-suid-wrapper
+	dh_fixperms
 
 override_dh_installsystemd:
 	dh_installsystemd -popen-vm-tools
-	dh_installsystemd -popen-vm-tools --name vgauth
-	dh_installsystemd -popen-vm-tools-desktop --restart-after-upgrade --no-stop-on-upgrade run-vmblock\\x2dfuse.mount
 
 override_dh_installchangelogs:
 	dh_installchangelogs ReleaseNotes.md
@@ -118,4 +83,3 @@ override_dh_installchangelogs:
 override_dh_md5sums-arch:
 	dh_md5sums
 	# remove broken \ escaping from md5sums
-	sed -i -e 's,^\\,,' -e 's,\\\\,\\,' debian/open-vm-tools-desktop/DEBIAN/md5sums

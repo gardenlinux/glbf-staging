@@ -6,22 +6,13 @@ Uploaders: Christian Ehrhardt <christian.ehrhardt@canonical.com>
 Build-Depends:
  debhelper-compat (= 13), dh-sequence-movetousr,
  doxygen, libcunit1-dev,
- libfuse3-dev, libgtkmm-3.0-dev, libgtk-3-dev,
- libicu-dev, libnotify-dev, libpam0g-dev, libx11-dev,
- libxinerama-dev, libxss-dev, libxtst-dev,
+ libfuse3-dev, libglib2.0-dev,
+ libpam0g-dev,
  libmspack-dev,
  libssl-dev,
- libxmlsec1-dev,
  libudev-dev,
- libdrm-dev,
  liblzma-dev,
  libcurl4-openssl-dev,
- protobuf-compiler,
- libprotobuf-dev,
- protobuf-compiler-grpc,
- libgrpc++-dev, libabsl-dev,
- golang-github-containerd-containerd-dev,
- golang-github-gogo-protobuf-dev,
  libtirpc-dev, rpcsvc-proto,
  libcrypt-dev
 Standards-Version: 4.6.1
@@ -45,65 +36,6 @@ Description: Open VMware Tools for virtual machines hosted on VMware (CLI)
  VMware virtual machines.
  .
  This package contains only the core user-space programs and libraries.
-
-Package: open-vm-tools-desktop
-Architecture: amd64 i386 arm64
-Depends: ${misc:Depends}, ${shlibs:Depends},
- open-vm-tools (= ${binary:Version}),
- fuse3,
- kmod,
-Recommends:
- xauth,
- xserver-xorg-video-vmware
-Suggests: xdg-utils
-XB-Modaliases: ${modaliases}
-Description: Open VMware Tools for virtual machines hosted on VMware (GUI)
- The Open Virtual Machine Tools (open-vm-tools) project is an open source
- implementation of VMware Tools. It is a suite of virtualization utilities and
- drivers to improve the functionality, user experience and administration of
- VMware virtual machines.
- .
- This package contains the user-space programs and libraries that are essential
- for improved user experience of VMware virtual machines.
-
-Package: open-vm-tools-sdmp
-Architecture: amd64 i386 arm64
-Depends: ${misc:Depends}, ${shlibs:Depends},
- open-vm-tools (= ${binary:Version}), iproute2, procps, gawk
-Description: Open VMware Tools for VMs hosted on VMware (Service Discovery Plugin)
- The Open Virtual Machine Tools (open-vm-tools) project is an open source
- implementation of VMware Tools. It is a suite of virtualization utilities and
- drivers to improve the functionality, user experience and administration of
- VMware virtual machines.
- .
- This package contains the vRealize Operations Service Discovery
- Management Pack (SDMP) plugin, which discovers services running in VMs
- and builds relationships between them in vRealize.
-
-Package: open-vm-tools-containerinfo
-Architecture: amd64 i386 arm64
-Depends: ${misc:Depends}, ${shlibs:Depends}, open-vm-tools (= ${binary:Version})
-Description: Open VMware Tools for VMs hosted on VMware (Service Discovery Plugin)
- The Open Virtual Machine Tools (open-vm-tools) project is an open source
- implementation of VMware Tools. It is a suite of virtualization utilities and
- drivers to improve the functionality, user experience and administration of
- VMware virtual machines.
- .
- This package contains the vRealize Container Info plugin, which
- captures and publishes information about running containers inside the
- guest.
-
-Package: open-vm-tools-salt-minion
-Architecture: amd64
-Depends: ${misc:Depends}, ${shlibs:Depends}, open-vm-tools (= ${binary:Version})
-Description: Open VMware Tools for VMs hosted on VMware (Service Discovery Plugin)
- The Open Virtual Machine Tools (open-vm-tools) project is an open source
- implementation of VMware Tools. It is a suite of virtualization utilities and
- drivers to improve the functionality, user experience and administration of
- VMware virtual machines.
- .
- This package contains the Salt Minion plugin for event driven IT
- automation, remote task execution, and configuration management.
 
 Package: open-vm-tools-dev
 Section: devel

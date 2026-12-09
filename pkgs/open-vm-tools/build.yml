@@ -1,0 +1,26 @@
+pkg_type: debian
+# VMware guest tools, HEADLESS core only (vmware/openstackCloud). Built --without-x
+# --without-icu --disable-vgauth/-containerinfo/-servicediscovery/-salt-minion:
+# no GTK/X11, no grpc/Go, no ICU (iconv fallback), no VGAuth (xmlsec1/xslt).
+# Keeps vmtoolsd + plugins, deployPkg (libmspack), vmhgfs-fuse. resolutionKMS
+# dlopens libdrm at runtime (vmwgfxctrl not built). -desktop/-sdmp/-containerinfo/
+# -salt-minion packages dropped.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  open-vm-tools:
+    - pciutils:pciutils
+    - iproute2:iproute2
+    - lsb-release-minimal:lsb-release
+    - glib2.0:libglib2.0-0t64
+    - libmspack:libmspack0t64
+    - openssl:libssl3t64
+    - curl:libcurl4t64
+    - libtirpc:libtirpc3t64
+    - fuse3:libfuse3-4
+    - pam:libpam0g
+    - systemd:libudev1
+    - xz-utils:liblzma5
+    - libxcrypt:libcrypt1
+    - gcc-16:libgcc-s1
+    - glibc:libc6
