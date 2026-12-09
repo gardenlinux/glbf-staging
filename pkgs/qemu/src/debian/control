@@ -16,11 +16,6 @@ Build-Depends: debhelper-compat (= 13),
 # for :native suffix see #995622
  python3-sphinx:native, python3-sphinx-rtd-theme:native,
 # python3-pycotap:native,
-Build-Depends-Indep:
-# glbf: x86 firmware only (optionroms/qboot, pkg.glbf.headless); the other
-# cross toolchains of Debian's list are not needed.
- gcc-x86-64-linux-gnu,
- gcc-i686-linux-gnu, libc6-dev-i386-cross,
 Build-Depends-Arch:
 # In comments below we also specify (system-specific) arguments
 # to qemu's configure script, -- optional features which depend
@@ -33,61 +28,89 @@ Build-Depends-Arch:
 # acpica-tools,
 # libcapstone is in universe in ubuntu
 # --disable-capstone
+ libcapstone-dev,
 # --enable-linux-aio	linux-any
  libaio-dev            [linux-any],
 # libsndio is in universe in ubuntu
 # --disable-sndio
-# --audio-drv-list=oss	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+# --audio-drv-list=pipewire,pa,jack,oss,sdl	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+# --disable-alsa	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libjack-jackd2-dev [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libpulse-dev   [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libasound2-dev [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libpipewire-0.3-dev [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # for virtfs (now in libc6)
 # --enable-attr
 # --disable-bpf	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libbpf-dev	[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+# --disable-blkio	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libblkio-dev	       [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --disable-brlapi	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libbrlapi-dev         [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-virtfs	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
 # needed for virtfs
 # --enable-cap-ng	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
  libcap-ng-dev         [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-curl
- libcurl4-openssl-dev,
+ libcurl4-gnutls-dev,
 # --enable-fdt	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
  libfdt-dev	[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-fuse		 linux-any
  libfuse3-dev		[linux-any],
 # --enable-gnutls
  gnutls-dev,
-# --disable-gtk --disable-vte	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+# --enable-gtk --enable-vte	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libgtk-3-dev    [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libvte-2.91-dev [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-libiscsi
  libiscsi-dev,
 # --enable-curses	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
  libncurses-dev        [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
-# --disable-virglrenderer	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
-# --disable-opengl	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+# --enable-virglrenderer	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libvirglrenderer-dev          [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+# --enable-opengl	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libepoxy-dev [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libdrm-dev   [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libgbm-dev   [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-libnfs
  libnfs-dev,
 # --enable-numa	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
  libnuma-dev   [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --disable-smartcard	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libcacard-dev		[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-pixman	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
  libpixman-1-dev	[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
-# --disable-vnc-sasl	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
-# --disable-sdl	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+# --disable-rbd		amd64 arm64 loong64 mips64el ppc64el riscv64 s390x
+ librbd-dev            [amd64 arm64 loong64 mips64el ppc64el riscv64 s390x],
+# --enable-vnc-sasl	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libsasl2-dev		[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+# --enable-sdl	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libsdl2-dev [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # seccomp: amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64 but !sparc64 (#883308)
 # --enable-seccomp	 amd64 arm64 loong64 mips64el ppc64 ppc64el riscv64 s390x
  libseccomp-dev		[amd64 arm64 loong64 mips64el ppc64 ppc64el riscv64 s390x],
 # --enable-slirp	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
  libslirp-dev		[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
-# --disable-spice	 amd64 arm64 loong64 mips64el ppc64el riscv64
-# --disable-rdma		 :linux-arch-any:
+# --enable-spice	 amd64 arm64 loong64 mips64el ppc64el riscv64
+ libspice-server-dev	[amd64 arm64 loong64 mips64el ppc64el riscv64],
+# --disable-rdma		 linux-any
+ librdmacm-dev		[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libibverbs-dev		[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libibumad-dev		[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-linux-io-uring	linux-any
  liburing-dev                  [linux-any],
 # --enable-libusb	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
  libusb-1.0-0-dev      [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --disable-usb-redir	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libusbredirparser-dev [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-libssh
  libssh-dev,
 # --enable-zstd
  libzstd-dev,
 # vde is debian-only since ubuntu/vde2 is in universe
 # --disable-vde	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libvdeplug-dev	[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
+ libxen-dev [linux-amd64],
 # --enable-nettle	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
  nettle-dev		[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # other optional features we enable
@@ -95,8 +118,11 @@ Build-Depends-Arch:
  libudev-dev		[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --enable-vnc	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
 # --disable-vnc-jpeg	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libjpeg-dev	[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --disable-png	 amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
+ libpng-dev	[amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64],
 # --disable-libpmem	amd64 arm64
+ libpmem-dev           [amd64 arm64],
 # --enable-kvm		amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
 # --enable-vhost-net	amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64	# is it really linux-specific?
 ##--enable-lzo todo, for (memory) dumps
@@ -109,6 +135,13 @@ Build-Depends-Arch:
  seabios (>> 1.17.0-1~) [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64] <!nocheck>,
  qemu-system-data (>> 1:11.1) [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64] <!nocheck !pkg.qemu.omit-system>,
 #
+Build-Depends-Indep:
+# glbf: pkg.glbf.headless builds only the x86 firmware; other cross toolchains dropped
+# x86_64 firmware
+ gcc-x86-64-linux-gnu,
+# compiler used to build i386 firmware
+ gcc-i686-linux-gnu,
+ gcc-i686-linux-gnu, libc6-dev-i386-cross,
 Standards-Version: 4.7.4
 Homepage: http://www.qemu.org/
 Vcs-Browser: https://salsa.debian.org/qemu-team/qemu
@@ -153,6 +186,7 @@ Enhances: qemu-utils,
  qemu-system-sparc,
  qemu-system-x86,
  qemu-system-misc,
+Provides: qemu-block-supplemental [amd64 arm64 ppc64el riscv64 s390x],
 Description: extra block backend modules for qemu-system and qemu-utils
  QEMU is a fast processor emulator: currently the package supports Alpha, ARM,
  CRIS, i386, LoongArch, M68k (ColdFire), MicroBlaze, MIPS, PowerPC, RISC-V,
@@ -200,7 +234,7 @@ Architecture: amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sp
 #XXX we'll deal with this if some actual need arises,
 #XXX by moving that binary back to q-s-common or packaging it separately
 #Multi-Arch: same
-Build-Profiles: <!pkg.qemu.omit-system !pkg.glbf.headless>
+Build-Profiles: <!pkg.qemu.omit-system>
 Depends: ${misc:Depends}, ${shlibs:Depends},
 # ui-* depends on ui-opengl
  qemu-system-modules-opengl (= ${binary:Version}),
@@ -218,7 +252,7 @@ Description: QEMU full system emulation binaries (graphical display and audio mo
 
 Package: qemu-system-modules-spice
 Architecture: amd64 arm64 loong64 mips64el ppc64el riscv64
-Build-Profiles: <!pkg.qemu.omit-system !pkg.glbf.headless>
+Build-Profiles: <!pkg.qemu.omit-system>
 Depends: ${misc:Depends}, ${shlibs:Depends},
 # spice modules depends on ui-opengl
  qemu-system-modules-opengl (= ${binary:Version}),
@@ -232,7 +266,7 @@ Description: QEMU full system emulation binaries (spice display modules)
 
 Package: qemu-system-modules-opengl
 Architecture: amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64
-Build-Profiles: <!pkg.qemu.omit-system !pkg.glbf.headless>
+Build-Profiles: <!pkg.qemu.omit-system>
 Depends: ${misc:Depends}, ${shlibs:Depends},
 # ensure qemu modules are upgraded together with the rest of qemu
  qemu-system-common (= ${binary:Version}),

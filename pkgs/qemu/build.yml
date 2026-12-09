@@ -1,10 +1,12 @@
 pkg_type: debian
 # Headless qemu (kvm/lima/vhost). pkg.qemu.omit-user drops qemu-user*, omit-system-xen
-# the Xen helper (no libxen). glbf profile
-# pkg.glbf.headless drops the GUI/spice/opengl module packages and limits the arch:all
-# qemu-system-data firmware to native x86 components (optionroms, qboot, keymaps);
-# GUI/audio/brlapi/smartcard/usbredir/rdma/vde/xen/pmem/bpf/capstone/vnc-jpeg|png|sasl
-# features are --disable'd in debian/control (no GUI libs in any runtime closure).
+# the Xen helper (no libxen). glbf profile pkg.glbf.headless only limits the arch:all
+# qemu-system-data firmware to native x86 components (optionroms, qboot, keymaps):
+# skips all cross-toolchain firmware builds. GUI/spice/opengl module packages are built
+# (unshipped). Features that would link unimported libs into SHIPPED binaries are
+# --disable'd via the debian/control option comments: capstone/bpf/rdma/vde/vnc-jpeg/
+# png/pmem (qemu-system-x86), alsa/brlapi/smartcard/usb-redir (qemu-system-common
+# modules, dropped from its .install), blkio/rbd (qemu-block-extra).
 # Ships qemu-guest-agent, qemu-utils, qemu-block-extra, qemu-system-{x86,common,data};
 # the other qemu-system-<arch> binaries are built but not shipped.
 build_profiles: [nocheck, nodoc, pkg.qemu.omit-user, pkg.qemu.omit-system-xen, pkg.glbf.headless]
@@ -27,13 +29,11 @@ runtime_depends:
     - numactl:libnuma1
     - liburing:liburing2
     - glibc:libc6
-  # qemu-block-extra: curl/iscsi/nfs/ssh (+dmg-bz2) modules. rbd (ceph) and blkio
-  # build-deps removed (huge cascades); curl dev switched to the openssl flavour so
-  # block-curl.so links our libcurl4t64.
+  # qemu-block-extra: curl/iscsi/nfs/ssh (+dmg-bz2) modules; rbd/blkio disabled.
   qemu-block-extra:
     - qemu:qemu-utils
     - glib2.0:libglib2.0-0t64
-    - curl:libcurl4t64
+    - curl:libcurl4-gnutls
     - libiscsi:libiscsi7
     - libnfs:libnfs14
     - libssh:libssh-4
@@ -74,6 +74,7 @@ runtime_depends:
     - nettle:libhogweed6t64
     - gmp:libgmp10
     - libzstd:libzstd1
+    - cyrus-sasl2:libsasl2-2
     - systemd:libudev1
     - fuse3:libfuse3-4
     - zlib:zlib1g

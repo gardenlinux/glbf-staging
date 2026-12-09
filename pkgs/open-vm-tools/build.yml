@@ -1,10 +1,10 @@
 pkg_type: debian
-# VMware guest tools, HEADLESS core only (vmware/openstackCloud). Built --without-x
-# --without-icu --disable-vgauth/-containerinfo/-servicediscovery/-salt-minion:
-# no GTK/X11, no grpc/Go, no ICU (iconv fallback), no VGAuth (xmlsec1/xslt).
-# Keeps vmtoolsd + plugins, deployPkg (libmspack), vmhgfs-fuse. resolutionKMS
-# dlopens libdrm at runtime (vmwgfxctrl not built). -desktop/-sdmp/-containerinfo/
-# -salt-minion packages dropped.
+# VMware guest tools (vmware/openstackCloud). Pristine control: -desktop (GTK/X11),
+# -containerinfo (grpc), -sdmp, -salt-minion are built but not shipped. Only edits:
+# --disable-vgauth (xmlsec1 not imported) and --disable-vmwgfxctrl (else the core
+# resolutionKMS plugin links libdrm, not imported; it dlopens it at runtime instead).
+# golang-github-containerd-containerd-dev build-dep dropped: its Go dep tree overflows
+# the 4G glbx build-env tmpfs; containerinfo configure then auto-disables (package empty).
 build_profiles: [nocheck, nodoc]
 build_options: [nocheck, nodoc]
 runtime_depends:

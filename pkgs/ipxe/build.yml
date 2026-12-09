@@ -1,8 +1,8 @@
 pkg_type: debian
 # ipxe-qemu-amd64 (NIC option ROMs for qemu-system-x86; Provides ipxe-qemu).
 # pkg.glbf.qemu-roms-only (glbf profile) drops the arch:all ipxe/ipxe-qemu and
-# grub-ipxe stanzas + their cross-gcc (aarch64/riscv64/loong64) Build-Depends-Indep;
-# the amd64 ROMs build natively.
+# grub-ipxe stanzas, so the multi-arch (aarch64/riscv64/loong64) ROM/ISO builds are
+# skipped (rules derives targets from dh_listpackages). Build-Depends-Indep is pristine.
 build_profiles: [nocheck, nodoc, pkg.glbf.qemu-roms-only]
 build_options: [nocheck, nodoc]
 runtime_depends:
