@@ -1,0 +1,55 @@
+pkg_type: debian
+# sssd (sssd feature). glbf profile pkg.glbf.lean drops passkey (libfido2/libcbor) and
+# GDM pam-extension integration; sssd-passkey not built. Ships the sssd metapackage
+# closure: common/ad/ipa/krb5/ldap/proxy + client libs, libnss-sss, libpam-sss,
+# python3-sss. sssd-idp/-kcm/-dbus/-tools not shipped.
+build_profiles: [nocheck, nodoc, pkg.glbf.lean]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libsss-idmap0: [libunistring:libunistring5, glibc:libc6]
+  libsss-nss-idmap0: [glibc:libc6]
+  libsss-certmap0: [openssl:libssl3t64, samba:libtalloc2, glibc:libc6]
+  libipa-hbac0t64: [libunistring:libunistring5, glibc:libc6]
+  libnss-sss: [glibc:libc6]
+  libpam-sss: [krb5:libgssapi-krb5-2, libpwquality:libpam-pwquality, pam:libpam-runtime, glibc:libc6]
+  python3-sss: [samba:libldb2, popt:libpopt0, samba:libtalloc2, python3-defaults:python3, glibc:libc6]
+  sssd-common:
+    - c-ares:libcares2
+    - dbus:libdbus-1-3
+    - ding-libs:libdhash1t64
+    - krb5:libgssapi-krb5-2
+    - ding-libs:libini-config8
+    - jansson:libjansson4
+    - keyutils:libkeyutils1
+    - krb5:libkrb5-3
+    - openldap:libldap2
+    - samba:libldb2
+    - samba:samba-libs
+    - nfs-utils:libnfsidmap1
+    - libnl3:libnl-3-200
+    - libnl3:libnl-route-3-200
+    - p11-kit:libp11-kit0
+    - popt:libpopt0
+    - sssd:libsss-certmap0
+    - sssd:libsss-idmap0
+    - sssd:libsss-nss-idmap0
+    - samba:libtalloc2
+    - samba:libtdb1
+    - samba:libtevent0t64
+    - libunistring:libunistring5
+    - samba:samba-libs
+    - libcap2:libcap2-bin
+    - sssd:libnss-sss
+    - sssd:libpam-sss
+    - python3-defaults:python3
+    - sssd:python3-sss
+    - adduser:adduser
+    - glibc:libc6
+  sssd-krb5-common: [sssd:sssd-common, ding-libs:libdhash1t64, jansson:libjansson4, krb5:libkrb5-3, popt:libpopt0, systemd:libsystemd0, samba:libtalloc2, libcap2:libcap2-bin, glibc:libc6]
+  sssd-ad-common: [sssd:sssd-common, ding-libs:libdhash1t64, samba:libldb2, samba:samba-libs, popt:libpopt0, libselinux:libselinux1, sssd:libsss-idmap0, systemd:libsystemd0, samba:libtalloc2, samba:libtdb1, samba:libtevent0t64, glibc:libc6]
+  sssd-ad: [ding-libs:libdhash1t64, ding-libs:libini-config8, openldap:libldap2, samba:libldb2, samba:samba-libs, popt:libpopt0, cyrus-sasl2:libsasl2-2, samba:libsmbclient0, samba:libtalloc2, samba:libtevent0t64, libcap2:libcap2-bin, sssd:libsss-idmap0, sssd:sssd-ad-common, sssd:sssd-common, sssd:sssd-krb5-common, glibc:libc6]
+  sssd-ipa: [ding-libs:libdhash1t64, openldap:libldap2, samba:libldb2, samba:samba-libs, popt:libpopt0, samba:libtalloc2, samba:libtevent0t64, libcap2:libcap2-bin, sssd:libipa-hbac0t64, sssd:libsss-idmap0, sssd:sssd-ad-common, sssd:sssd-common, sssd:sssd-krb5-common, glibc:libc6]
+  sssd-krb5: [samba:libtalloc2, sssd:sssd-common, sssd:sssd-krb5-common, glibc:libc6]
+  sssd-ldap: [samba:libtalloc2, samba:libtevent0t64, sssd:libsss-idmap0, sssd:sssd-common, sssd:sssd-krb5-common, glibc:libc6]
+  sssd-proxy: [ding-libs:libdhash1t64, samba:libldb2, popt:libpopt0, sssd:libsss-certmap0, samba:libtalloc2, samba:libtevent0t64, sssd:sssd-common, glibc:libc6]
+  sssd: [sssd:python3-sss, sssd:sssd-ad, sssd:sssd-common, sssd:sssd-ipa, sssd:sssd-krb5, sssd:sssd-ldap, sssd:sssd-proxy]

@@ -28,8 +28,8 @@ Build-Depends: dpkg-dev (>= 1.22.5),
  libcurl4-openssl-dev,
  libdbus-1-dev,
  libdhash-dev,
- libfido2-dev,
- libgdm-dev [!s390x !hurd-any],
+ libfido2-dev <!pkg.glbf.lean>,
+ libgdm-dev [!s390x !hurd-any] <!pkg.glbf.lean>,
  libglib2.0-dev,
  libini-config-dev (>> 0.7.0~),
  libjansson-dev,
@@ -234,6 +234,7 @@ Description: System Security Services Daemon -- LDAP back end
  from and authenticate against an LDAP server.
 
 Package: sssd-passkey
+Build-Profiles: <!pkg.glbf.lean>
 Architecture: any
 Depends: sssd-common (= ${binary:Version}), ${misc:Depends}, ${shlibs:Depends}
 Description: System Security Services Daemon -- passkey helpers and plugins
