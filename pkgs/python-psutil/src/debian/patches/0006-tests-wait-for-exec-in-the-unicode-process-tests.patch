@@ -1,0 +1,81 @@
+From: Sandro Tosi <morph@debian.org>
+Date: Sat, 17 Oct 2026 17:53:19 -0400
+Subject: tests: wait for exec in the unicode process tests
+
+test_proc_exe, test_proc_name and test_proc_cmdline read the child right
+after spawning it, and sometimes get the exe, name and cmdline of the
+parent (the test suite itself), as the child hasn't exec()ed yet. Have
+the child create a file and wait for it, as upstream did for
+test_cmdline in ea641061af.
+
+Bug-Debian: https://bugs.debian.org/1150306
+Forwarded: no
+Last-Update: 2026-10-17
+---
+--- a/tests/test_unicode.py
++++ b/tests/test_unicode.py
+@@ -100,6 +100,7 @@ from . import safe_rmpath
+ from . import skip_on_access_denied
+ from . import spawn_subproc
+ from . import terminate
++from . import wait_for_file
+
+
+ def try_unicode(suffix):
+@@ -162,15 +163,23 @@ class TestFSAPIs(BaseUnicodeTest):
+             warnings.simplefilter("ignore")
+             return self.funky_name in os.listdir(".")
+
++    def spawn_funky_subproc(self):
++        # Wait for the child to create a file, so that we know it has
++        # exec()ed: before that its exe, name and cmdline are ours.
++        testfn = self.get_testfn()
++        pyline = (
++            f"import time; open(r'{testfn}', 'w').close(); "
++            "[time.sleep(0.1) for x in range(100)]"
++        )
++        cmd = [self.funky_name, "-c", pyline]
++        subp = self.spawn_subproc(cmd)
++        wait_for_file(testfn, delete=True, empty=True)
++        return subp, cmd
++
+     # ---
+
+     def test_proc_exe(self):
+-        cmd = [
+-            self.funky_name,
+-            "-c",
+-            "import time; [time.sleep(0.1) for x in range(100)]",
+-        ]
+-        subp = self.spawn_subproc(cmd)
++        subp, _ = self.spawn_funky_subproc()
+         p = psutil.Process(subp.pid)
+         exe = p.exe()
+         assert isinstance(exe, str)
+@@ -178,24 +187,14 @@ class TestFSAPIs(BaseUnicodeTest):
+             assert os.path.normcase(exe) == os.path.normcase(self.funky_name)
+
+     def test_proc_name(self):
+-        cmd = [
+-            self.funky_name,
+-            "-c",
+-            "import time; [time.sleep(0.1) for x in range(100)]",
+-        ]
+-        subp = self.spawn_subproc(cmd)
++        subp, _ = self.spawn_funky_subproc()
+         name = psutil.Process(subp.pid).name()
+         assert isinstance(name, str)
+         if self.expect_exact_path_match():
+             assert name == os.path.basename(self.funky_name)
+
+     def test_proc_cmdline(self):
+-        cmd = [
+-            self.funky_name,
+-            "-c",
+-            "import time; [time.sleep(0.1) for x in range(100)]",
+-        ]
+-        subp = self.spawn_subproc(cmd)
++        subp, cmd = self.spawn_funky_subproc()
+         p = psutil.Process(subp.pid)
+         cmdline = p.cmdline()
+         for part in cmdline:

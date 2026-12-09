@@ -1,0 +1,30 @@
+From: Maximiliano Curia <maxy@debian.org>
+Date: Sat, 15 Aug 2026 11:20:00 +0200
+Subject: tests: normalize RLIM_INFINITY from resource.getrlimit()
+
+Python 3.15 made resource.RLIM_INFINITY always positive, while
+psutil.RLIM_INFINITY stays -1, so normalize before comparing.
+
+Bug-Debian: https://bugs.debian.org/1144468
+Forwarded: no
+---
+ tests/test_process.py | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/tests/test_process.py b/tests/test_process.py
+index e6d1fe1..2ca71f0 100755
+--- a/tests/test_process.py
++++ b/tests/test_process.py
+@@ -316,7 +316,11 @@ def test_rlimit_get(self):
+                 # number instead of -1. It looks like a bug with PyPy.
+                 if PYPY:
+                     continue
+-                assert p.rlimit(value) == resource.getrlimit(value)
++                limits = tuple(
++                    psutil.RLIM_INFINITY if x == resource.RLIM_INFINITY else x
++                    for x in resource.getrlimit(value)
++                )
++                assert p.rlimit(value) == limits
+             else:
+                 ret = p.rlimit(value)
+                 assert len(ret) == 2

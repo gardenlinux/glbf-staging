@@ -1,0 +1,44 @@
+From: Giampaolo Rodola <g.rodola@gmail.com>
+Date: Tue, 28 Jul 2026 12:38:43 +0200
+Subject: Try to make test_cmdline less flaky
+
+The child creates a file once it runs, and the test waits for it before
+reading its cmdline: until the child has exec()ed, /proc shows the
+cmdline of the parent (the test suite itself).
+The pyproject.toml hunk (pytest verbosity) was dropped, and the import
+was adapted to 7.2.2.
+
+Origin: backport, https://github.com/giampaolo/psutil/commit/ea641061af4409478282c3dbcefcd48b93156c55
+Bug-Debian: https://bugs.debian.org/1150306
+Last-Update: 2026-10-17
+---
+--- a/tests/test_process.py
++++ b/tests/test_process.py
+@@ -66,6 +66,7 @@ from . import retry_on_failure
+ from . import sh
+ from . import skip_on_access_denied
+ from . import skip_on_not_implemented
++from . import wait_for_file
+ from . import wait_for_pid
+
+ # ===================================================================
+@@ -602,12 +603,14 @@ class TestProcess(PsutilTestCase):
+         assert out == 'hey'
+
+     def test_cmdline(self):
+-        cmdline = [
+-            PYTHON_EXE,
+-            "-c",
+-            "import time; [time.sleep(0.1) for x in range(100)]",
+-        ]
++        testfn = self.get_testfn()
++        pyline = (
++            f"import time; open(r'{testfn}', 'w').close(); "
++            "[time.sleep(0.1) for x in range(100)]"
++        )
++        cmdline = [PYTHON_EXE, "-c", pyline]
+         p = self.spawn_psproc(cmdline)
++        wait_for_file(testfn, delete=True, empty=True)
+
+         if NETBSD and p.cmdline() == []:
+             # https://github.com/giampaolo/psutil/issues/2250
