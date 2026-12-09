@@ -9,10 +9,10 @@ Build-Depends:
  bc,
  dosfstools [amd64 arm64] <!nocheck>,
  dpkg (>= 1.19.3),
- gcc-aarch64-linux-gnu,
- gcc-loongarch64-linux-gnu,
+ gcc-aarch64-linux-gnu <!pkg.glbf.x86-only>,
+ gcc-loongarch64-linux-gnu <!pkg.glbf.x86-only>,
  gcc-multilib [i386],
- gcc-riscv64-linux-gnu,
+ gcc-riscv64-linux-gnu <!pkg.glbf.x86-only>,
  grub-efi-amd64-signed [amd64] <!nocheck>,
  grub-efi-arm64-signed [arm64] <!nocheck>,
  iasl,
@@ -23,7 +23,7 @@ Build-Depends:
  python3,
  python3-pexpect <!nocheck>,
  python3-virt-firmware,
- qemu-system-aarch64,
+ qemu-system-aarch64 <!pkg.glbf.x86-only>,
  qemu-system-loongarch64 [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64] <!nocheck>,
  qemu-system-riscv64 [amd64 arm64 loong64 mips64 mips64el ppc64 ppc64el riscv64 s390x sparc64] <!nocheck>,
  qemu-system-x86-64 <!nocheck>,
@@ -118,6 +118,7 @@ Description: UEFI firmware for Intel TDX confidential virtual machines
  virtual machines on host CPUs that support Intel TDX.
 
 Package: qemu-efi-aarch64
+Build-Profiles: <!pkg.glbf.x86-only>
 Architecture: all
 Depends:
  ${misc:Depends},
@@ -131,6 +132,7 @@ Description: UEFI firmware for 64-bit ARM virtual machines
  includes full support for UEFI, including Secure Boot.
 
 Package: qemu-efi-riscv64
+Build-Profiles: <!pkg.glbf.x86-only>
 Architecture: all
 Depends:
  ${misc:Depends},
@@ -141,6 +143,7 @@ Description: UEFI firmware for RISCV64 virtual machines
  qemu-efi-riscv64 is a build of EDK II for RISCV64 virtual machines.
 
 Package: qemu-efi-loongarch64
+Build-Profiles: <!pkg.glbf.x86-only>
 Architecture: all
 Depends:
  ${misc:Depends},
@@ -176,6 +179,7 @@ Description: UEFI Shell for 64-bit x86 architecture
  architecture.
 
 Package: efi-shell-aa64
+Build-Profiles: <!pkg.glbf.x86-only>
 Architecture: all
 Depends:
  ${misc:Depends},
@@ -188,6 +192,7 @@ Description: UEFI Shell for 64-bit ARM architecture
  architecture.
 
 Package: efi-shell-riscv64
+Build-Profiles: <!pkg.glbf.x86-only>
 Architecture: all
 Depends:
  ${misc:Depends},
@@ -200,6 +205,7 @@ Description: UEFI Shell for 64-bit RISC-V architecture
  architecture.
 
 Package: efi-shell-loongarch64
+Build-Profiles: <!pkg.glbf.x86-only>
 Architecture: all
 Depends:
  ${misc:Depends},

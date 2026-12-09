@@ -154,8 +154,14 @@ endef
 SHELL_ARCHS = aa64 loongarch64 riscv64 x64
 
 .PHONY: install-all build-all test-all
+ifneq (,$(filter pkg.glbf.x86-only,$(DEB_BUILD_PROFILES)))
+# glbf: x86-only firmware (ovmf*, efi-shell-x64, cloudhv); no cross toolchains.
+install-all: install-ovmf install-cloudhv-efi-x86-64 install-efi-shell-x64 $(OVMF64_PREENROLLED_VARS)
+build-all: build-ovmf build-cloudhv-efi-x86-64 build-efi-shell-x64
+else
 install-all: install-qemu-efi-aarch64 install-ovmf install-qemu-efi-riscv64 install-qemu-efi-loongarch64 install-cloudhv-efi-x86-64 $(addprefix install-efi-shell-,$(SHELL_ARCHS)) $(AAVMF_PREENROLLED_VARS) $(OVMF64_PREENROLLED_VARS)
 build-all: build-qemu-efi-aarch64 build-ovmf build-qemu-efi-riscv64 build-qemu-efi-loongarch64 build-cloudhv-efi-x86-64 $(addprefix build-efi-shell-,$(SHELL_ARCHS))
+endif
 test-all: export PYTHONPATH=$(CURDIR)/debian/python
 test-all: export DEB_EDK2_ROOT=$(DESTDIR)
 test-all:
