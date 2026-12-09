@@ -744,6 +744,12 @@ b/u-boot-sam460ex/u-boot.bin \
 	build-indep pre-install-indep install-indep binary-indep
 $(addprefix build-  , ${sysdata-components}): | b
 $(addprefix install-, ${sysdata-components}): | ${sysdataidir}
+# glbf: with pkg.qemu.omit-system no arch:all (firmware/data) binary is built,
+# so skip the cross-compiled firmware/vdso components entirely.
+ifneq (,$(filter pkg.qemu.omit-system,$(DEB_BUILD_PROFILES)))
+sysdata-components :=
+endif
+
 build-indep: $(addprefix build-, ${sysdata-components})
 pre-install-indep:
 	dh_testroot

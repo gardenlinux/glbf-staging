@@ -1,0 +1,24 @@
+pkg_type: debian
+# Guest-side/tooling subset only (kvm/lima/vhost): Debian's own pkg.qemu.omit-system +
+# pkg.qemu.omit-user profiles drop every qemu-system-* and qemu-user* binary, leaving
+# qemu-guest-agent, qemu-utils (qemu-img/nbd) and qemu-block-extra.
+build_profiles: [nocheck, nodoc, pkg.qemu.omit-system, pkg.qemu.omit-user]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  qemu-guest-agent:
+    - glib2.0:libglib2.0-0t64
+    - numactl:libnuma1
+    - systemd:libudev1
+    - liburing:liburing2
+    - glibc:libc6
+  qemu-utils:
+    - glib2.0:libglib2.0-0t64
+    - libaio:libaio1t64
+    - fuse3:libfuse3-4
+    - gmp:libgmp10
+    - gnutls28:libgnutls30t64
+    - nettle:libnettle8t64
+    - nettle:libhogweed6t64
+    - numactl:libnuma1
+    - liburing:liburing2
+    - glibc:libc6

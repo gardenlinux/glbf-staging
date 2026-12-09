@@ -508,5 +508,11 @@ packages:
   # pkg.qemu.omit-system + omit-user drop all emulator binaries (and with them every
   # GUI/audio/spice consumer); firmware/indep build skipped under omit-system.
   # qemu-block-extra (rbd/gluster/iscsi backends) not shipped.
+  - liburing:liburing2
   - qemu:qemu-guest-agent
   - qemu:qemu-utils
+
+  # dbus-user-session (per-user session bus; restored stanza trimmed by an earlier
+  # session) + init-system-helpers (deb-systemd-helper; its hard dep).
+  - init-system-helpers:init-system-helpers
+  - dbus:dbus-user-session
