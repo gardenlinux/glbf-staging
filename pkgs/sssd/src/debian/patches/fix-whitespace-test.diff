@@ -1,0 +1,40 @@
+--- a/src/tests/whitespace_test
++++ b/src/tests/whitespace_test
+@@ -20,9 +20,21 @@
+     exit 77
+ fi
+ 
++# Generate file list that contains files we want to check for whitespace flaws.
++# Ignore generated files. Won't be able to fix that anyway.
++# Ignore compiled translation files (po/*.gmo).
++# Ignore other build craft (such as stamp files).
++# Ignore packaging files (such as debian/*).
++# Ignore umockdev.script.* files (binary files).
++# Ignore cert + key files.
++# Ignore passkey mapping files.
++filelist=$(cd ${GIT_WORK_TREE} && git ls-files | grep -v -E '((|.*/)Makefile.in(|.in)|aclocal.m4|po/(.*\.gmo|stamp-po)|.*/umockdev\.script.*|.*/certificate|.*/public_keys|.*/passkey-mapping.*|debian/.*)')
++
+ {
+     # Look for lines with trailing whitespace in all files tracked by Git
+-    git grep -n -I '\s\+$' -- "$(git rev-parse --show-toplevel)" ||
++    cd ${GIT_WORK_TREE}
++    git grep --full-name \
++             -n -I '\s\+$' -- ${filelist} ||
+         # Don't fail if no such lines were found anywhere
+         [[ $? == 1 ]]
+ } |
+@@ -43,12 +55,12 @@
+     "
+ 
+ declare found_file=false
+-while read file; do
++for file in ${filelist}; do
+     [[ $file == "src/config/testconfigs/noparse.api.conf" ]] && continue
+     test `tail -c 1 $ABS_TOP_SRCDIR/$file` && \
+         echo "Missing new line at the eof: $file" && \
+         found_file=true
+-done < <(git ls-files)
++done
+ 
+ if $found_file; then
+     exit 1
