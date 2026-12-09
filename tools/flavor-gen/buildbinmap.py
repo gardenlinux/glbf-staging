@@ -43,6 +43,7 @@ def main():
     aliases = {
         "rng-tools": "rng-tools:rng-tools5",     # GL rng-tools, we build rng-tools5
         "dnsutils": "bind9:bind9-dnsutils",      # bind9-dnsutils Provides: dnsutils
+        "dracut-live": "dracut:dracut-core",     # merged into dracut-core (Provides: dracut-live, 109-10)
         "sosreport": "sos:sos",                  # GL sosreport, Debian source 'sos'
         "systemd-timesyncd": "systemd:systemd-timesyncd",
     }
