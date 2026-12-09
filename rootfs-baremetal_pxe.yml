@@ -1,15 +1,16 @@
 # Auto-generated: GL flavor baremetal_pxe (target=baremetal, features=('_pxe',))
-# GL wants 73 feature pkgs; we ship 66, drop 7.
+# GL wants 73 feature pkgs; we ship 69, drop 4.
 # Plus the debootstrap base skeleton (18 essential pairs).
 # DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);
 # we substitute the versioned CLOUD kernel we build for all images.
-# Dropped (not yet built): dnsutils, garden-repo-manager, gardenlinux-selinux-module, lvm2, selinux-basics, selinux-policy-default, tpm2-tools
+# Dropped (not yet built): garden-repo-manager, gardenlinux-selinux-module, selinux-basics, selinux-policy-default
 packages:
   - adduser:adduser
   - audit:auditd
   - base-files:base-files
   - base-passwd:base-passwd
   - bash:bash
+  - bind9:bind9-dnsutils
   - btrfs-progs:btrfs-progs
   - ca-certificates:ca-certificates
   - coreutils:coreutils
@@ -38,6 +39,7 @@ packages:
   - less:less
   - linux:linux-image-7.3+unreleased-cloud-%ARCH%
   - lsb-release-minimal:lsb-release
+  - lvm2:lvm2
   - mawk:mawk
   - mdadm:mdadm
   - net-tools:net-tools
@@ -78,6 +80,7 @@ packages:
   - systemd:systemd-timesyncd
   - systemd:udev
   - tcpdump:tcpdump
+  - tpm2-tools:tpm2-tools
   - traceroute:traceroute
   - usbutils:usbutils
   - util-linux:bsdextrautils

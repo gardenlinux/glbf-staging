@@ -1,15 +1,16 @@
 # Auto-generated: GL flavor baremetal_autoinstall_iso (target=baremetal, features=('_iso', '_autoinstall'))
-# GL wants 71 feature pkgs; we ship 66, drop 5.
+# GL wants 71 feature pkgs; we ship 69, drop 2.
 # Plus the debootstrap base skeleton (18 essential pairs).
 # DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);
 # we substitute the versioned CLOUD kernel we build for all images.
-# Dropped (not yet built): dnsutils, dracut-live, garden-repo-manager, lvm2, tpm2-tools
+# Dropped (not yet built): dracut-live, garden-repo-manager
 packages:
   - adduser:adduser
   - audit:auditd
   - base-files:base-files
   - base-passwd:base-passwd
   - bash:bash
+  - bind9:bind9-dnsutils
   - binutils:binutils
   - ca-certificates:ca-certificates
   - coreutils:coreutils
@@ -36,6 +37,7 @@ packages:
   - linux:linux-image-7.3+unreleased-cloud-%ARCH%
   - lsb-release-minimal:lsb-release
   - lvm2:dmsetup
+  - lvm2:lvm2
   - mawk:mawk
   - mdadm:mdadm
   - net-tools:net-tools
@@ -79,6 +81,7 @@ packages:
   - systemd:systemd-ukify
   - systemd:udev
   - tcpdump:tcpdump
+  - tpm2-tools:tpm2-tools
   - traceroute:traceroute
   - usbutils:usbutils
   - util-linux:bsdextrautils

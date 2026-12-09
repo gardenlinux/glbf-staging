@@ -42,6 +42,7 @@ def main():
     # --- explicit GL-name -> source:binary aliases (GL asks X, we ship Y) ---
     aliases = {
         "rng-tools": "rng-tools:rng-tools5",     # GL rng-tools, we build rng-tools5
+        "dnsutils": "bind9:bind9-dnsutils",      # bind9-dnsutils Provides: dnsutils
         "sosreport": "sos:sos",                  # GL sosreport, Debian source 'sos'
         "systemd-timesyncd": "systemd:systemd-timesyncd",
     }

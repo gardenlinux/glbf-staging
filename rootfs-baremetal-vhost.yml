@@ -1,15 +1,16 @@
 # Auto-generated: GL flavor baremetal-vhost (target=baremetal, features=('vhost',))
-# GL wants 79 feature pkgs; we ship 64, drop 15.
+# GL wants 79 feature pkgs; we ship 68, drop 11.
 # Plus the debootstrap base skeleton (18 essential pairs).
 # DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);
 # we substitute the versioned CLOUD kernel we build for all images.
-# Dropped (not yet built): dnsutils, garden-repo-manager, gardenlinux-selinux-module, libvirt-clients, libvirt-daemon-system, libvirt0, lvm2, ovmf, qemu-block-extra, qemu-system-x86, qemu-utils, selinux-basics, selinux-policy-default, swtpm, tpm2-tools
+# Dropped (not yet built): garden-repo-manager, gardenlinux-selinux-module, libvirt-clients, libvirt-daemon-system, libvirt0, ovmf, qemu-block-extra, qemu-system-x86, qemu-utils, selinux-basics, selinux-policy-default
 packages:
   - adduser:adduser
   - audit:auditd
   - base-files:base-files
   - base-passwd:base-passwd
   - bash:bash
+  - bind9:bind9-dnsutils
   - ca-certificates:ca-certificates
   - coreutils:coreutils
   - diffutils:diffutils
@@ -37,6 +38,7 @@ packages:
   - less:less
   - linux:linux-image-7.3+unreleased-cloud-%ARCH%
   - lsb-release-minimal:lsb-release
+  - lvm2:lvm2
   - mawk:mawk
   - mdadm:mdadm
   - net-tools:net-tools
@@ -59,6 +61,7 @@ packages:
   - sos:sos
   - sshguard:sshguard
   - sudo:sudo
+  - swtpm:swtpm
   - syslinux:syslinux
   - syslinux:syslinux-common
   - sysstat:sysstat
@@ -77,6 +80,7 @@ packages:
   - systemd:systemd-timesyncd
   - systemd:udev
   - tcpdump:tcpdump
+  - tpm2-tools:tpm2-tools
   - traceroute:traceroute
   - usbutils:usbutils
   - util-linux:bsdextrautils

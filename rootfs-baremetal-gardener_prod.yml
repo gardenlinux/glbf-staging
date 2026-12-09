@@ -1,9 +1,9 @@
 # Auto-generated: GL flavor baremetal-gardener_prod (target=baremetal, features=('gardener', '_prod'))
-# GL wants 83 feature pkgs; we ship 76, drop 7.
+# GL wants 83 feature pkgs; we ship 81, drop 2.
 # Plus the debootstrap base skeleton (18 essential pairs).
 # DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);
 # we substitute the versioned CLOUD kernel we build for all images.
-# Dropped (not yet built): cifs-utils, dnsutils, garden-repo-manager, lvm2, nfs-common, python3-apt, tpm2-tools
+# Dropped (not yet built): cifs-utils, garden-repo-manager
 packages:
   - acl:acl
   - adduser:adduser
@@ -13,6 +13,7 @@ packages:
   - base-files:base-files
   - base-passwd:base-passwd
   - bash:bash
+  - bind9:bind9-dnsutils
   - btrfs-progs:btrfs-progs
   - ca-certificates:ca-certificates
   - containerd:containerd
@@ -45,12 +46,14 @@ packages:
   - logrotate:logrotate
   - lsb-release-minimal:lsb-release
   - lsscsi:lsscsi
+  - lvm2:lvm2
   - mawk:mawk
   - mdadm:mdadm
   - multipath-tools:multipath-tools
   - net-tools:net-tools
   - netbase:netbase
   - netcat-openbsd:netcat-openbsd
+  - nfs-utils:nfs-common
   - numactl:numactl
   - nvme-cli:nvme-cli
   - open-iscsi:open-iscsi
@@ -60,6 +63,7 @@ packages:
   - pciutils:pciutils
   - policykit-1:polkitd
   - procps:procps
+  - python-apt:python3-apt
   - python-systemd:python3-systemd
   - quota:quota
   - rng-tools:rng-tools5
@@ -88,6 +92,7 @@ packages:
   - systemd:udev
   - tcpdump:tcpdump
   - tgt:tgt
+  - tpm2-tools:tpm2-tools
   - traceroute:traceroute
   - usbutils:usbutils
   - util-linux:bsdextrautils
