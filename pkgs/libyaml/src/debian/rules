@@ -6,8 +6,8 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 	dh $@
 
 override_dh_auto_build-indep:
-	$(if $(findstring nodoc,$(DEB_BUILD_OPTIONS)),: skip docs under nodoc,$(MAKE) html)
+	$(MAKE) html
 
 override_dh_installdocs-indep:
 	dh_installdocs -i
-	$(if $(findstring nodoc,$(DEB_BUILD_OPTIONS)),: skip doxygen under nodoc,dh_doxygen -plibyaml-doc)
+	dh_doxygen -plibyaml-doc

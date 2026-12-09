@@ -72,6 +72,47 @@ Description: Linux Logical Volume Manager
  volume groups can be allocated to logical volumes, which are accessed as
  regular block devices.
 
+Package: lvm2-dbusd
+Architecture: all
+Pre-Depends:
+ ${misc:Pre-Depends},
+Depends:
+ ${shlibs:Depends},
+ ${python3:Depends},
+ ${misc:Depends},
+ lvm2 (>= ${source:Version}~),
+ dbus,
+ python3-dbus,
+ python3-gi,
+ python3-pyudev,
+Multi-Arch: foreign
+Description: LVM2 D-Bus daemon
+ This is LVM2, the rewrite of The Linux Logical Volume Manager.  LVM
+ supports enterprise level volume management of disk and disk subsystems
+ by grouping arbitrary disks into volume groups. The total capacity of
+ volume groups can be allocated to logical volumes, which are accessed as
+ regular block devices.
+ .
+ This package includes the D-Bus daemon.
+
+Package: lvm2-lockd
+Architecture: linux-any
+Pre-Depends:
+ ${misc:Pre-Depends},
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ lvm2 (>= ${source:Version}~),
+Multi-Arch: foreign
+Description: LVM locking daemon
+ This is LVM2, the rewrite of The Linux Logical Volume Manager.  LVM
+ supports enterprise level volume management of disk and disk subsystems
+ by grouping arbitrary disks into volume groups. The total capacity of
+ volume groups can be allocated to logical volumes, which are accessed as
+ regular block devices.
+ .
+ LVM commands use lvmlockd to coordinate access to shared storage.
+
 Package: libdevmapper-dev
 Section: libdevel
 Architecture: linux-any
