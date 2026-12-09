@@ -1,0 +1,28 @@
+From: Sandro Tosi <morph@debian.org>
+Date: Sun, 25 Oct 2026 19:35:03 -0400
+Subject: tests: skip the swap sysinfo() check on a virtualized /proc/meminfo
+
+In LXC and incus containers, lxcfs mounts its own /proc/meminfo, which
+reports the container's swap usage, while the sysinfo() syscall still
+reports the host's. On ci.debian.net test_meminfo_against_sysinfo then
+failed whenever the host had swap in use, e.g. with
+"assert 3080376320 < 5242880" and used=0 from /proc/meminfo.
+Skip the comparison when /proc/meminfo isn't on procfs.
+
+Bug-Debian: https://bugs.debian.org/1151441
+Forwarded: no
+Last-Update: 2026-10-25
+---
+--- a/tests/test_linux.py
++++ b/tests/test_linux.py
+@@ -596,6 +596,10 @@ class TestSystemSwapMemory(PsutilTestCase):
+         # https://github.com/giampaolo/psutil/issues/1015
+         if not self.meminfo_has_swap_info():
+             return pytest.skip("/proc/meminfo has no swap metrics")
++        # lxcfs (LXC/incus containers) mounts a /proc/meminfo with the
++        # container's swap usage, while sysinfo() reports the host's
++        if os.stat("/proc/meminfo").st_dev != os.stat("/proc").st_dev:
++            return pytest.skip("/proc/meminfo is not on procfs (lxcfs)")
+         with mock.patch('psutil._pslinux.cext.linux_sysinfo') as m:
+             swap = psutil.swap_memory()
+         assert not m.called

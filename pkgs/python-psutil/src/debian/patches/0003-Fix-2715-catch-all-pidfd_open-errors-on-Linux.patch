@@ -1,0 +1,93 @@
+From: Giampaolo Rodola <g.rodola@gmail.com>
+Date: Sat, 7 Feb 2026 14:20:26 +0100
+Subject: Fix #2715: catch all pidfd_open() errors on Linux
+
+`Process.wait()` could raise OSError with EINVAL from pidfd_open(), due
+to a kernel race condition: fall back to wait_pid_posix() on any error.
+The HISTORY.rst hunk was dropped.
+
+Origin: backport, https://github.com/giampaolo/psutil/commit/0195d11ed0f6106ff1371ff379bb47454130d770
+Bug: https://github.com/giampaolo/psutil/issues/2715
+Last-Update: 2026-10-17
+---
+--- a/psutil/_psposix.py
++++ b/psutil/_psposix.py
+@@ -181,16 +181,10 @@ def wait_pid_pidfd_open(pid, timeout=Non
+     try:
+         pidfd = os.pidfd_open(pid, 0)
+     except OSError as err:
+-        if err.errno == errno.ESRCH:
+-            # No such process. os.waitpid() may still be able to return
+-            # the status code.
+-            return wait_pid_posix(pid, timeout)
+-        if err.errno in {errno.EMFILE, errno.ENFILE, errno.ENODEV}:
+-            # EMFILE, ENFILE: too many open files
+-            # ENODEV: anonymous inode filesystem not supported
+-            debug(f"pidfd_open() failed ({err!r}); use fallback")
+-            return wait_pid_posix(pid, timeout)
+-        raise
++        # ESRCH = no such process, EMFILE / ENFILE = too many open files
++        if err.errno not in {errno.ESRCH, errno.EMFILE, errno.ENFILE}:
++            debug(f"pidfd_open() failed unexpectedly ({err!r}); use fallback")
++        return wait_pid_posix(pid, timeout)
+
+     try:
+         # poll() / select() have the advantage of not requiring any
+@@ -214,10 +208,9 @@ def wait_pid_kqueue(pid, timeout=None):
+     try:
+         kq = select.kqueue()
+     except OSError as err:
+-        if err.errno in {errno.EMFILE, errno.ENFILE}:  # too many open files
+-            debug(f"kqueue() failed ({err!r}); use fallback")
+-            return wait_pid_posix(pid, timeout)
+-        raise
++        if err.errno not in {errno.EMFILE, errno.ENFILE}:
++            debug(f"kqueue() failed unexpectedly ({err!r}); use fallback")
++        return wait_pid_posix(pid, timeout)
+
+     try:
+         kev = select.kevent(
+--- a/tests/test_process.py
++++ b/tests/test_process.py
+@@ -1632,7 +1632,7 @@ class TestProcessWait(PsutilTestCase):
+     # --- tests for pidfd_open() and kqueue()
+
+     def assert_wait_pid_errors(self, patch_target, wait_func, errors):
+-        # Test that legitimate errors are caught and wait_pid_posix()
++        # Test that all errors are caught and wait_pid_posix()
+         # fallback is used.
+         sproc = self.spawn_subproc()
+         sproc.terminate()
+@@ -1649,14 +1649,6 @@ class TestProcessWait(PsutilTestCase):
+                 assert wait_func(sproc.pid) == code
+             assert m.called
+
+-        # illegitimate error
+-        with mock.patch(
+-            patch_target,
+-            side_effect=OSError(errno.EBADF),
+-        ):
+-            with pytest.raises(OSError):
+-                wait_func(sproc.pid)
+-
+     @pytest.mark.skipif(
+         not hasattr(os, "pidfd_open"),
+         reason="LINUX only" if not LINUX else "not supported",
+@@ -1667,7 +1659,7 @@ class TestProcessWait(PsutilTestCase):
+         self.assert_wait_pid_errors(
+             "os.pidfd_open",
+             wait_pid_pidfd_open,
+-            [errno.ESRCH, errno.EMFILE, errno.ENFILE, errno.ENODEV],
++            [errno.ESRCH, errno.EMFILE, errno.ENFILE, errno.EBADF],
+         )
+
+     @pytest.mark.skipif(
+@@ -1679,7 +1671,7 @@ class TestProcessWait(PsutilTestCase):
+         self.assert_wait_pid_errors(
+             "select.kqueue",
+             wait_pid_kqueue,
+-            [errno.EMFILE, errno.ENFILE],
++            [errno.EMFILE, errno.ENFILE, errno.EBADF],
+         )
+
+     def assert_wait_pid_race(self, patch_target, real_func):

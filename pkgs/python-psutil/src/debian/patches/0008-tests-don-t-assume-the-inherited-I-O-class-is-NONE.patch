@@ -1,0 +1,30 @@
+From: Sandro Tosi <morph@debian.org>
+Date: Sat, 17 Oct 2026 17:53:19 -0400
+Subject: tests: don't assume the inherited I/O class is NONE
+
+The I/O scheduling class is inherited from the parent, and some builders
+run the build under "ionice -c idle": test_ionice_linux then failed with
+"assert <IOPriority.IOPRIO_CLASS_IDLE: 3> == <IOPriority.IOPRIO_CLASS_NONE: 0>".
+Drop that assumption, and restore an inherited IDLE class without a
+value, which IDLE doesn't accept.
+
+Forwarded: no
+Last-Update: 2026-10-17
+---
+--- a/tests/test_process.py
++++ b/tests/test_process.py
+@@ -230,13 +230,11 @@ class TestProcess(PsutilTestCase):
+     def test_ionice_linux(self):
+         def cleanup(init):
+             ioclass, value = init
+-            if ioclass == psutil.IOPRIO_CLASS_NONE:
++            if ioclass in {psutil.IOPRIO_CLASS_NONE, psutil.IOPRIO_CLASS_IDLE}:
+                 value = 0
+             p.ionice(ioclass, value)
+
+         p = psutil.Process()
+-        if not CI_TESTING:
+-            assert p.ionice()[0] == psutil.IOPRIO_CLASS_NONE
+         assert psutil.IOPRIO_CLASS_NONE == 0
+         assert psutil.IOPRIO_CLASS_RT == 1  # high
+         assert psutil.IOPRIO_CLASS_BE == 2  # normal

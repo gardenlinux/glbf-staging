@@ -1,0 +1,40 @@
+From: Giampaolo Rodola <g.rodola@gmail.com>
+Date: Sat, 8 Aug 2026 21:19:45 +0200
+Subject: Test / Linux: skip cpu_stats() checks when vmstat wraps counters at
+ 32 bits
+
+On 32-bit architectures vmstat wraps the interrupts counter at 2**32,
+while psutil reads /proc/stat with Python ints: test_interrupts failed
+on armhf with "assert 4294967299 < 500".
+Ported by hand to 7.2.2, where the class is TestSystemCPUStats and
+test_ctx_switches is commented out.
+
+Origin: backport, https://github.com/giampaolo/psutil/commit/89844bc69ca068e451988631d147ea9bec39a245
+Last-Update: 2026-10-17
+---
+--- a/tests/test_linux.py
++++ b/tests/test_linux.py
+@@ -906,6 +906,14 @@ class TestSystemCPUFrequency(PsutilTestC
+ @pytest.mark.skipif(not LINUX, reason="LINUX only")
+ class TestSystemCPUStats(PsutilTestCase):
+
++    @staticmethod
++    def assert_close_to_vmstat(vmstat_value, psutil_value):
++        # Old procps keeps these counters in 32 bits, so it wraps once
++        # the kernel goes past 2**32 and psutil doesn't.
++        if psutil_value >= 2**32 and vmstat_value < 2**32:
++            return pytest.skip("vmstat truncated the counter to 32 bits")
++        assert abs(vmstat_value - psutil_value) < 500
++
+     # XXX: fails too often.
+     # def test_ctx_switches(self):
+     #     vmstat_value = vmstat("context switches")
+@@ -915,7 +923,7 @@ class TestSystemCPUStats(PsutilTestCase)
+     def test_interrupts(self):
+         vmstat_value = vmstat("interrupts")
+         psutil_value = psutil.cpu_stats().interrupts
+-        assert abs(vmstat_value - psutil_value) < 500
++        self.assert_close_to_vmstat(vmstat_value, psutil_value)
+
+
+ @pytest.mark.skipif(not LINUX, reason="LINUX only")

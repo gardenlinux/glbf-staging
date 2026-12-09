@@ -1,0 +1,47 @@
+From: Sandro Tosi <morph@debian.org>
+Date: Sun, 25 Oct 2026 19:35:03 -0400
+Subject: tests: give the test_multi_sockets_procs children more time
+
+test_multi_sockets_procs starts 10 Python interpreters at once, then
+waits GLOBAL_TIMEOUT (5s) for the first one to write its file. On slow
+or CPU-limited machines starting them takes longer, and the test fails
+with "FileNotFoundError: [Errno 2] No such file or directory:
+'/tmp/@psutil-...'": it failed the riscv64 build of 7.2.2-2, and in a
+docker container with --cpus=1 it failed 1 run out of 3. Wait up to 6
+times longer for the files to appear; the checks are unchanged.
+
+Forwarded: no
+Last-Update: 2026-10-25
+---
+--- a/tests/test_connections.py
++++ b/tests/test_connections.py
+@@ -9,6 +9,7 @@
+ import os
+ import socket
+ import textwrap
++import time
+ from contextlib import closing
+ from socket import AF_INET
+ from socket import AF_INET6
+@@ -27,6 +28,7 @@ from psutil import WINDOWS
+ from psutil._common import supports_ipv6
+
+ from . import AF_UNIX
++from . import GLOBAL_TIMEOUT
+ from . import HAS_NET_CONNECTIONS_UNIX
+ from . import ROOT_DIR
+ from . import SKIP_SYSCONS
+@@ -539,8 +541,12 @@ class TestSystemWideConnections(PsutilTestCase):
+             sproc = self.pyrun(src)
+             pids.append(sproc.pid)
+
+-        # sync
++        # sync; the children start all at once, which can take longer
++        # than GLOBAL_TIMEOUT on slow or CPU-limited machines
++        stop_at = time.time() + GLOBAL_TIMEOUT * 6
+         for fname in fnames:
++            while not os.path.exists(fname) and time.time() < stop_at:
++                time.sleep(0.01)
+             wait_for_file(fname)
+
+         syscons = [
