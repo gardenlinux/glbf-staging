@@ -1,0 +1,18 @@
+Description: Adapt tests to tap 21 assertion API
+ tap 21 removed the legacy assertion aliases (is, isa, deepEqual,
+ strictEqual, similar, tearDown, ...). Map them to their canonical
+ equivalents (equal, type, same, strictSame, match, teardown).
+Author: Xavier Guimard <xavier.guimard@gmail.com>
+Forwarded: not-needed
+Last-Update: 2026-06-22
+--- a/semver-compare/test/cmp.js
++++ b/semver-compare/test/cmp.js
+@@ -15,7 +15,7 @@
+ 
+ test('cmp', function (t) {
+     t.plan(1);
+-    t.deepEqual(versions.sort(cmp), [
++    t.same(versions.sort(cmp), [
+         '1.2.3',
+         '1.5.5',
+         '1.5.19',

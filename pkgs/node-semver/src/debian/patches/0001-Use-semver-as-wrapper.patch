@@ -1,0 +1,31 @@
+From: =?utf-8?q?Bastien_Roucari=C3=A8s?= <rouca@debian.org>
+Date: Mon, 13 Apr 2026 21:42:00 +0200
+Subject: Use semver as wrapper
+
+forwarded: not-needed
+---
+ semver-compare/index.js | 15 ++++-----------
+ 1 file changed, 4 insertions(+), 11 deletions(-)
+
+diff --git a/semver-compare/index.js b/semver-compare/index.js
+index cec978d..339cbd7 100644
+--- a/semver-compare/index.js
++++ b/semver-compare/index.js
+@@ -1,13 +1,6 @@
++const semverCompare = require('semver/functions/compare')
++
++
+ module.exports = function cmp (a, b) {
+-    var pa = a.split('.');
+-    var pb = b.split('.');
+-    for (var i = 0; i < 3; i++) {
+-        var na = Number(pa[i]);
+-        var nb = Number(pb[i]);
+-        if (na > nb) return 1;
+-        if (nb > na) return -1;
+-        if (!isNaN(na) && isNaN(nb)) return 1;
+-        if (isNaN(na) && !isNaN(nb)) return -1;
+-    }
+-    return 0;
++    return semverCompare(a,b);
+ };
