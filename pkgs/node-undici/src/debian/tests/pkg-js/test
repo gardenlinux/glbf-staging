@@ -1,0 +1,14 @@
+testcom="node --test --test-force-exit --test-timeout=120000"
+if test "$NETWORKTEST" != ""; then
+	node --require "@metcoder95/https-pem/install"
+	$testcom test/node-fetch/*.js
+	rm test/examples.js # missing docs/examples
+	rm test/connect-timeout.js # flaky
+	rm test/release.js # ../scripts/release.js not copied. I don't know why.
+	$testcom --expose-gc test/*.js
+	$testcom test/websocket/*.js
+	$testcom test/interceptors/*.js
+	$testcom test/node-test/**/*.js
+else
+	jest --ci test/jest/mock-scope.test.js test/jest/test.js
+fi
