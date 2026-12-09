@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+
+export PYBUILD_TEST_ARGS=--verbose -k 'not test_comppath and not test_imap and not test_manpath and not test_keras'
+
+%:
+	dh ${@} --buildsystem=pybuild
+
+execute_after_dh_auto_clean:
+	# help pybuild
+	rm -rf *.egg-info
+
+execute_after_dh_auto_install:
+	# bash-completion
+	mkdir -p debian/python3-tqdm/usr/share/bash-completion/completions
+	cp tqdm/completion.sh debian/python3-tqdm/usr/share/bash-completion/completions/tqdm
+
+execute_after_dh_python3:
+	# removing unused files
+	rm -rf debian/python3-tqdm/usr/lib/python3/dist-packages/debian
+
+override_dh_compress:
+	dh_compress -X.py
