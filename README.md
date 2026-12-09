@@ -79,6 +79,18 @@ Each package job imports the new version as a pristine commit (`glbx import
   bumps the lockfile, and marks the PR ready for review.
 
 The target branch is passed as data, so the workflow can run from `main` while
-opening PRs against another branch. A branch pushed by the automatic
-`GITHUB_TOKEN` does not trigger the build pipeline, so CI runs once a maintainer
-pushes to or approves the update PR.
+opening PRs against another branch.
+
+### Bot identities and permissions
+
+`GITHUB_TOKEN` is read-only everywhere (`contents: read`, plus `packages:
+write` / `packages: read` where the build pipeline touches the ghcr objstore).
+Every other write is done by one of two GitHub Apps, each minted per job with
+`actions/create-github-app-token`:
+
+- **update App** (`GLBF_UPDATE_APP_ID` / `GLBF_UPDATE_APP_KEY`) — pushes
+  staging branches, opens and comments on PRs, merges, deletes branches, and
+  pushes canonical tags.
+- **approval App** (`GL_APPROVAL_APP_ID` / `GL_APPROVAL_APP_KEY`) — only
+  approves green, opted-in update PRs in `auto-merge.yml`, since the update App
+  cannot approve its own PRs and approving with `GITHUB_TOKEN` is disabled.

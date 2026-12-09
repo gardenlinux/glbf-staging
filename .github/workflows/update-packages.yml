@@ -23,6 +23,11 @@ on:
   schedule:
     - cron: "0 0 * * *"
 
+# GITHUB_TOKEN only ever reads here: update-one-package does its pushes and PRs
+# with a GitHub App token, so contents: read is all the called workflows need.
+permissions:
+  contents: read
+
 jobs:
   # Resolve the run's parameters once: each takes its workflow_dispatch input, or
   # the default below when none was given (dispatch input defaults apply only on a

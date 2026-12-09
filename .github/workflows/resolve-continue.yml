@@ -13,9 +13,10 @@ on:
   issue_comment:
     types: [created]
 
+# Pushes, comments and the ready-for-review flip all use the update App's token;
+# GITHUB_TOKEN only needs to read (also all build-glbx needs).
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   # Build glbx for the lockfile bump. Gated on the same condition as the handler

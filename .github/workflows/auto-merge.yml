@@ -14,11 +14,11 @@ on:
     workflows: ["build"]
     types: [completed]
 
-# contents: write + pull-requests: write to merge; the App token used for the
-# merge itself carries its own installation permissions.
+# GITHUB_TOKEN does nothing here beyond reading: the merge and comment use the
+# update App's token and the approval uses the approval App's token, each
+# carrying its own installation permissions.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   auto-merge:
@@ -40,6 +40,15 @@ jobs:
           app-id: ${{ secrets.GLBF_UPDATE_APP_ID }}
           private-key: ${{ secrets.GLBF_UPDATE_APP_KEY }}
 
+      # A second identity for the approval: GitHub forbids the update bot from
+      # approving its own PR, and approving with GITHUB_TOKEN is disabled.
+      - name: Mint the approval App installation token
+        id: approve-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.GL_APPROVAL_APP_ID }}
+          private-key: ${{ secrets.GL_APPROVAL_APP_KEY }}
+
       - name: Check out the config repo (default branch workflow copy)
         uses: actions/checkout@v5
         with:
@@ -48,6 +57,7 @@ jobs:
       - name: Auto-merge the PR if it is a green, opted-in bot update PR
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APPROVE_TOKEN: ${{ steps.approve-token.outputs.token }}
           BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
         run: |
           set -euo pipefail
@@ -118,9 +128,9 @@ jobs:
           #    the push to the base branch attributes to the bot and triggers
           #    canonicalization. The approval must come from a different identity
           #    than the App bot that opened the PR (GitHub forbids self-approval),
-          #    so it uses the built-in github-actions[bot] token.
+          #    so it uses the dedicated approval App's token.
           echo "all gates passed; approving and merging PR #$pr into $base"
-          GH_TOKEN="${{ secrets.GITHUB_TOKEN }}" gh pr review "$pr" --approve
+          GH_TOKEN="$APPROVE_TOKEN" gh pr review "$pr" --approve
           gh pr merge "$pr" --merge --delete-branch
           run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}"
           gh pr comment "$pr" --body "Build [${RUN_ID}](${run_url}) passed and auto-merge enabled; merged into \`$base\`"

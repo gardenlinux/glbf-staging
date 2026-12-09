@@ -19,9 +19,12 @@ on:
       auto-merge:      { default: false,  type: boolean }
       cookie:          { required: true,  type: string }
 
+# Every write (push, PR creation) goes through the GitHub App token minted below;
+# GITHUB_TOKEN only checks out the workflow ref into .wf. A reusable workflow
+# cannot request more than its caller grants, so asking for write here would
+# break any caller on a read-only default token.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   update-one:
