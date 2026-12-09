@@ -1,0 +1,42 @@
+From: Felix Geyer <fgeyer@debian.org>
+Date: Tue, 11 Aug 2015 07:25:01 +0200
+Subject: apparmor_profiles_local_include
+
+Include local apparmor profile
+
+Forwarded: not-needed
+---
+ src/security/apparmor/libvirt-lxc  | 7 +++++++
+ src/security/apparmor/libvirt-qemu | 7 +++++++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/src/security/apparmor/libvirt-lxc b/src/security/apparmor/libvirt-lxc
+index 11005e7..81417ae 100644
+--- a/src/security/apparmor/libvirt-lxc
++++ b/src/security/apparmor/libvirt-lxc
+@@ -118,3 +118,10 @@
+   deny /sys/fs?*{,/**} wklx,
+ 
+   include if exists <abstractions/libvirt-lxc.d>
++
++  ### DEPRECATED ###
++  # Debian-specific override file
++  # Please use <abstractions/libvirt-lxc.d/...> instead
++  # Support for this override will be removed in a future release
++  ### DEPRECATED ###
++  include if exists <local/abstractions/libvirt-lxc>
+diff --git a/src/security/apparmor/libvirt-qemu b/src/security/apparmor/libvirt-qemu
+index 4c6e568..c11d117 100644
+--- a/src/security/apparmor/libvirt-qemu
++++ b/src/security/apparmor/libvirt-qemu
+@@ -296,3 +296,10 @@
+   owner /var/lib/libvirt/qemu/nvram/*_VARS.ms.fd rwk,
+ 
+   include if exists <abstractions/libvirt-qemu.d>
++
++  ### DEPRECATED ###
++  # Debian-specific override file
++  # Please use <abstractions/libvirt-qemu.d/...> instead
++  # Support for this override will be removed in a future release
++  ### DEPRECATED ###
++  include if exists <local/abstractions/libvirt-qemu>
