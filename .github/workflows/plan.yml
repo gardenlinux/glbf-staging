@@ -31,8 +31,7 @@ permissions:
 
 env:
   GLBX_REGISTRY: ghcr.io/${{ github.repository }}/objstore
-  GLBX_REGISTRY_USER: ${{ github.actor }}
-  GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # No credentials: the registry probes go through an anonymous pull token.
   # Must match the seed the node jobs build under: a non-empty override reseeds
   # every identity so --check-built finds none in the registry and every node
   # rebuilds. Empty leaves the committed seed in force.
