@@ -51,7 +51,7 @@ BLOCKS="${2:-$SCRIPT_DIR/blocks.json}"
 GLBX="${GLBX:-glbx}"
 STUB="${STUB:-exec_env_stub}"
 ARCHES="${ARCHES:-amd64 arm64}"
-BUDGET="${BUDGET:-1200}"
+BUDGET="${BUDGET:-200}"
 MAX_BLOCK_SIZE=256
 
 tmp="$(mktemp -d)"
