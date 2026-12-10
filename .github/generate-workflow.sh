@@ -20,14 +20,16 @@ set -euo pipefail
 # regenerates both and fails the run if either has drifted, so both steps must
 # be deterministic.
 #
-# BUDGET is the total block count across all arches, sized to the workflow limit.
-# generate-build-yml.py reports 852 bytes of static preamble plus about 340-365
-# bytes per block (the per-block average grows with the budget, as needs: lists
-# get longer). 1400 blocks measured 509 KB, so the limit falls at about 1385.
-# 1200 measures ~430 KB, leaving ~14% for graph growth. Overhead (sum of the
-# relative growth of every node's dependency set, amd64) by budget: 200 -> 1718,
-# 400 -> 1133, 700 -> 583, 1000 -> 253, 1400 -> 58. generate-build-yml.py fails
-# hard if the result exceeds the limit.
+# BUDGET is the total block count across all arches. GitHub caps a workflow file
+# at 500 KB (documented) and at 50000 YAML nodes (undocumented, actions/runner
+# YamlObjectReader.cs c_maxYamlNodes; the first version of this pipeline hit it
+# at 50750). generate-build-yml.py measures about 300-315 bytes and 31-33 YAML
+# nodes per block (both grow slowly with the budget, as needs: lists get
+# longer), so both limits fall near 1500 blocks. 1200 measures about 38.5k nodes
+# and 370 KB, leaving about 20% headroom on each for graph growth. Overhead (sum
+# of the relative growth of every node's dependency set, amd64) by budget:
+# 200 -> 1718, 400 -> 1133, 700 -> 583, 1000 -> 253, 1200 -> 132, 1400 -> 58.
+# generate-build-yml.py fails hard if either limit is exceeded.
 #
 # MAX_BLOCK_SIZE is GitHub's cap of 256 jobs per matrix. A block never holds more
 # nodes than one matrix can run.

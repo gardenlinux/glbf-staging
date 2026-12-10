@@ -27,7 +27,9 @@ must already be a cache hit) and then publishes that node to
 `ghcr.io/<owner>/<repo>/objstore`, the shared content-addressed cache that is the
 only channel between jobs.
 
-GitHub refuses workflow files over 500 KB, so nodes are not one job each. They
+GitHub refuses workflow files over 500 KB or 50000 YAML nodes (the node limit
+is undocumented; it lives in actions/runner's `YamlObjectReader.cs`), so nodes
+are not one job each. They
 are aggregated into a fixed budget of **blocks**: sets of mutually independent
 nodes that one matrix job builds in parallel. Block edges become job `needs:`.
 Batching makes a node wait for whole upstream blocks, not just its own

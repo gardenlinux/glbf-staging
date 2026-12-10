@@ -8,8 +8,11 @@ nodes that are not yet built. Already-built nodes never become jobs, and a block
 left with no nodes is absent from the output, so build.yml skips its job.
 
 Each matrix entry is {k: node Key, n: group key (the job name shown in the UI),
-r: runner label from runners.json}. The output is one compact JSON object
-{"<block job id>": {"include": [entries]}}.
+r: runner label from runners.json, a: arch}. build-node.yml takes the entry as
+one JSON input. The output is one compact JSON object mapping each block job id
+to that job's whole strategy, {"fail-fast": false, "matrix": {"include":
+[entries]}}. build.yml sets `strategy:` to that single expression, which keeps
+each block job at a minimum of YAML nodes (GitHub caps a workflow file at 50000).
 
 With --block ID (replan, used only after an upstream failure) just that block is
 computed, and a node is kept only if every direct dependency is built. A node
@@ -87,10 +90,10 @@ def main():
                     if missing:
                         summary.append(f"- `{k}` blocked by unbuilt " + ", ".join(f"`{m}`" for m in missing))
                         continue
-                entries.append({"k": k, "n": group[k], "r": runners["overrides"].get(k, default)})
+                entries.append({"k": k, "n": group[k], "r": runners["overrides"].get(k, default), "a": arch})
             todo += len(entries)
             if entries:
-                out[bid] = {"include": entries}
+                out[bid] = {"fail-fast": False, "matrix": {"include": entries}}
         if not args.block:
             print(f"{arch}: {len(group) - todo} / {len(group)} nodes already built, {todo} to build",
                   file=sys.stderr)

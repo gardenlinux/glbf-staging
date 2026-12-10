@@ -4,7 +4,8 @@ name: plan
 # only the block structure (from .github/blocks.json). Here each block gets the
 # nodes that are not yet in the registry, so an already-built node never becomes
 # a job and a block with nothing to build is skipped outright. Emits one compact
-# JSON object { "<block job id>": {"include": [{k, n, r}, ...]} } as output `m`
+# JSON object { "<block job id>": <strategy: fail-fast false + matrix of
+# {k, n, r, a} entries> } as output `m`
 # (see .github/plan-matrix.py).
 #
 # This is a single arch-neutral job: `graph --check-built` only computes
@@ -21,7 +22,7 @@ on:
         type: string
     outputs:
       m:
-        description: JSON object mapping each non-empty block job id to its matrix.
+        description: JSON object mapping each non-empty block job id to its strategy (matrix).
         value: ${{ jobs.plan.outputs.m }}
 
 permissions:
