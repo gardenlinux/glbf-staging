@@ -25,7 +25,7 @@ set -euo pipefail
 # YamlObjectReader.cs c_maxYamlNodes; the first version of this pipeline hit it
 # at 50750). generate-build-yml.py measures about 300-315 bytes and 31-33 YAML
 # nodes per block (both grow slowly with the budget, as needs: lists get
-# longer), so both limits fall near 1500 blocks. 1200 measures about 38.5k nodes
+# longer), so both limits fall near 1500 blocks. 1200 measures about 40k nodes
 # and 370 KB, leaving about 20% headroom on each for graph growth. Overhead (sum
 # of the relative growth of every node's dependency set, amd64) by budget:
 # 200 -> 1718, 400 -> 1133, 700 -> 583, 1000 -> 253, 1200 -> 132, 1400 -> 58.

@@ -34,7 +34,10 @@ block's predecessor blocks, so it carries the block graph's edges. The gate is
 skipped (no runner, zero cost) unless an upstream job failed. Then it
 recomputes the block's matrix, dropping nodes whose dependencies did not get
 built, and the block uses that strategy instead of the plan's. Root blocks have
-no upstream blocks that could fail, so they have no gate.
+no upstream blocks that could fail, so they have no gate. Instead they need
+restore-inputs (i) directly, because they are the first jobs that fetch
+inputs. The plan only computes identities and probes the registry, so it runs
+in parallel with restore-inputs.
 
 Usage: generate-build-yml.py BLOCKS.json > build.yml
 The size and node breakdown goes to stderr. The script fails if either limit is
@@ -70,13 +73,13 @@ jobs:
  x: {name: build-glbx, uses: ./.github/workflows/build-glbx.yml, with: {glbx-ref: "${{inputs.glbx-ref||'main'}}"}}
  c: {name: check-graph, needs: x, uses: ./.github/workflows/check-graph.yml}
  i: {name: restore-inputs, needs: x, uses: ./.github/workflows/restore-inputs.yml}
- p: {name: plan, needs: [x,c,i], uses: ./.github/workflows/plan.yml}
+ p: {name: plan, needs: [x,c], uses: ./.github/workflows/plan.yml}
 """
 
 # YAML events of the header as GitHub counts them, including the stream and
 # document start/end events. Checked against a real YAML parse of the whole
 # output in main() whenever PyYAML is available.
-HEADER_NODES = 92
+HEADER_NODES = 91
 
 
 class Emitter:
@@ -105,8 +108,9 @@ class Emitter:
             # if and strategy are the same expression: anchor it on if, alias it
             # on strategy.
             cond = f'"${{{{fromJSON(needs.p.outputs.m).{bid}}}}}"'
-            self.nodes += 3 + 2 * 6 + 3   # key+map, 6 props x (key+scalar), with mapping +3
-            return [f" {bid}: {{name: {name}, needs: p, if: &{bid} {cond}, strategy: *{bid}, "
+            # key+map 3; name 2; needs [p,i] 5; if 2; strategy 2; uses 2; with 1+4
+            self.nodes += 3 + 2 + 5 + 2 + 2 + 2 + 5
+            return [f" {bid}: {{name: {name}, needs: [p,i], if: &{bid} {cond}, strategy: *{bid}, "
                     f"uses: {uses}, with: {with_}}}"]
         g = f"g{bid}"
         m = f"needs.{g}.outputs.m||needs.p.outputs.m"
