@@ -30,7 +30,8 @@ permissions:
 
 env:
   GLBX_REGISTRY: ghcr.io/${{ github.repository }}/objstore
-  # No credentials: the registry probes go through an anonymous pull token.
+  GLBX_REGISTRY_USER: ${{ github.actor }}
+  GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override || github.event.inputs.id-seed-override }}
 
 jobs:

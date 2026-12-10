@@ -42,10 +42,8 @@ permissions:
 env:
   GLBX_ARCH: ${{ fromJSON(inputs.node).a }}
   GLBX_REGISTRY: ghcr.io/${{ github.repository }}/objstore
-  # No registry credentials by default: every pull (build, reproducibility
-  # check) redeems an anonymous token, which ghcr serves for this public objstore
-  # under its own, more generous rate limit than the shared GITHUB_TOKEN. Only
-  # the publish steps carry credentials, set per step below.
+  GLBX_REGISTRY_USER: ${{ github.actor }}
+  GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   # Publish SBOMs under the Garden Linux namespace rather than the local default
   # ("localhost"). This scopes the SBOM object-store map keys and the public
   # sbom-<manifest> closure tags, and is folded into every SBOM element ID.
@@ -88,9 +86,6 @@ jobs:
           glbx cache blobs get "$manifest"
       - name: Publish ${{ fromJSON(inputs.node).k }} blobs to ghcr
         id: publish-blobs
-        env:
-          GLBX_REGISTRY_USER: ${{ github.actor }}
-          GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           glbx publish --target "$NODE_KEY" --aliases-to /tmp/aliases.json --arch "$GLBX_ARCH"
           # Pass the withheld aliases on as a job output. base64 (single line, no
@@ -145,9 +140,6 @@ jobs:
           fi
       - name: Publish ${{ fromJSON(inputs.node).k }} rebuilt manifest to ghcr
         if: steps.check.outputs.result == 'non-reproducible'
-        env:
-          GLBX_REGISTRY_USER: ${{ github.actor }}
-          GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # Upload the rebuilt (non-reproducing) manifest and its blobs for
         # inspection. No alias: the node stays unbuilt and is rechecked next run.
         run: |
@@ -184,9 +176,6 @@ jobs:
         with:
           arch: ${{ fromJSON(inputs.node).a }}
       - name: Publish ${{ fromJSON(inputs.node).k }} map alias to ghcr
-        env:
-          GLBX_REGISTRY_USER: ${{ github.actor }}
-          GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$ALIASES" | base64 -d > /tmp/aliases.json
           glbx publish --aliases-from /tmp/aliases.json --arch "$GLBX_ARCH"
