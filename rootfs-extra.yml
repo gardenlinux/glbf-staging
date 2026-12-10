@@ -356,6 +356,9 @@ packages:
   - gnupg2:gpg-agent
   - gnupg2:gpgsm
   - gnupg2:gnupg-utils
+  - gnupg2:dirmngr
+  - gnupg2:gnupg-l10n
+  - gnupg2:gnupg
 
   # binutils (as/ld/objdump/nm/strip — _fips, _iso, _kdump). nocross/nogold/nomult/nohppa
   # drop the 40+ cross-arch stanzas + gold + multiarch + hppa64; native amd64 toolchain only
@@ -432,7 +435,7 @@ packages:
   # tpm2-tools: curl build-dep pinned to libcurl4-openssl-dev → links our libcurl4t64
   - tpm2-tools:tpm2-tools
 
-  # apt + python3-apt (apt-family — 38 flavors). apt cmake build; libapt-pkg7.0 links
+  # apt (apt-family). apt cmake build; libapt-pkg7.0 links
   # bz2/db/lz4/lzma/zstd/xxhash/seccomp/systemd/ssl. lz4 + distro-info-data are new.
   - lz4:liblz4-1
   - debian-archive-keyring:debian-archive-keyring
@@ -441,11 +444,6 @@ packages:
   - apt:apt-utils
   - distro-info-data:distro-info-data
 
-  # python3-apt (apt bindings — 38 flavors). python3.14 dropped stdlib distutils;
-  # SETUPTOOLS_USE_DISTUTILS=local restores the shim its setup.py needs. sphinxdoc
-  # addon dropped (nodoc). python-apt-common ships locale/data.
-  - python-apt:python-apt-common
-  - python-apt:python3-apt
 
   # syslinux bootloader (_iso/pxe flavors). bios-only build (efi32 target fails);
   # syslinux-efi dropped, mtools dep trimmed. Arch:all isolinux/syslinux-common/pxelinux.
@@ -507,10 +505,27 @@ packages:
   # qemu subset (kvm/lima guest agent + qemu-img tooling). Debian profiles
   # pkg.qemu.omit-system + omit-user drop all emulator binaries (and with them every
   # GUI/audio/spice consumer); firmware/indep build skipped under omit-system.
-  # qemu-block-extra (rbd/gluster/iscsi backends) not shipped.
+  # qemu-block-extra: curl/iscsi/nfs/ssh backends (rbd/blkio dropped).
   - liburing:liburing2
   - qemu:qemu-guest-agent
   - qemu:qemu-utils
+  - libiscsi:libiscsi7
+  - libnfs:libnfs14
+  - libssh:libssh-4
+  - qemu:qemu-block-extra
+  # qemu-system-x86 (vhost) headless + firmware/data deps
+  - pixman:libpixman-1-0
+  - libslirp:libslirp0
+  - device-tree-compiler:libfdt1
+  - seabios:seabios
+  - ipxe:ipxe-qemu-amd64
+  - qemu:qemu-system-data
+  - qemu:qemu-system-common
+  - qemu:qemu-system-x86
+  - edk2:ovmf-generic
+  - edk2:ovmf-amdsev
+  - edk2:ovmf-inteltdx
+  - edk2:ovmf
 
   # dbus-user-session (per-user session bus; restored stanza trimmed by an earlier
   # session) + init-system-helpers (deb-systemd-helper; its hard dep).
@@ -534,3 +549,152 @@ packages:
   - policycoreutils:policycoreutils
   - refpolicy:selinux-policy-default
   - selinux-basics:selinux-basics
+
+  # kdump-tools (_kdump) + busybox (ftpput dump target) + sysvinit-utils (init-functions).
+  - sysvinit:sysvinit-utils
+  - busybox:busybox
+  - kdump-tools:kdump-tools
+
+  # nginx (checkbox) — core server + common files; module pkgs not shipped.
+  - nginx:nginx-common
+  - nginx:nginx
+
+  # clamav (clamav feature) — clamscan + freshclam; clamd/milter not shipped.
+  - clamav:clamav-base
+  - clamav:libclamav12
+  - clamav:clamav-freshclam
+  - clamav:clamav
+
+  # GL-own native sources (files-only imports; see pkgs/*/build.yml)
+  - resizefat32:resizefat32
+  - gardenlinux-update:gardenlinux-update
+  - gardenlinux-selinux-module:gardenlinux-selinux-module
+
+  # libvirt (vhost) — lean profile; + libpciaccess, mdevctl, gettext-base,
+  # systemd-container, libxml2-utils, libnl-route
+  - gettext:gettext-base
+  - libxml2:libxml2-utils
+  - libnl3:libnl-route-3-200
+  - libpciaccess:libpciaccess0
+  - mdevctl:mdevctl
+  - libarchive:libarchive13t64
+  - systemd:systemd-container
+  - libvirt:libvirt-common
+  - libvirt:libvirt0
+  - libvirt:libvirt-clients
+  - libvirt:libvirt-daemon-log
+  - libvirt:libvirt-daemon-lock
+  - libvirt:libvirt-daemon-common
+  - libvirt:libvirt-daemon
+  - libvirt:libvirt-daemon-driver-qemu
+  - libvirt:libvirt-daemon-driver-network
+  - libvirt:libvirt-daemon-driver-nwfilter
+  - libvirt:libvirt-daemon-driver-nodedev
+  - libvirt:libvirt-daemon-driver-secret
+  - libvirt:libvirt-daemon-driver-storage
+  - libvirt:libvirt-daemon-config-network
+  - libvirt:libvirt-daemon-config-nwfilter
+  - libvirt:libvirt-daemon-system
+
+  # dpkg-dev (_dev) + libdpkg-perl, patch, make, bzip2
+  - bzip2:bzip2
+  - patch:patch
+  - make-dfsg:make
+  - dpkg:libdpkg-perl
+  - dpkg:dpkg-dev
+
+  # nodejs (nodejs feature) — shared system libs + shared JS builtins
+  - ada-url:libada-url0-4
+  - brotli:libbrotli1
+  - libhdr-histogram:libhdr-histogram6
+  - icu:libicu78
+  - llhttp:libllhttp9.4
+  - nghttp3:libnghttp3-9
+  - ngtcp2:libngtcp2-16
+  - ngtcp2:libngtcp2-crypto-ossl0
+  - simdjson:libsimdjson36
+  - simdutf:libsimdutf39
+  - node-balanced-match:node-balanced-match
+  - node-brace-expansion:node-brace-expansion
+  - node-minimatch:node-minimatch
+  - node-lru-cache:node-lru-cache
+  - node-ms:node-ms
+  - node-debug:node-debug
+  - node-semver:node-semver
+  - llhttp:node-llhttp
+  - node-undici:node-undici
+  - node-xtend:node-xtend
+  - acorn:node-acorn
+  - node-corepack:node-corepack
+  - nodejs:libnode137
+  - nodejs:nodejs
+
+  # sssd (sssd feature) — lean (no passkey/gdm). krb5/sasl/openldap/ding-libs/augeas/
+  # jose/libsubid + samba client libs (libkrad0/libverto not needed by shipped sssd bins).
+  - krb5:libkrb5support0
+  - krb5:libk5crypto3
+  - krb5:libkrb5-3
+  - krb5:libgssapi-krb5-2
+  - cyrus-sasl2:libsasl2-modules-db
+  - cyrus-sasl2:libsasl2-2
+  - openldap:libldap-common
+  - openldap:libldap2
+  - ding-libs:libdhash1t64
+  - ding-libs:libini-config8
+  - augeas:augeas-lenses
+  - augeas:libaugeas0
+  - jose:libjose0
+  - shadow:libsubid6
+  - libcap2:libcap2-bin
+  - samba:libtdb1
+  - samba:libtevent0t64
+  - samba:libldb2
+  - samba:libwbclient0
+  - samba:samba-libs
+  - samba:libsmbclient0
+  - sssd:libsss-idmap0
+  - sssd:libsss-nss-idmap0
+  - sssd:libsss-certmap0
+  - sssd:libipa-hbac0t64
+  - sssd:libnss-sss
+  - sssd:libpam-sss
+  - sssd:python3-sss
+  - sssd:sssd-common
+  - sssd:sssd-krb5-common
+  - sssd:sssd-ad-common
+  - sssd:sssd-ad
+  - sssd:sssd-ipa
+  - sssd:sssd-krb5
+  - sssd:sssd-ldap
+  - sssd:sssd-proxy
+  - sssd:sssd
+
+  # _fips: libkcapi (+GL FIPS delta)
+  - libkcapi:libkcapi1
+  - libkcapi:kcapi-tools
+  - libkcapi:libkcapi1-hmac
+
+  # gcp: google-compute-engine (GL mirror) + networkd-dispatcher stack
+  - glib2.0:libgirepository-2.0-0
+  - glib2.0:gir1.2-glib-2.0
+  - glib2.0:gir1.2-girepository-3.0
+  - pygobject:python3-gi
+  - dbus-python:python3-dbus
+  - networkd-dispatcher:networkd-dispatcher
+  - google-compute-engine:google-compute-engine
+
+  # cisPackages: cis-hardening (GL mirror of ovh/debian-cis)
+  - cis-hardening:cis-hardening
+
+  # checkbox: checkbox-ng (GL mirror of canonical/checkbox) + python deps
+  - filetype.py:python3-filetype
+  - python-psutil:python3-psutil
+  - pyparsing:python3-pyparsing
+  - python-requests-oauthlib:python3-requests-oauthlib
+  - tqdm:python3-tqdm
+  - python-typing-extensions:python3-typing-extensions
+  - wcwidth:python3-wcwidth
+  - urwid:python3-urwid
+  - xlsxwriter:python3-xlsxwriter
+  - checkbox-ng:python3-checkbox-ng
+  - checkbox-ng:checkbox-ng
