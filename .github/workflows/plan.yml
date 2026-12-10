@@ -1,8 +1,11 @@
 name: plan
 
-# Reusable: determine which graph nodes already exist in the registry, so the
-# caller can skip their jobs before a runner starts. Emits one JSON object
-# { "<node Key>": true|false } per arch as the `built-<arch>` outputs.
+# Reusable: compute the build matrix of every block in build.yml. build.yml fixes
+# only the block structure (from .github/blocks.json). Here each block gets the
+# nodes that are not yet in the registry, so an already-built node never becomes
+# a job and a block with nothing to build is skipped outright. Emits one compact
+# JSON object { "<block job id>": {"include": [{k, n, r}, ...]} } as output `m`
+# (see .github/plan-matrix.py).
 #
 # This is a single arch-neutral job: `graph --check-built` only computes
 # identities and does registry HEAD lookups — it never runs target-architecture
@@ -13,15 +16,13 @@ on:
   workflow_call:
     inputs:
       id-seed-override:
+        description: Defaults to the caller's workflow_dispatch input of the same name.
         default: ""
         type: string
     outputs:
-      built-amd64:
-        description: JSON object mapping each amd64 node Key to whether its output is already in the registry.
-        value: ${{ jobs.plan.outputs['built-amd64'] }}
-      built-arm64:
-        description: JSON object mapping each arm64 node Key to whether its output is already in the registry.
-        value: ${{ jobs.plan.outputs['built-arm64'] }}
+      m:
+        description: JSON object mapping each non-empty block job id to its matrix.
+        value: ${{ jobs.plan.outputs.m }}
 
 permissions:
   contents: read
@@ -34,26 +35,27 @@ env:
   # Must match the seed the node jobs build under: a non-empty override reseeds
   # every identity so --check-built finds none in the registry and every node
   # rebuilds. Empty leaves the committed seed in force.
-  GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override }}
+  GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override || github.event.inputs.id-seed-override }}
 
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      built-amd64: ${{ steps.check.outputs['built-amd64'] }}
-      built-arm64: ${{ steps.check.outputs['built-arm64'] }}
+      m: ${{ steps.plan.outputs.m }}
     steps:
       - name: Check out the config repo
         uses: actions/checkout@v5
       - uses: ./.github/actions/glbx-bin
         with:
           arch: amd64
-      - name: Determine which nodes already exist in the registry, per arch
-        id: check
+      - name: Compute the block matrices from the registry state, per arch
+        id: plan
         run: |
-          for a in amd64 arm64; do
-            glbx graph --format=json --check-built \
-              --arch "$a" > "/tmp/graph.$a.json"
-            echo "built-$a=$(jq -c '.builtStatus' "/tmp/graph.$a.json")" >> "$GITHUB_OUTPUT"
-            echo "already built ($a): $(jq '[.builtStatus[] | select(.)] | length' "/tmp/graph.$a.json") / $(jq '.nodes | length' "/tmp/graph.$a.json")"
+          graphs=()
+          for a in $(jq -r '.arches[].arch' .github/blocks.json); do
+            glbx graph --format=json --check-built --arch "$a" > "/tmp/graph.$a.json"
+            graphs+=("$a=/tmp/graph.$a.json")
           done
+          m="$(python3 .github/plan-matrix.py --blocks .github/blocks.json \
+            --runners .github/runners.json "${graphs[@]}")"
+          echo "m=$m" >> "$GITHUB_OUTPUT"

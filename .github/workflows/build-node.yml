@@ -29,6 +29,7 @@ on:
         default: amd64
         type: string
       id-seed-override:
+        description: Defaults to the caller's workflow_dispatch input of the same name.
         default: ""
         type: string
       runner:
@@ -52,8 +53,9 @@ env:
   # Empty leaves the committed identity seed in force; glbx reads an empty
   # GLBX_ID_SEED_OVERRIDE as no override. A non-empty value reseeds every
   # identity, forcing a full rebuild of both the build and the reproducibility
-  # check.
-  GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override }}
+  # check. Falls back to the caller's dispatch input, so the generated build.yml
+  # need not repeat it on every block job.
+  GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override || github.event.inputs.id-seed-override }}
   # Enable out-of-container signing diagnostics on both the host signing service
   # and the in-container forwarding module, to trace a module-signing failure.
   GLBX_SIGN_DEBUG: "1"

@@ -1,0 +1,58 @@
+name: replan
+
+# Reusable: the per-block failure gate of build.yml. A block normally builds the
+# matrix the plan job computed before anything ran. This gate runs only when an
+# upstream job failed. It then recomputes the block's matrix against the
+# registry as it is now, keeping only nodes whose dependencies all got built.
+# Nodes behind a failed (or non-reproducible, or itself blocked) dependency are
+# dropped and listed in the step summary, so they don't fail as doomed builds and
+# every red job in the run is a real failure. Emits output `m` in the plan's
+# format, holding just this block, or {} if nothing is left to build.
+on:
+  workflow_call:
+    inputs:
+      block:
+        description: The block job id in build.yml (e.g. a12).
+        required: true
+        type: string
+      id-seed-override:
+        description: Defaults to the caller's workflow_dispatch input of the same name.
+        default: ""
+        type: string
+    outputs:
+      m:
+        description: JSON object mapping the block job id to its recomputed matrix, or {}.
+        value: ${{ jobs.replan.outputs.m }}
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  GLBX_REGISTRY: ghcr.io/${{ github.repository }}/objstore
+  GLBX_REGISTRY_USER: ${{ github.actor }}
+  GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override || github.event.inputs.id-seed-override }}
+
+jobs:
+  replan:
+    name: replan ${{ inputs.block }}
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.plan.outputs.m }}
+    steps:
+      - name: Check out the config repo
+        uses: actions/checkout@v5
+      - uses: ./.github/actions/glbx-bin
+        with:
+          arch: amd64
+      - name: Recompute block ${{ inputs.block }} from the current registry state
+        id: plan
+        env:
+          BLOCK: ${{ inputs.block }}
+        run: |
+          a="$(jq -r --arg b "$BLOCK" '.arches[] | select(.id == ($b | .[0:1])) | .arch' .github/blocks.json)"
+          glbx graph --format=json --check-built --arch "$a" > "/tmp/graph.$a.json"
+          m="$(python3 .github/plan-matrix.py --blocks .github/blocks.json \
+            --runners .github/runners.json --block "$BLOCK" "$a=/tmp/graph.$a.json")"
+          echo "m=$m" >> "$GITHUB_OUTPUT"

@@ -21,22 +21,43 @@ staging-preparation step; nothing in it is authoritative, non-regenerable state.
 ## The build pipeline
 
 `.github/workflows/build.yml` builds the whole artifact graph on GitHub-hosted
-runners: **one graph node per job**. Each job builds exactly its one node with
-recursion inhibited — every dependency must already be a cache hit — and then
-publishes that node to `ghcr.io/<owner>/<repo>/objstore`, the shared
-content-addressed cache that is the only channel between jobs. Graph edges become
-job `needs:`.
+runners: **one graph node per matrix entry**. Each entry calls `build-node.yml`,
+which builds exactly its one node with recursion inhibited (every dependency
+must already be a cache hit) and then publishes that node to
+`ghcr.io/<owner>/<repo>/objstore`, the shared content-addressed cache that is the
+only channel between jobs.
 
-The workflow is generated, not hand-written. The pipeline
+GitHub refuses workflow files over 500 KB, so nodes are not one job each. They
+are aggregated into a fixed budget of **blocks**: sets of mutually independent
+nodes that one matrix job builds in parallel. Block edges become job `needs:`.
+Batching makes a node wait for whole upstream blocks, not just its own
+dependencies, so the partition is optimized to keep that false wait small,
+measured as each node's relative growth in effective dependencies. A short
+chain like the kernel's signing-module dependencies therefore stays in its own
+blocks instead of queueing behind the whole first layer.
 
-    pkgs/ --(glbx graph)--> graph --(jq)--> build.yml
+The block structure is generated, not hand-written:
 
-runs end to end in `.github/generate-workflow.sh` (requires `glbx`, its sandbox
-stub, and `jq`): glbx reads the sources and emits the deterministic graph, jq
-turns it into one job per node. Nothing in between is stored — `build.yml` is the
-only committed derived artefact. Regenerate with:
+    pkgs/ --(glbx graph)--> graph per arch
+          --(.github/optimize-blocks.py)--> .github/blocks.json
+          --(.github/generate-build-yml.py)--> .github/workflows/build.yml
+
+`.github/generate-workflow.sh` runs this end to end. It requires `glbx`, its
+sandbox stub, and `python3`, and it pins the block budget (sized to the 500 KB
+limit) and the 256-entry matrix cap. Both `blocks.json` and `build.yml` are
+committed, and both steps are deterministic. Regenerate with:
 
     GLBX=path/to/glbx STUB=path/to/exec_env_stub .github/generate-workflow.sh
+
+What a block's matrix holds is decided at run time. The `plan` job
+(`.github/plan-matrix.py`) combines `blocks.json` with the registry state from
+`glbx graph --check-built`, and puts into each block only the nodes that are
+not yet built. Already-built nodes never show up as jobs, and a block with
+nothing to build is skipped. If a job fails, each downstream block's `replan`
+gate (otherwise skipped at no cost) recomputes that block's matrix and drops the
+nodes whose dependencies did not get built. Unrelated nodes still build, and
+every red job is a real failure. The dropped nodes are listed in the gate's step
+summary.
 
 A run's first job (`build-glbx`) compiles glbx from a chosen ref
 (`glbx-ref` dispatch input, default `main`) and shares the binaries as run-scoped
@@ -47,17 +68,18 @@ happens to have. Downstream jobs install those binaries onto `PATH`
 (`.github/actions/glbx-bin` drops them in `/usr/local/bin`) and run glbx directly
 on the host — no container layer — needing only an unprivileged-user-namespace
 sysctl for glbx's own sandbox. The run then **gates** on the graph: `check-graph`
-regenerates `build.yml` from the current sources and fails if it differs from the
-committed copy. So a stale committed workflow can never silently build the wrong
-thing — adding or removing a package means regenerating and committing `build.yml`.
+regenerates `blocks.json` and `build.yml` from the current sources and fails if
+either differs from the committed copy. So a stale committed workflow can never
+silently build the wrong thing — adding or removing a package means regenerating
+and committing both.
 
 All build logic lives in hand-authored **reusable workflows**
-(`.github/workflows/{build-glbx,check-graph,restore-inputs,plan,build-node}.yml`);
-the generated `build.yml` is thin, one caller job per node that `uses:`
-`build-node.yml` and carries only the node's `needs:` edges and the already-built
-skip guard — the structural wiring `check-graph` validates. Editing the per-node
-build logic is a one-file edit; regeneration only re-runs when the graph *shape*
-changes.
+(`.github/workflows/{build-glbx,check-graph,restore-inputs,plan,replan,build-node}.yml`).
+The generated `build.yml` is thin and minified: one matrix job per block that
+`uses:` `build-node.yml`, plus the block's replan gate carrying its `needs:`
+edges. That is the structural wiring `check-graph` validates. Editing the
+per-node build logic is a one-file edit, and regeneration only re-runs when the
+graph *shape* changes.
 
 ## The update pipeline
 

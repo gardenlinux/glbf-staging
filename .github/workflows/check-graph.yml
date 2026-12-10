@@ -1,8 +1,9 @@
 name: check-graph
 
 # Reusable: the drift gate. GitHub Actions cannot derive job structure at run
-# time, so build.yml is generated offline and committed; this regenerates it
-# from the current sources and fails the run if the committed copy has drifted.
+# time, so the block partition (.github/blocks.json) and build.yml are generated
+# offline and committed; this regenerates both from the current sources and
+# fails the run if either committed copy has drifted.
 on:
   workflow_call:
 
@@ -19,8 +20,11 @@ jobs:
         env:
           GLBX_ARCH: amd64
         run: |
-          .github/generate-workflow.sh /tmp/build.current.yml
-          if ! diff -u .github/workflows/build.yml /tmp/build.current.yml; then
-            echo '::error::committed .github/workflows/build.yml is stale; run .github/generate-workflow.sh and commit'
+          .github/generate-workflow.sh /tmp/build.current.yml /tmp/blocks.current.json
+          stale=0
+          diff -u .github/blocks.json /tmp/blocks.current.json || stale=1
+          diff -u .github/workflows/build.yml /tmp/build.current.yml || stale=1
+          if [ "$stale" -ne 0 ]; then
+            echo '::error::committed .github/blocks.json / .github/workflows/build.yml are stale; run .github/generate-workflow.sh and commit'
             exit 1
           fi
