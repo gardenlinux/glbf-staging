@@ -23,9 +23,12 @@ The node sets of blocks.json and the graphs must match exactly. A mismatch means
 blocks.json is stale, and the script fails: building from it would silently skip
 the nodes it does not know.
 
+With --max-parallel N each block's strategy gets a max-parallel share of N, so
+that roughly N matrix entries run at once across the whole run (see below).
+
 Usage:
   plan-matrix.py --blocks .github/blocks.json --runners .github/runners.json \\
-      [--block ID] ARCH=GRAPH.json [ARCH=GRAPH.json ...]
+      [--block ID] [--max-parallel N] ARCH=GRAPH.json [ARCH=GRAPH.json ...]
 """
 
 import argparse
@@ -39,6 +42,8 @@ def main():
     ap.add_argument("--blocks", required=True)
     ap.add_argument("--runners", required=True)
     ap.add_argument("--block", help="replan only this block id, dropping nodes with unbuilt deps")
+    ap.add_argument("--max-parallel", type=int, default=0,
+                    help="approximate cap on concurrently running entries (0: no cap)")
     ap.add_argument("graphs", nargs="+", metavar="ARCH=GRAPH.json")
     args = ap.parse_args()
 
@@ -53,6 +58,7 @@ def main():
             graphs[arch] = json.load(f)
 
     out, summary, stale = {}, [], False
+    depth_of, total = {}, {}  # block id -> depth; depth -> unbuilt entries at that depth
     for a in blocks["arches"]:
         arch = a["arch"]
         ids = [f"{a['id']}{i}" for i in range(len(a["blocks"]))]
@@ -78,7 +84,12 @@ def main():
             preds.setdefault(e["to"], []).append(e["from"])
         default = runners["default"][arch]
         todo = 0
+        depth = []
         for bid, b in zip(ids, a["blocks"]):
+            d = 1 + max((depth[n] for n in b["needs"]), default=-1)
+            depth.append(d)
+            depth_of[bid] = d
+            total[d] = total.get(d, 0) + sum(1 for k in b["nodes"] if built.get(k) is not True)
             if args.block and bid != args.block:
                 continue
             entries = []
@@ -99,6 +110,18 @@ def main():
                   file=sys.stderr)
     if stale:
         sys.exit("plan-matrix: .github/blocks.json is stale; run .github/generate-workflow.sh and commit")
+
+    # GitHub has no global job semaphore, only a per-matrix max-parallel. So the
+    # cap is approximated: blocks at the same depth of the block graph tend to
+    # run together, and they share the budget in proportion to their entries
+    # (at least 1 each). Neighbouring depths overlap in time and the minimum of 1
+    # can exceed the budget on a depth with many blocks, so the cap is not exact.
+    if args.max_parallel > 0:
+        for bid, strat in out.items():
+            n = len(strat["matrix"]["include"])
+            mp = max(1, args.max_parallel * n // max(total[depth_of[bid]], 1))
+            if mp < n:
+                strat["max-parallel"] = mp
 
     if summary and os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:

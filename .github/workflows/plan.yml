@@ -58,5 +58,5 @@ jobs:
             graphs+=("$a=/tmp/graph.$a.json")
           done
           m="$(python3 .github/plan-matrix.py --blocks .github/blocks.json \
-            --runners .github/runners.json "${graphs[@]}")"
+            --runners .github/runners.json --max-parallel 64 "${graphs[@]}")"
           echo "m=$m" >> "$GITHUB_OUTPUT"

@@ -54,5 +54,5 @@ jobs:
           a="$(jq -r --arg b "$BLOCK" '.arches[] | select(.id == ($b | .[0:1])) | .arch' .github/blocks.json)"
           glbx graph --format=json --check-built --arch "$a" > "/tmp/graph.$a.json"
           m="$(python3 .github/plan-matrix.py --blocks .github/blocks.json \
-            --runners .github/runners.json --block "$BLOCK" "$a=/tmp/graph.$a.json")"
+            --runners .github/runners.json --max-parallel 64 --block "$BLOCK" "$a=/tmp/graph.$a.json")"
           echo "m=$m" >> "$GITHUB_OUTPUT"
