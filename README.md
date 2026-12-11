@@ -45,9 +45,10 @@ blocks only its dependents — everything else still builds.
 (`labels`: the first matching key pattern wins; `debian-pkg-build:linux:*` needs
 a `large` runner), and the runner types (`runners`: arch, label, `runs_on`, and
 an optional `max` matrix size). Each runner type needs a matching
-`workers-<id>` job in `build.yml`. Setup sizes each matrix to the maximum number
-of targets *requiring* that type that could ever build concurrently (the
-graph's widest antichain of them), capped by `max` and the GitHub matrix limit.
+`workers-<id>` job in `build.yml`. Setup computes, per type, the maximum number of
+targets *requiring* that type that could ever build concurrently (the graph's
+widest antichain of them), P, and provisions ceil(sqrt(P)) workers, capped by
+`max` and the GitHub matrix limit.
 Unlabeled targets count towards the default (unlabeled) type of their arch;
 labeled runners may still pick up unlabeled work while they wait, but are not
 provisioned for it. A type with nothing to build is skipped.
