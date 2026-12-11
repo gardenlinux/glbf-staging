@@ -1,0 +1,14 @@
+pkg_type: debian
+# google-compute-engine (gcp): GCE guest configs (udev rules, sysctl, modprobe, rsyslog,
+# networkd-dispatcher hooks). Native source: GoogleCloudPlatform/guest-configs as
+# prepared by gardenlinux/package-google-compute-engine (files-only import).
+# gce-configs-trixie is dropped by debian/rules (TARGET_VERSION != trixie).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  google-compute-engine:
+    - google-compute-engine-oslogin:google-compute-engine-oslogin
+    - google-guest-agent:google-guest-agent
+    - nvme-cli:nvme-cli
+    - networkd-dispatcher:networkd-dispatcher
+    - jq:jq

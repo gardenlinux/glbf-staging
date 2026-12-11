@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+#	check for duplicate etc/services entries and abort if any found
+	@echo Checking for duplicate services:
+	@if (sed 's/#.*$$//;s/[[:space:]][[:space:]]*/ /g' etc/services | \
+	      while read name serv other; do \
+	        for a in $$name $$other; do echo $$a $$serv; done; \
+              done | sort | uniq -d | sed 's/^/  /' | grep ^); \
+        then \
+	  false; \
+	else \
+	  echo "  None found"; \
+	fi
+endif
+

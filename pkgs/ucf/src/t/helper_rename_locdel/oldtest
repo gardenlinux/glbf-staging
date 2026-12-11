@@ -1,0 +1,14 @@
+#!/bin/bash
+
+echo >&2 "test_15"
+handle_all_ucf_files "${PKGDIR}" "${LOCDIR}"
+mv "${PKGF}" "${PKGRF}"
+rm -f "${LOCF}"
+take_ref
+echo >&2 "rename_ucf_file ${LOCF} ${LOCRF}"
+rename_ucf_file "${LOCF}" "${LOCRF}"
+echo >&2 "handle_all_ucf_files ${PKGDIR}${LOCDIR}"
+handle_all_ucf_files "${PKGDIR}" "${LOCDIR}"
+is_deleted "${LOCF}" && is_deleted "${LOCRF}" && check_ucfq_number 1
+return $?
+

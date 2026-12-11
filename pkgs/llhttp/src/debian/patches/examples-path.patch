@@ -1,0 +1,19 @@
+Description: use node-llhttp module to load files in example
+ Assuming llttp/*.wasm exist
+Forwarded: not-needed
+Last-Update: 2025-07-16
+Author: Jérémy Lal <kapouer@melix.org>
+--- a/examples/wasm.ts
++++ b/examples/wasm.ts
+@@ -7,9 +7,9 @@
+  */
+ import { readFileSync } from 'fs';
+ import { resolve } from 'path';
+-import constants from '../build/wasm/constants';
++import { constants } from 'llhttp';
+ 
+-const bin = readFileSync(resolve(__dirname, '../build/wasm/llhttp.wasm'));
++const bin = readFileSync(require.resolve('llhttp/llhttp.wasm'));
+ const mod = new WebAssembly.Module(bin);
+ 
+ const REQUEST = constants.TYPE.REQUEST;

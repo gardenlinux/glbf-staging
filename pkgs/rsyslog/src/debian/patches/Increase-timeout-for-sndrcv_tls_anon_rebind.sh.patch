@@ -1,0 +1,24 @@
+From: Michael Biebl <biebl@debian.org>
+Date: Sat, 7 Nov 2026 19:49:24 +0100
+Subject: Increase timeout for sndrcv_tls_anon_rebind.sh
+
+This test runs very slow on riscv64 and can run into a timeout so
+set TB_TEST_MAX_RUNTIME=1500 (default 580).
+
+See https://github.com/rsyslog/rsyslog/issues/7894
+---
+ tests/sndrcv_tls_anon_rebind.sh | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tests/sndrcv_tls_anon_rebind.sh b/tests/sndrcv_tls_anon_rebind.sh
+index 75171d5..1f87c7d 100755
+--- a/tests/sndrcv_tls_anon_rebind.sh
++++ b/tests/sndrcv_tls_anon_rebind.sh
+@@ -6,6 +6,7 @@
+ skip_platform "SunOS"  "Test fails with environment-induced errors, which we cannot solve"
+ 
+ export NUMMESSAGES=25000 #25000
++export TB_TEST_MAX_RUNTIME=1800 # this test is VERY slow, so we need to override max runtime
+ 
+ # uncomment for debugging support:
+ # start up the instances

@@ -1,0 +1,22 @@
+From: Reinhard Tartler <siretart@tauware.de>
+Date: Mon, 15 Sep 2025 13:31:22 -0400
+Subject: Fix ftbfs on mips64el in remap-rootfs.go
+
+Forwarded: no
+---
+ tests/cmd/remap-rootfs/remap-rootfs.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/cmd/remap-rootfs/remap-rootfs.go b/tests/cmd/remap-rootfs/remap-rootfs.go
+index 0c4eb20..a28da34 100644
+--- a/tests/cmd/remap-rootfs/remap-rootfs.go
++++ b/tests/cmd/remap-rootfs/remap-rootfs.go
+@@ -49,7 +49,7 @@ type inodeID struct {
+ }
+ 
+ func toInodeID(st *syscall.Stat_t) inodeID {
+-	return inodeID{Dev: st.Dev, Ino: st.Ino}
++	return inodeID{Dev: uint64(st.Dev), Ino: st.Ino} // on mips64le, "stat.Dev" is a uint32
+ }
+ 
+ func remapRootfs(root string, uidMap, gidMap []specs.LinuxIDMapping) error {

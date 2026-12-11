@@ -1,0 +1,18 @@
+Subject: Remove python3-ism from loader
+Origin: upstream, commit 0.4.27-11-gc7a2e7b <https://github.com/ahupp/python-magic/commit/0.4.27-11-gc7a2e7b>
+Author: Adam Hupp <adam@hupp.org>
+Date: Tue Jan 10 15:03:22 2023 -0800
+Forwarded: not-needed
+
+--- a/magic/loader.py
++++ b/magic/loader.py
+@@ -19,7 +19,8 @@
+ 
+     try:
+       local_brew_path = subprocess.check_output(['brew', '--prefix']).decode('UTF-8')
+-      paths.append(f'{local_brew_path.strip()}/lib')
++      local_brew_path = local_brew_path.strip()
++      paths.append(local_brew_path + '/lib')
+     except:
+       pass
+ 

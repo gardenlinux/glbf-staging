@@ -3117,12 +3117,10 @@ binary-arch: $(foreach i,$(arch_binaries),$(binary_stamp)-$(i)) debian/arch_bina
 	test ! -s debian/arch_binaries.all || \
 	  dh_compress $(foreach p,$(shell echo `cat debian/arch_binaries.all`),-p$(p)) \
 	    -X.log.xz -X.sum.xz -X.c -X.txt -X.tag -X.map -XREADME.Bugs
-	@echo LTO_PLUGIN debug
 	-find debian -name liblto_plugin.so -ls
 	test ! -s debian/arch_binaries.all || \
 	  dh_fixperms $(foreach p,$(shell echo `cat debian/arch_binaries.all`),-p$(p))
-	-find debian -name liblto_plugin.so -ls
-	-find debian -name liblto_plugin.so -type f -perm 755 | xargs -r -t chmod a-x
+	@echo LTO_PLUGIN debug
 	-find debian -name liblto_plugin.so -ls
 ifeq ($(with_ada),yes)
 	find $$(ls -d $(d_gnat) $(d_gnatsjlj) $(d_snap) 2>/dev/null) \

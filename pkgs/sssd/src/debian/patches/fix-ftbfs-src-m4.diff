@@ -1,0 +1,21 @@
+Description: Avoid FTBFS due to unfound Makefile target src/m4.
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+Abstract:
+ Without this patch, the build aborts half-way with below error message
+ ```
+ make[3]: *** No rule to make target 'src/m4', needed by 'all-am'.  Stop.
+ make[3]: *** Waiting for unfinished jobs....
+ ```
+
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -1838,8 +1838,7 @@
+     src/examples/logrotate \
+     src/providers/sssd_be.exports \
+     src/sss_client/COPYING \
+-    src/sss_client/COPYING.LESSER \
+-    src/m4
++    src/sss_client/COPYING.LESSER
+ 
+ dist_sssddefaultconf_DATA = \
+     src/examples/sssd.conf

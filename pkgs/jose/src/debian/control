@@ -1,0 +1,55 @@
+Source: jose
+Maintainer: Christoph Biedl <debian.axhn@manchmal.in-ulm.de>
+Homepage: https://github.com/latchset/jose
+Standards-Version: 4.7.4
+Vcs-Browser: https://git.in-ulm.de/cbiedl/jose
+Vcs-Git: https://git.in-ulm.de/cbiedl/jose.git
+Build-Depends: debhelper-compat (= 13),
+    asciidoc,
+    jq,
+    libjansson-dev,
+    libssl-dev,
+    meson,
+    pkgconf,
+    zlib1g-dev,
+Section: net
+
+Package: jose
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends},
+Description: C implementation of Javascript Object Signing and Encryption standards
+ José is a C-language implementation of the Javascript Object Signing
+ and Encryption standards. Specifically, José aims towards implementing
+ the following standards:
+ .
+   RFC 7515 - JSON Web Signature (JWS)
+   RFC 7516 - JSON Web Encryption (JWE)
+   RFC 7517 - JSON Web Key (JWK)
+   RFC 7518 - JSON Web Algorithms (JWA)
+   RFC 7519 - JSON Web Token (JWT)
+   RFC 7520 - Examples of ... JOSE
+   RFC 7638 - JSON Web Key (JWK) Thumbprint
+
+Package: libjose0
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends},
+Section: libs
+Multi-Arch: same
+Description: Javascript Object Signing and Encryption (José) - library
+ This package provides the shared library for José, a C-language
+ implementation of the Javascript Object Signing and Encryption
+ standards.
+
+Package: libjose-dev
+Architecture: any
+Depends: ${misc:Depends},
+    libjansson-dev,
+    libjose0 (= ${binary:Version}),
+    libssl-dev,
+    zlib1g-dev,
+Section: libdevel
+Multi-Arch: same
+Description: Javascript Object Signing and Encryption (José) - development files
+ This package provides the development files for José, a C-language
+ implementation of the Javascript Object Signing and Encryption
+ standards.

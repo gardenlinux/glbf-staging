@@ -1,0 +1,23 @@
+From: yangfl <yangfl@users.noreply.github.com>
+Date: Tue, 25 Nov 2026 09:30:00 +0800
+Subject: [PATCH 1/8] Increment soversion
+
+Increment soversion due to breaking runtime patch.
+---
+ meson.build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/meson.build b/meson.build
+--- a/meson.build
++++ b/meson.build
+@@ -95,7 +95,7 @@
+     include_directories : inc_inih,
+     c_args : [arg_static, extra_args],
+     install : distro_install,
+-    kwargs : library_kwargs,
++    kwargs : {'soversion': '1', 'version': meson.project_version()},
+     gnu_symbol_visibility: 'hidden'
+ )
+ 
+-- 
+2.50.1

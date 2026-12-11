@@ -1,0 +1,37 @@
+#!/usr/bin/make -f
+
+DEB_CMAKE_EXTRA_FLAGS := -DBUILD_STATIC_LIB=ON -DLIB_INSTALL_DIR=/usr/lib/$(DEB_HOST_MULTIARCH) -DUNIT_TESTING=$(if $(filter nocheck,$(DEB_BUILD_OPTIONS)),OFF,ON) -DWITH_GSSAPI=ON -DWITH_FIDO2=OFF
+
+export DEB_LDFLAGS_MAINT_APPEND = -Wl,-z,defs -Wl,-O1
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+override_dh_clean:
+	rm -rf debian/home-openssl
+	dh_clean
+
+override_dh_auto_clean:
+	dh_auto_clean -Bbuild-openssl
+
+override_dh_auto_configure:
+	dh_auto_configure -Bbuild-openssl -- \
+		$(DEB_CMAKE_EXTRA_FLAGS) \
+		-DDOXYGEN_AWESOME_CSS_DIR=/usr/share/doxygen-awesome-css
+
+override_dh_auto_build:
+	dh_auto_build -Bbuild-openssl
+# only build documentation if doxygen is installed and the nodoc profile is not set
+ifeq ($(filter nodoc,$(DEB_BUILD_PROFILES)),)
+ifneq ($(shell which doxygen),)
+	$(MAKE) -Cbuild-openssl docs
+endif
+endif
+
+override_dh_auto_install:
+	dh_auto_install -Bbuild-openssl
+
+override_dh_auto_test:
+	mkdir debian/home-openssl
+	HOME=debian/home-openssl dh_auto_test -Bbuild-openssl --no-parallel

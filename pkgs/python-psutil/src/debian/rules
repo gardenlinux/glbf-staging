@@ -1,0 +1,36 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+# skipping tests:
+#   - test_memleaks.py: requires psleak, not in Debian (ITP #1128991)
+#   - test_sensors_temperatures: https://github.com/giampaolo/psutil/issues/2551
+#   - test_ips: https://github.com/giampaolo/psutil/issues/2555
+#   - test_emulate_use_cpuinfo,
+#     test_emulate_use_second_file,
+#     test_cpu_freq,
+#     test_against_nproc,
+#     test_cpu_affinity: https://github.com/giampaolo/psutil/issues/2557
+#   - all other tests skipped since they dont run reliably in chroot/containers
+export PYBUILD_TEST_ARGS = --verbose \
+                           --ignore=tests/test_memleaks.py \
+                           -k '    not test_disk_partition \
+			       and not test_import_all \
+			       and not test_against_findmnt \
+			       and not test_comparisons \
+			       and not test_who \
+			       and not test_invocation \
+			       and not test_users \
+			       and not test_procsmem \
+			       and not test_all \
+			       and not test_sensors_temperatures \
+			       and not test_ips \
+			       and not test_emulate_use_cpuinfo \
+			       and not test_emulate_use_second_file \
+			       and not test_cpu_freq \
+			       and not test_against_nproc \
+			       and not test_cpu_affinity \
+			   '
+
+%:
+	dh $@ --buildsystem=pybuild

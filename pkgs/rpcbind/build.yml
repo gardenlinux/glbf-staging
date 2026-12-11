@@ -1,0 +1,11 @@
+pkg_type: debian
+# RPC portmapper (nfs-common hard dep). libtirpc + libwrap + libsystemd, all shipped.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  rpcbind:
+    - adduser:adduser
+    - libtirpc:libtirpc3t64
+    - tcp-wrappers:libwrap0
+    - systemd:libsystemd0
+    - glibc:libc6

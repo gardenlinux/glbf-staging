@@ -115,7 +115,6 @@ endif
 	  $(if $(unstripped_exe),-X/crab1)
 	dh_shlibdeps -p$(p_grs_n)
 
-	mkdir -p $(d_grs_n)/usr/share/lintian/overrides
 	( \
 	  echo '$(p_grs_n) binary: hardening-no-pie'; \
 	  echo '$(p_grs_n) binary: no-manual-page'; \
@@ -155,11 +154,6 @@ $(binary_stamp)-grs: $(install_stamp)
 
 	dh_installdocs -p$(p_grs)
 	dh_installchangelogs -p$(p_grs) #src/gcc/rs/ChangeLog
-
-	mkdir -p $(d_grs)/usr/share/lintian/overrides
-	( \
-	  echo '$(p_grs) binary: no-manual-page'; \
-	) > $(d_grs)/usr/share/lintian/overrides/$(p_grs)
 
 	$(dh_compat2) dh_movefiles -p$(p_grs) $(files_grs)
 

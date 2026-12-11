@@ -1,0 +1,20 @@
+From: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Date: Wed, 24 Jun 2026 11:11:56 +0100
+Subject: Force GCC to inline talloc_chunk_from_ptr to avoid LTO errors
+
+---
+ lib/ccan/ccan/talloc/talloc.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/lib/ccan/ccan/talloc/talloc.c b/lib/ccan/ccan/talloc/talloc.c
+index 0c6bcda..fdab193 100644
+--- a/lib/ccan/ccan/talloc/talloc.c
++++ b/lib/ccan/ccan/talloc/talloc.c
+@@ -112,6 +112,7 @@ struct talloc_chunk {
+ #define TC_PTR_FROM_CHUNK(tc) ((void *)(TC_HDR_SIZE + (char*)tc))
+ 
+ /* panic if we get a bad magic value */
++__attribute__((always_inline))
+ static inline struct talloc_chunk *talloc_chunk_from_ptr(const void *ptr)
+ {
+ 	const char *pp = (const char *)ptr;

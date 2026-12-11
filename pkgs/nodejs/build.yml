@@ -1,0 +1,39 @@
+pkg_type: debian
+# nodejs (nodejs feature): libnode137 + nodejs. Uses Debian's shared system libs
+# (ada/brotli/c-ares/hdr-histogram/icu/llhttp/nghttp2/3/ngtcp2/simdjson/simdutf/
+# sqlite/openssl/uv/zlib/zstd) and shared JS builtins (acorn/undici/minimatch).
+build_profiles: [nocheck]
+build_options: [nocheck]
+runtime_depends:
+  libnode137:
+    - ada-url:libada-url0-4
+    - brotli:libbrotli1
+    - c-ares:libcares2
+    - libhdr-histogram:libhdr-histogram6
+    - icu:libicu78
+    - llhttp:libllhttp9.4
+    - nghttp2:libnghttp2-14
+    - nghttp3:libnghttp3-9
+    - ngtcp2:libngtcp2-16
+    - ngtcp2:libngtcp2-crypto-ossl0
+    - simdjson:libsimdjson36
+    - simdutf:libsimdutf39
+    - sqlite3:libsqlite3-0
+    - openssl:libssl3t64
+    - libuv1:libuv1t64
+    - zlib:zlib1g
+    - libzstd:libzstd1
+    - acorn:node-acorn
+    - node-minimatch:node-minimatch
+    - node-undici:node-undici
+    # same-source edge closing the cycle (libnode137 -> node-* -> nodejs): closure-only, legal
+    - nodejs:nodejs
+    - gcc-16:libstdc++6
+    - gcc-16:libgcc-s1
+    - glibc:libc6
+  nodejs:
+    - nodejs:libnode137
+    - node-corepack:node-corepack
+    - gcc-16:libstdc++6
+    - gcc-16:libgcc-s1
+    - glibc:libc6

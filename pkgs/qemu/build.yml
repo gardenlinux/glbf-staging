@@ -1,0 +1,82 @@
+pkg_type: debian
+# Headless qemu (kvm/lima/vhost). pkg.qemu.omit-user drops qemu-user*, omit-system-xen
+# the Xen helper (no libxen). glbf profile pkg.glbf.headless only limits the arch:all
+# qemu-system-data firmware to native x86 components (optionroms, qboot, keymaps):
+# skips all cross-toolchain firmware builds. GUI/spice/opengl module packages are built
+# (unshipped). Features that would link unimported libs into SHIPPED binaries are
+# --disable'd via the debian/control option comments: capstone/bpf/rdma/vde/vnc-jpeg/
+# png/pmem (qemu-system-x86), alsa/brlapi/smartcard/usb-redir (qemu-system-common
+# modules, dropped from its .install), blkio/rbd (qemu-block-extra).
+# Ships qemu-guest-agent, qemu-utils, qemu-block-extra, qemu-system-{x86,common,data};
+# the other qemu-system-<arch> binaries are built but not shipped.
+build_profiles: [nocheck, nodoc, pkg.qemu.omit-user, pkg.qemu.omit-system-xen, pkg.glbf.headless]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  qemu-guest-agent:
+    - glib2.0:libglib2.0-0t64
+    - numactl:libnuma1
+    - systemd:libudev1
+    - liburing:liburing2
+    - glibc:libc6
+  qemu-utils:
+    - glib2.0:libglib2.0-0t64
+    - libaio:libaio1t64
+    - fuse3:libfuse3-4
+    - gmp:libgmp10
+    - gnutls28:libgnutls30t64
+    - nettle:libnettle8t64
+    - nettle:libhogweed6t64
+    - numactl:libnuma1
+    - liburing:liburing2
+    - glibc:libc6
+  # qemu-block-extra: curl/iscsi/nfs/ssh (+dmg-bz2) modules; rbd/blkio disabled.
+  qemu-block-extra:
+    - qemu:qemu-utils
+    - glib2.0:libglib2.0-0t64
+    - curl:libcurl4-gnutls
+    - libiscsi:libiscsi7
+    - libnfs:libnfs14
+    - libssh:libssh-4
+    - bzip2:libbz2-1.0
+    - glibc:libc6
+  qemu-system-data: []
+  qemu-system-common:
+    - gmp:libgmp10
+    - gnutls28:libgnutls30t64
+    - nettle:libnettle8t64
+    - nettle:libhogweed6t64
+    - numactl:libnuma1
+    - liburing:liburing2
+    - glib2.0:libglib2.0-0t64
+    - libcap-ng:libcap-ng0
+    - ncurses:libncursesw6
+    - ncurses:libtinfo6
+    - libusb-1.0:libusb-1.0-0
+    - pixman:libpixman-1-0
+    - systemd:libudev1
+    - glibc:libc6
+  qemu-system-x86:
+    - qemu:qemu-system-common
+    - qemu:qemu-system-data
+    - seabios:seabios
+    - ipxe:ipxe-qemu-amd64
+    - glib2.0:libglib2.0-0t64
+    - pixman:libpixman-1-0
+    - libslirp:libslirp0
+    - device-tree-compiler:libfdt1
+    - libseccomp:libseccomp2
+    - libcap-ng:libcap-ng0
+    - numactl:libnuma1
+    - liburing:liburing2
+    - libaio:libaio1t64
+    - gnutls28:libgnutls30t64
+    - nettle:libnettle8t64
+    - nettle:libhogweed6t64
+    - gmp:libgmp10
+    - libzstd:libzstd1
+    - cyrus-sasl2:libsasl2-2
+    - systemd:libudev1
+    - fuse3:libfuse3-4
+    - zlib:zlib1g
+    - gcc-16:libgcc-s1
+    - glibc:libc6

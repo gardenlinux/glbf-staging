@@ -1,0 +1,19 @@
+Author: Martin-Éric Racine <martin-eric.racine@iki.fi>
+Last-Update: 2025-01-24
+Description: Uncomment 'hostname' in dhcpcd.conf (Closes: #1089598)
+Forwarded: not-needed
+
+Debian really wants DDNS to work out of the box, so let's uncomment
+'hostname' in /etc/dhcpcd.conf until this has been fixed upstream.
+
+--- a/src/dhcpcd.conf
++++ b/src/dhcpcd.conf
+@@ -5,7 +5,7 @@
+ #controlgroup wheel
+ 
+ # Inform the DHCP server of our hostname for DDNS.
+-#hostname
++hostname
+ 
+ # Use the hardware address of the interface for the Client ID.
+ #clientid

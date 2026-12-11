@@ -1,0 +1,19 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/pkg-info.mk
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	dh_auto_install -- \
+	LIBDIR=/usr/lib/$(DEB_HOST_MULTIARCH) \
+	PAMDIR=/usr/lib/$(DEB_HOST_MULTIARCH)/security \
+	SYSTEMDDIR=/usr/lib/systemd/system \
+	PRESETDIR=/usr/lib/systemd/system-preset \
+	VERSION=$(DEB_VERSION_UPSTREAM)
+
+override_dh_auto_test:
+	$(MAKE) alltests

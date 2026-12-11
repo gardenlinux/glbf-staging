@@ -1,0 +1,25 @@
+---
+include:
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/salsa-ci.yml
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/pipeline-jobs.yml
+
+variables:
+  SALSA_CI_DISABLE_CROSSBUILD_ARM64: '0'
+  SALSA_CI_DISABLE_BUILD_PACKAGE_ARM64: '0'
+  SALSA_CI_DISABLE_BUILD_PACKAGE_RISCV64: '0'
+
+build arm64:
+  extends: .build-package-arm64
+  rules:
+    - if: $CI_PROJECT_ROOT_NAMESPACE  == "debian"
+
+build riscv64:
+  extends: .build-package-riscv64
+  variables:
+    DB_BUILD_TYPE: 'any'
+  rules:
+    - if: $CI_PROJECT_ROOT_NAMESPACE  == "debian"
+
+build i386:
+  variables:
+    DB_BUILD_TYPE: 'any'

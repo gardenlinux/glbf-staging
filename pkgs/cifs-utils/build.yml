@@ -1,0 +1,17 @@
+pkg_type: debian
+# SMB/CIFS mount tools (gardener). cifs.upcall (krb5/GSS) and cifs.idmap/cifsacl
+# (winbind libwbclient) disabled: mount.cifs with ntlmssp/password auth + cifscreds.
+# libtalloc2 comes from the samba source (built only for that lib).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  cifs-utils:
+    - python3-defaults:python3
+    - samba:libtalloc2
+    - keyutils:libkeyutils1
+    - libcap-ng:libcap-ng0
+    - pam:libpam0g
+    - krb5:libgssapi-krb5-2
+    - krb5:libkrb5-3
+    - samba:libwbclient0
+    - glibc:libc6

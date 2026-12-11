@@ -1,0 +1,30 @@
+From 2f560e2b0ddca402f8b19d8a7cfd02871ea26927 Mon Sep 17 00:00:00 2001
+From: Simon Josefsson <simon@josefsson.org>
+Date: Wed, 14 Jan 2026 17:01:32 +0100
+Subject: [PATCH] Fix likely off by one error in _asn1_expand_object_id
+
+Thanks to Daniel Broms for report.
+---
+ lib/parser_aux.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/lib/parser_aux.c b/lib/parser_aux.c
+index 813b3d8..ff541fe 100644
+--- a/lib/parser_aux.c
++++ b/lib/parser_aux.c
+@@ -739,11 +739,11 @@ _asn1_change_integer_value (asn1_node node)
+ /******************************************************************/
+ int
+ _asn1_expand_object_id (list_type **list, asn1_node node)
+ {
+   asn1_node p, p2, p3, p4, p5;
+-  char name_root[ASN1_MAX_NAME_SIZE], name2[2 * ASN1_MAX_NAME_SIZE + 1];
++  char name_root[ASN1_MAX_NAME_SIZE], name2[2 * ASN1_MAX_NAME_SIZE + 2];
+   int move, tlen, tries;
+   unsigned max_constants;
+ 
+   if (node == NULL)
+     return ASN1_ELEMENT_NOT_FOUND;
+-- 
+2.51.0
+

@@ -1,0 +1,17 @@
+#!/bin/sh
+
+IPVSADM="/usr/sbin/ipvsadm"
+IPVSADM_RULES="/etc/ipvsadm.rules"
+
+: ${AUTO:=false}
+
+if [ "${AUTO}" = "true" ]; then
+
+    if [ ! -f $IPVSADM_RULES ]; then
+	echo "# $(basename $IPVSADM_RULES)" >$IPVSADM_RULES
+    fi
+
+    $IPVSADM -C
+    grep -v "^#" $IPVSADM_RULES | $IPVSADM -R
+
+fi

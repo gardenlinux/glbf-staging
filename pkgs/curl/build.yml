@@ -1,0 +1,35 @@
+pkg_type: debian
+# Both flavours (OpenSSL libcurl4t64 + GnuTLS libcurl4-gnutls) built from the pristine
+# control. Only libssh2/librtmp/libpsl are --without'd in debian/rules (not imported);
+# their -dev build-deps stay (lockfile only).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck]
+runtime_depends:
+  libcurl4t64:
+    - nghttp3:libnghttp3-9
+    - ngtcp2:libngtcp2-16
+    - ngtcp2:libngtcp2-crypto-ossl0
+    - brotli:libbrotli1
+    - krb5:libgssapi-krb5-2
+    - libidn2:libidn2-0
+    - openldap:libldap2
+    - nghttp2:libnghttp2-14
+    - openssl:libssl3t64
+    - libzstd:libzstd1
+    - zlib:zlib1g
+    - glibc:libc6
+  libcurl4-gnutls:
+    - nghttp3:libnghttp3-9
+    - ngtcp2:libngtcp2-16
+    - ngtcp2:libngtcp2-crypto-gnutls8
+    - brotli:libbrotli1
+    - gnutls28:libgnutls30t64
+    - nettle:libnettle8t64
+    - krb5:libgssapi-krb5-2
+    - libidn2:libidn2-0
+    - openldap:libldap2
+    - nghttp2:libnghttp2-14
+    - libzstd:libzstd1
+    - zlib:zlib1g
+    - glibc:libc6
+  curl: [curl:libcurl4t64, zlib:zlib1g, glibc:libc6]

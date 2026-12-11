@@ -1,0 +1,14 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  # lsb-base is satisfied by sysvinit-utils (Provides: lsb-base).
+  # ISCSI_RDMA dropped in rules → no libibverbs/librdmacm. Only the `tgt` binary
+  # is shipped (tgt-rbd/tgt-glusterfs need ceph/gluster, not built).
+  tgt:
+    - sg3-utils:sg3-utils
+    - sysvinit:sysvinit-utils
+    - libconfig-general-perl:libconfig-general-perl
+    - libaio:libaio1t64
+    - systemd:libsystemd0
+    - glibc:libc6

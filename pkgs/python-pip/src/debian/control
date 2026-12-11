@@ -1,0 +1,57 @@
+Source: python-pip
+Section: python
+Maintainer: Debian Python Team <team+python@tracker.debian.org>
+Uploaders: Carl Chenet <chaica@debian.org>,
+           Stefano Rivera <stefanor@debian.org>,
+Homepage: https://pip.pypa.io/en/stable/
+Build-Depends: debhelper-compat (= 13),
+               dh-sequence-python3,
+               dh-sequence-sphinxdoc <!nodoc>,
+               furo <!nodoc>,
+               pybuild-plugin-pyproject,
+               python3,
+               python3-doc <!nodoc>,
+               python3-flit,
+               python3-myst-parser <!nodoc>,
+               python3-sphinx (>= 7) <!nodoc>,
+               python3-sphinx-copybutton <!nodoc>,
+               python3-sphinx-inline-tabs <!nodoc>,
+               python3-sphinx-issues <!nodoc>,
+               towncrier <!nodoc>,
+Standards-Version: 4.7.4
+Vcs-Git: https://salsa.debian.org/python-team/packages/python-pip.git
+Vcs-Browser: https://salsa.debian.org/python-team/packages/python-pip
+
+Package: python3-pip
+Architecture: all
+Depends: ca-certificates,
+         python3-wheel,
+         ${misc:Depends},
+         ${python3:Depends},
+Recommends: build-essential,
+            python3-dev (>= 3.2),
+            ${sphinxdoc:Depends},
+Breaks: python-pip
+Replaces: python-pip
+Provides: pip
+Description: Python package installer
+ pip is the Python package installer.  It integrates with virtualenv, doesn't
+ do partial installs, can save package state for replaying, can install from
+ non-egg sources, and can install from version control repositories.
+ .
+ This is the Python 3 version of the package.
+
+Package: python3-pip-whl
+Architecture: all
+Depends: ca-certificates,
+         ${misc:Depends},
+Multi-Arch: foreign
+Breaks: python-pip-whl (<< 21.3.1+dfsg-2~),
+Replaces: python-pip-whl (<< 21.3.1+dfsg-2~),
+Description: Python package installer (pip wheel)
+ pip is the Python package installer.  It integrates with virtualenv, doesn't
+ do partial installs, can save package state for replaying, can install from
+ non-egg sources, and can install from version control repositories.
+ .
+ This is the support package for the PEP 427 wheel version of the package,
+ required for using pip inside a virtual environment.

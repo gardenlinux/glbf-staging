@@ -1,0 +1,152 @@
+Source: libsemanage
+Vcs-Git: https://salsa.debian.org/selinux-team/libsemanage.git
+Vcs-Browser: https://salsa.debian.org/selinux-team/libsemanage
+Section: libdevel
+Maintainer: Debian SELinux maintainers <selinux-devel@lists.alioth.debian.org>
+Uploaders: Laurent Bigonville <bigon@debian.org>,
+           Russell Coker <russell@coker.com.au>
+Standards-Version: 4.7.4
+Build-Depends: bison,
+               debhelper-compat (= 14),
+               dh-sequence-python3 <!nopython>,
+               dh-sequence-ruby <!noruby>,
+               file,
+               flex,
+               gem2deb (>= 0.5.0~) <!noruby>,
+               libaudit-dev,
+               libbz2-dev,
+               libcunit1-dev <!nocheck>,
+               libpython3-all-dev <!nopython>,
+               libselinux-dev (>= 3.11),
+               libsepol-dev (>= 3.11),
+               pkg-config,
+               python3-all-dev:any <!nopython>,
+               secilc (>= 3.11) <!nocheck>,
+               swig <!nopython> <!noruby>
+Homepage: https://selinuxproject.github.io/
+XS-Ruby-Versions: all
+
+Package: libsemanage-common
+Architecture: all
+Section: libs
+Multi-Arch: foreign
+Description: Common files for SELinux policy management libraries
+ This package provides the common files used by the shared libraries
+ for SELinux policy management.
+ .
+ Security-enhanced Linux is a patch of the Linux kernel and a
+ number of utilities with enhanced security functionality designed to
+ add mandatory access controls to Linux.  The Security-enhanced Linux
+ kernel contains new architectural components originally developed to
+ improve the security of the Flask operating system. These
+ architectural components provide general support for the enforcement
+ of many kinds of mandatory access control policies, including those
+ based on the concepts of Type Enforcement, Role-based Access
+ Control, and Multi-level Security.
+
+Package: libsemanage2
+Architecture: linux-any
+Section: libs
+Depends: libsemanage-common (>= ${source:Version})
+Multi-Arch: same
+Description: SELinux policy management library
+ This package provides the shared libraries for SELinux policy management.
+ It uses libsepol for binary policy manipulation and libselinux for
+ interacting with the SELinux system.  It also exec's helper programs
+ for loading policy and for checking whether the file_contexts
+ configuration is valid (load_policy and setfiles from
+ policycoreutils) presently, although this may change at least for the
+ bootstrapping case
+ .
+ Security-enhanced Linux is a patch of the Linux kernel and a
+ number of utilities with enhanced security functionality designed to
+ add mandatory access controls to Linux.  The Security-enhanced Linux
+ kernel contains new architectural components originally developed to
+ improve the security of the Flask operating system. These
+ architectural components provide general support for the enforcement
+ of many kinds of mandatory access control policies, including those
+ based on the concepts of Type Enforcement, Role-based Access
+ Control, and Multi-level Security.
+
+Package: libsemanage-dev
+Architecture: linux-any
+Depends: libaudit-dev,
+         libbz2-dev,
+         libselinux-dev (>= 3.11),
+         libsemanage2 (= ${binary:Version}),
+         libsepol-dev (>= 3.11)
+Multi-Arch: same
+Description: Header files and libraries for SELinux policy manipulation
+ This package provides an API for the management of SELinux policies.
+ It contains the static libraries and header files needed
+ for developing applications that manage SELinux policies.
+ .
+ Security-enhanced Linux is a patch of the Linux kernel and a
+ number of utilities with enhanced security functionality designed to
+ add mandatory access controls to Linux.  The Security-enhanced Linux
+ kernel contains new architectural components originally developed to
+ improve the security of the Flask operating system. These
+ architectural components provide general support for the enforcement
+ of many kinds of mandatory access control policies, including those
+ based on the concepts of Type Enforcement, Role-based Access
+ Control, and Multi-level Security.
+
+Package: ruby-semanage
+Architecture: linux-any
+Section: ruby
+Build-Profiles: <!noruby>
+Multi-Arch: same
+Description: Ruby bindings to for SELinux policy management
+ This package provides the Ruby bindings needed for developing Ruby
+ applications that manage SELinux policies.
+ .
+ Security-enhanced Linux is a patch of the Linux kernel and a
+ number of utilities with enhanced security functionality designed to
+ add mandatory access controls to Linux.  The Security-enhanced Linux
+ kernel contains new architectural components originally developed to
+ improve the security of the Flask operating system. These
+ architectural components provide general support for the enforcement
+ of many kinds of mandatory access control policies, including those
+ based on the concepts of Type Enforcement, Role-based Access
+ Control, and Multi-level Security.
+
+Package: python3-semanage
+Architecture: linux-any
+Depends: ${python3:Depends}
+Section: python
+Build-Profiles: <!nopython>
+Description: Python3 bindings for SELinux policy management
+ This package provides Python3 bindings for the management of SELinux
+ policies.
+ .
+ Security-enhanced Linux is a patch of the Linux kernel and a
+ number of utilities with enhanced security functionality designed to
+ add mandatory access controls to Linux.  The Security-enhanced Linux
+ kernel contains new architectural components originally developed to
+ improve the security of the Flask operating system. These
+ architectural components provide general support for the enforcement
+ of many kinds of mandatory access control policies, including those
+ based on the concepts of Type Enforcement, Role-based Access
+ Control, and Multi-level Security.
+
+Package: semanage-utils
+Architecture: all
+Depends: libsepol2 (>= 3.11),
+         python3 (>= 3.13),
+         python3-selinux (>= 3.11),
+         python3-semanage (>= 3.11)
+Section: admin
+Description: SELinux policy management utilities
+ This package contains an utility that can be used to migrate from the old
+ policy store format (HLL, stored in /etc/selinux) to the new one (CLI, stored
+ in /var/lib/selinux).
+ .
+ Security-enhanced Linux is a patch of the Linux kernel and a
+ number of utilities with enhanced security functionality designed to
+ add mandatory access controls to Linux.  The Security-enhanced Linux
+ kernel contains new architectural components originally developed to
+ improve the security of the Flask operating system. These
+ architectural components provide general support for the enforcement
+ of many kinds of mandatory access control policies, including those
+ based on the concepts of Type Enforcement, Role-based Access
+ Control, and Multi-level Security.

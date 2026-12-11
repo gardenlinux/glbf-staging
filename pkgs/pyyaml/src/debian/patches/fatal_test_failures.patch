@@ -1,0 +1,27 @@
+From: Scott Kitterman <scott@kitterman.com>
+Date: Fri, 8 Oct 2021 20:15:25 +0000
+Subject: Patch upstream test system to make test failures fatal
+
+Bug-Debian: https://bugs.debian.org/918893
+Origin: vendor
+Forwarded: not-needed
+Last-Update: 2020-04-15
+---
+ tests/legacy_tests/test_appliance.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/tests/legacy_tests/test_appliance.py b/tests/legacy_tests/test_appliance.py
+index 4d42b30..ccc46dd 100644
+--- a/tests/legacy_tests/test_appliance.py
++++ b/tests/legacy_tests/test_appliance.py
+@@ -112,8 +112,10 @@ def display(results, verbose):
+     sys.stdout.write('TESTS: %s\n' % total)
+     if failures:
+         sys.stdout.write('FAILURES: %s\n' % failures)
++        sys.exit(1)
+     if errors:
+         sys.stdout.write('ERRORS: %s\n' % errors)
++        sys.exit(1)
+     return not (failures or errors)
+ 
+ def run(collections, args=None):

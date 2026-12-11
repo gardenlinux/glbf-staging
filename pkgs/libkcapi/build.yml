@@ -1,0 +1,11 @@
+pkg_type: debian
+# libkcapi (_fips): Debian source + Garden Linux FIPS delta (mirrors
+# gardenlinux/package-libkcapi): --enable-kcapi-hasher, new libkcapi1-hmac binary with
+# the HMAC-SHA512 of the stripped library; kcapi-hasher ships its own .hmac.
+# GL's hmaccalc/fipshmac (FIPS sha*sum over coreutils' paths) are not built.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libkcapi1: [glibc:libc6]
+  libkcapi1-hmac: [libkcapi:libkcapi1]
+  kcapi-tools: [libkcapi:libkcapi1, glibc:libc6]

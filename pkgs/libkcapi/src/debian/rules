@@ -1,0 +1,60 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/architecture.mk
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export DEB_CFLAGS_MAINT_APPEND  = -Wall -Wextra
+export DPKG_GENSYMBOLS_CHECK_LEVEL = 4
+
+# running the test suite kernel needs some module
+KCAPI_RNG ?= $(shell grep CONFIG_CRYPTO_USER_API_RNG /boot/config-$(shell uname -r) | cut -f2 -d=)
+
+%:
+	dh ${@}
+
+override_dh_auto_configure:
+	dh_auto_configure -- \
+		--enable-kcapi-dgstapp \
+		--enable-kcapi-encapp \
+		--enable-kcapi-rngapp \
+		--enable-kcapi-hasher
+
+override_dh_auto_build:
+	dh_auto_build
+	dh_auto_build -- html
+	dh_auto_build -- man
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+ifeq ($(KCAPI_RNG), m)
+	# required to be run within 'test' subdir:
+	(cd test ; ENABLE_FUZZ_TEST=1 NO_32BIT_TEST=1 ./test-invocation.sh)
+endif
+endif
+
+override_dh_auto_install:
+	dh_auto_install
+	dh_auto_install -- install-man
+	dh_auto_install -- install-html
+
+execute_after_dh_auto_install:
+	# remove unused files
+	rm -f debian/tmp/usr/lib/*/*.la
+	# glbf/GL fips: hmaccalc/fipshmac not built -> drop their libexec payload
+	rm -rf debian/tmp/usr/libexec/libkcapi
+
+# Garden Linux FIPS delta (mirrors gardenlinux/package-libkcapi): build kcapi-hasher
+# and ship the HMAC of the stripped library as libkcapi1-hmac, plus kcapi-hasher's own
+# .hmac for its FIPS self-check. GL's hmaccalc/fipshmac packages (FIPS sha*sum
+# replacing coreutils' paths) are not built here.
+LIBDIR = usr/lib/$(DEB_HOST_MULTIARCH)
+execute_after_dh_strip:
+	mkdir -p debian/libkcapi1-hmac/$(LIBDIR)
+	set -e; cd debian/libkcapi1; for so in $(LIBDIR)/libkcapi.so.1 $(LIBDIR)/libkcapi.so.1.*; do \
+		h=../libkcapi1-hmac/$(LIBDIR)/.$$(basename $$so).hmac; \
+		../../bin/kcapi-hasher -n sha512hmac $$so > $$h; \
+		sed -i 's|  $(LIBDIR)/|  /$(LIBDIR)/|' $$h; \
+	done
+	set -e; cd debian/kcapi-tools; \
+		../../bin/kcapi-hasher -n sha512hmac usr/bin/kcapi-hasher > usr/bin/.kcapi-hasher.hmac; \
+		sed -i 's|  usr/bin/|  /usr/bin/|' usr/bin/.kcapi-hasher.hmac

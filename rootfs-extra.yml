@@ -1,0 +1,700 @@
+packages:
+  - base-files:base-files
+  - base-passwd:base-passwd
+  - coreutils:coreutils
+  - glibc:libc-bin
+  - bash:bash
+  - dpkg:dpkg
+  - grep:grep
+  - mawk:mawk
+  - sed:sed
+  - diffutils:diffutils
+  - findutils:findutils
+  - hostname:hostname
+  - util-linux:mount
+  - util-linux:util-linux
+  - util-linux:login
+  - systemd:systemd
+  - systemd:systemd-sysv
+  - systemd:udev
+  # --- new packages under test ---
+  - netbase:netbase
+  - less:less
+  - dmidecode:dmidecode
+  - traceroute:traceroute
+  - libmnl:libmnl0
+  - ethtool:ethtool
+  - pci.ids:pci.ids
+  - pciutils:libpci3
+  - pciutils:pciutils
+  - hdparm:hdparm
+  - dosfstools:dosfstools
+  - keyutils:keyutils
+  - json-c:libjson-c5
+  - libonig:libonig5
+  - psmisc:psmisc
+  - file:file
+  - jq:jq
+  - jq:libjq1
+  - libbsd:libbsd0
+  - popt:libpopt0
+  - libusb-1.0:libusb-1.0-0
+  - libunistring:libunistring5
+  - libidn2:libidn2-0
+  - libnftnl:libnftnl11
+  - libnfnetlink:libnfnetlink0
+  - libnetfilter-conntrack:libnetfilter-conntrack3
+  - jansson:libjansson4
+  - libedit:libedit2
+  - iputils:iputils-ping
+  - gdisk:gdisk
+  - usbutils:usbutils
+  - socat:socat
+  - mdadm:mdadm
+  - kexec-tools:kexec-tools
+  - libaio:libaio1t64
+  - liburcu:liburcu8t64
+  - iptables:iptables
+  - nftables:nftables
+  - lvm2:dmsetup
+  - lvm2:libdevmapper1.02.1
+  - lvm2:libdevmapper-event1.02.1
+  - lvm2:liblvm2cmd2.03
+  - lvm2:dmeventd
+  - lvm2:lvm2
+  - numactl:libnuma1
+  - numactl:numactl
+  - libsepol:libsepol2
+  - procps:procps
+  - libinih:libinih1
+  - libinih:libinireader0
+  - multipath-tools:multipath-tools
+  - multipath-tools:kpartx
+  - cryptsetup:cryptsetup
+  - cryptsetup:cryptsetup-bin
+  - smartmontools:smartmontools
+  - open-isns:libisns0t64
+  - open-iscsi:open-iscsi
+  - systemd:libnss-resolve
+  - systemd:libnss-systemd
+  - systemd:systemd-repart
+  - logrotate:logrotate
+  - bridge-utils:bridge-utils
+  - openssl:openssl
+  - ca-certificates:ca-certificates
+  # libssl-dev (OpenSSL headers/static libs — _fips toolchain). openssl source
+  # already built; only extra runtime dep is libssl3t64 (shipped).
+  - openssl:libssl-dev
+  - libpcap:libpcap0.8t64
+  - netcat-openbsd:netcat-openbsd
+  - tcpdump:tcpdump
+  - expat:libexpat1
+  - dbus:dbus
+  - dbus:dbus-daemon
+  - systemd:systemd-resolved
+  - systemd:libpam-systemd
+  - libnvme:libnvme1t64
+  - nvme-cli:nvme-cli
+  - iproute2:iproute2
+  - xfsprogs:xfsprogs
+  - jitterentropy-library:libjitterentropy3
+  - libxml2:libxml2-16
+  - curl:curl
+  - curl:libcurl4t64
+  - nghttp2:libnghttp2-14
+  - rng-tools:rng-tools5
+  - libnetfilter-cthelper:libnetfilter-cthelper0
+  - libnetfilter-cttimeout:libnetfilter-cttimeout1
+  - libnetfilter-queue:libnetfilter-queue1
+  - libtirpc:libtirpc3t64
+  - conntrack-tools:conntrack
+  - conntrack-tools:conntrackd
+  - conntrack-tools:nfct
+  - gpm:libgpm2
+  - libsodium:libsodium26
+  - vim:vim
+  - vim:xxd
+  - e2fsprogs:libcom-err2
+  - e2fsprogs:libss2
+  - e2fsprogs:libext2fs2t64
+  - e2fsprogs:logsave
+  - e2fsprogs:e2fsprogs
+  - libnl3:libnl-3-200
+  - libnl3:libnl-genl-3-200
+  - quota:quota
+  - sudo:sudo
+  - lsscsi:lsscsi
+  - sysstat:sysstat
+  - systemd:systemd-coredump
+  - systemd:systemd-cryptsetup
+  - systemd:systemd-boot-efi
+  - systemd:systemd-boot
+  - systemd:systemd-boot-tools
+  # systemd-ukify (UKI builder — trustedboot/_usi/_fips flavors). Arch:all python
+  # script; needs python3-pefile + python3-zstandard (both now shipped).
+  - systemd:systemd-ukify
+  # systemd-journal-remote (log feature — remote journal receiver). Links libcurl4t64
+  # (upload) + libmicrohttpd12t64 (gatewayd). 46 flavors.
+  - libmicrohttpd:libmicrohttpd12t64
+  - systemd:systemd-journal-remote
+  # systemd-timesyncd builds green but Conflicts with chrony (also in this test
+  # rootfs); GL flavors pick one NTP daemon. Verified separately, not installed here.
+  - acl:acl
+  - audit:auditd
+  - util-linux:bsdextrautils
+  - vim:vim-tiny
+  - wget:wget
+  - ipvsadm:ipvsadm
+  - passwdqc:passwdqc
+  - passwdqc:libpam-passwdqc
+  - systemd-cron:systemd-cron
+  - lzo2:liblzo2-2
+  - nettle:libnettle8t64
+  - nettle:libhogweed6t64
+  - chrony:chrony
+  - efivar:libefivar1t64
+  - efivar:libefiboot1t64
+  - efivar:efivar
+  - efibootmgr:efibootmgr
+  - openssh:openssh-client
+  - openssh:openssh-server
+  - openssh:openssh-sftp-server
+  - readline:libreadline8t64
+  - util-linux:fdisk
+  - ipmitool:ipmitool
+  - cpio:cpio
+  - efitools:efitools
+  - azure-vm-utils:azure-vm-utils
+  # --- python stack ---
+  - libffi:libffi8
+  - sqlite3:libsqlite3-0
+  - gdbm:libgdbm6t64
+  - media-types:media-types
+  - tzdata:tzdata
+  - python3.14:libpython3.14-minimal
+  - python3.14:libpython3.14-stdlib
+  - python3.14:libpython3.14
+  - python3.14:python3.14-minimal
+  - python3.14:python3.14
+  - python3-defaults:python3-minimal
+  - python3-defaults:libpython3-stdlib
+  - python3-defaults:python3
+  - what-is-python:python-is-python3
+  - python-systemd:python3-systemd
+  - python-cffi:python3-cffi-backend
+  - python-cffi:python3-cffi
+  - pycparser:python3-pycparser
+  - setuptools:python3-setuptools
+  - netifaces:python3-netifaces
+  - python-pefile:python3-pefile
+  - python-zstandard:python3-zstandard
+  - legacycrypt:python3-legacycrypt
+  - python-passlib:python3-passlib
+  - wheel:python3-wheel
+  - python-pip:python3-pip
+  - python-pip:python3-pip-whl
+  - setuptools:python3-setuptools-whl
+  - python3.14:python3.14-venv
+  - python3-defaults:python3-venv
+  # python modules for sos + general
+  - python-packaging:python3-packaging
+  - python-magic:python3-magic
+  - libyaml:libyaml-0-2
+  - pyyaml:python3-yaml
+  - ptyprocess:python3-ptyprocess
+  - pexpect:python3-pexpect
+  - sos:sos
+  - amazon-ec2-utils:amazon-ec2-utils
+  # cloud-init python closure
+  - markupsafe:python3-markupsafe
+  - jinja2:python3-jinja2
+  - python-charset-normalizer:python3-charset-normalizer
+  - python-certifi:python3-certifi
+  - python-idna:python3-idna
+  - python-urllib3:python3-urllib3
+  - requests:python3-requests
+  - python-json-pointer:python3-json-pointer
+  - python-json-patch:python3-jsonpatch
+  - python-oauthlib:python3-oauthlib
+  - configobj:python3-configobj
+  # cloud-init itself + dhcp client
+  - dhcpcd:dhcpcd-base
+  - cloud-init:cloud-init
+  # glib2.0 + netplan.io (unblocked by gcc libatomic1)
+  - glib2.0:libglib2.0-0t64
+  - netplan.io:libnetplan1
+  - netplan.io:netplan-generator
+  - netplan.io:python3-netplan
+  - netplan.io:netplan.io
+  # polkit (glib consumer)
+  - duktape:libduktape207
+  - policykit-1:libpolkit-gobject-1-0
+  - policykit-1:libpolkit-agent-1-0
+  - policykit-1:polkitd
+  - policykit-1:pkexec
+  - db5.3:libdb5.3t64
+  # perl (unblocked by glbx-issue-05 fix) — test-only, NOT in base/default rootfs
+  - perl:perl-base
+  - perl:perl-modules-5.44
+  - perl:libperl5.44
+  - perl:perl
+  # git (+ liberror-perl) — needs perl
+  - liberror-perl:liberror-perl
+  - git:git-man
+  - git:git
+  # debconf (perl) — config management; unlocks debconf-using pkgs, lets us drop db_* stubs
+  - debconf:debconf
+  # adduser + passwd chain (needs perl)
+  - libsemanage:libsemanage-common
+  - libsemanage:libsemanage2
+  - sensible-utils:sensible-utils
+  - shadow:login.defs
+  - shadow:passwd
+  - adduser:adduser
+  # arptables + ebtables (perl save/restore wrappers)
+  - arptables:arptables
+  - ebtables:ebtables
+
+  # rsyslog + RELP (log feature) — trimmed to core modules + openssl TLS + relp
+  - rsyslog:rsyslog
+  - rsyslog:rsyslog-relp
+
+  # lsb-release (minimal, os-release based — no perl/rust)
+  - lsb-release-minimal:lsb-release
+
+  # dash — provides /bin/sh (via usrmerge /bin->usr/bin) for script shebangs
+  - dash:dash
+
+  # sshguard (ssh brute-force protection) — lsb-base init dep dropped (systemd-only)
+  - sshguard:sshguard
+
+  # libpam-pwquality (password quality / CIS) — python3-pwquality binding skipped
+  - libpwquality:libpwquality1
+  - libpwquality:libpam-pwquality
+
+
+  # apparmor (parser + profiles + init) + libapparmor1 — python/apache/pam/utils dropped
+  - apparmor:libapparmor1
+  - apparmor:apparmor
+
+  # nullmailer (minimal MTA for aide alerts) — TLS disabled (--disable-tls dep-trim)
+  - nullmailer:nullmailer
+
+  # aide (file-integrity IDS) — dynamic binary; aide-common integration deferred (needs ucf/liblockfile)
+  - aide:aide
+
+  # tcpd + libwrap0 (TCP wrappers, CIS) — no debconf, pure C
+  - tcp-wrappers:libwrap0
+  - tcp-wrappers:tcpd
+
+  # makedumpfile (kdump vmcore extraction) + elfutils libs (libdw1/libelf1,
+  # built nodebuginfod to skip libarchive/microhttpd/curl/sqlite cascade)
+  - elfutils:libelf1t64
+  - elfutils:libdw1t64
+  - makedumpfile:makedumpfile
+
+
+  # dnsmasq-base (caching DNS proxy / DHCP / TFTP, vhost) — exec only, no daemon infra
+  - dnsmasq:dnsmasq-base
+
+  # fuse3 (FUSE 3.x: libfuse3-4 + fusermount3/mount.fuse3) — unlocks sshfs
+  - fuse3:libfuse3-4
+  - fuse3:fuse3
+
+  # sshfs (SSH filesystem client, lima) — needs fuse3 + openssh-client
+  - sshfs-fuse:sshfs
+
+  # ucf config-mgmt (+ libtext-charwidth/wrapi18n-perl) — unblocked by glbx-issue-07 fix
+  - libtext-charwidth-perl:libtext-charwidth-perl
+  - libtext-wrapi18n-perl:libtext-wrapi18n-perl
+  - ucf:ucf
+
+  # aide-common (aide Debian integration: config, daily timer) + liblockfile (needs ucf)
+  - liblockfile:liblockfile-bin
+  - liblockfile:liblockfile1
+  - aide:aide-common
+
+
+  # google-perftools (tcmalloc, vhost) — libtcmalloc-minimal4 + libgoogle-perftools4
+  # (full variant links libunwind8 for heap/cpu profiler backtraces)
+  - libunwind:libunwind8
+  - google-perftools:libtcmalloc-minimal4t64
+  - google-perftools:libgoogle-perftools4t64
+
+  # net-tools (ifconfig/netstat/route, server) — classic C, libselinux
+  - net-tools:net-tools
+
+  # btrfs-progs (gardener) + libbtrfsutil1 — ext2fs/acl/blkid/uuid/lzo2/udev/zlib/zstd
+  - btrfs-progs:libbtrfsutil1t64
+  - btrfs-progs:btrfs-progs
+
+  # gnupg crypto lib chain (libgpg-error foundation → libgcrypt/libassuan/libksba/npth)
+  - libgpg-error:libgpg-error0
+  - libgcrypt20:libgcrypt20
+  - libassuan:libassuan9
+  - libksba:libksba8
+  - npth:libnpth0t64
+
+  # gnutls cascade (needed by gnupg dirmngr + independently useful: gnutls-bin is a GL target)
+  - libtasn1-6:libtasn1-6
+  - libevent:libevent-core-2.1-7t64
+  - libevent:libevent-2.1-7t64
+  - p11-kit:libp11-kit0
+  - unbound:libunbound8
+  - gnutls28:libgnutls30t64
+  - gnutls28:libgnutls-dane0t64
+  - gnutls28:gnutls-bin
+
+  # pinentry (tty frontend only — onlytty profile drops fltk/qt6/gcr/glib/kf6/gnome3);
+  # pinentry-tty Provides: pinentry, satisfying gpg-agent's alternative dep
+  - pinentry:pinentry-tty
+
+  # gnupg2 — full gpg + gpgv (dirmngr/scdaemon graphics universe omitted)
+  - gnupg2:gpgconf
+  - gnupg2:gpg
+  - gnupg2:gpgv
+  - gnupg2:gpg-agent
+  - gnupg2:gpgsm
+  - gnupg2:gnupg-utils
+  - gnupg2:dirmngr
+  - gnupg2:gnupg-l10n
+  - gnupg2:gnupg
+
+  # binutils (as/ld/objdump/nm/strip — _fips, _iso, _kdump). nocross/nogold/nomult/nohppa
+  # drop the 40+ cross-arch stanzas + gold + multiarch + hppa64; native amd64 toolchain only
+  - gcc-16:libstdc++6
+  - binutils:binutils-common
+  - binutils:libbinutils
+  - binutils:libctf0
+  - binutils:libctf-nobfd0
+  - binutils:libsframe3
+  - binutils:libgprofng0
+  - binutils:binutils-x86-64-linux-gnu
+  - binutils:binutils
+
+  # dracut (initramfs generator — _legacy/metal/vhost) + linux-base (dracut dep).
+  # Unblocked by glbx-issue-08 fix (f53db05: nested */debian/ preserved on extract).
+  - linux-base:linux-base
+  - dracut:dracut-install
+  - dracut:dracut-core
+  - dracut:dracut
+  - dracut:dracut-network
+
+  # containerd + runc (gardener/chost — Go static binaries; build-deps come from the
+  # Go lib tree in the build-container lockfile, not sources.yml orig tars — accepted:
+  # still built-from-source, just source resolved from build-container pkgs)
+  - libseccomp:libseccomp2
+  - runc:runc
+  - containerd:containerd
+
+  # ignition (Go — _ignite/capi first-boot config) + google-guest-agent (Go — gcp)
+  - ignition:ignition
+  - google-guest-agent:google-guest-agent
+
+  # tgt (iSCSI/SCSI target — _pxe/_bfpxe) + sg3-utils + libconfig-general-perl.
+  # ISCSI_RDMA dropped (no rdma-core cascade); lsb-base trimmed (systemd-only).
+  - sg3-utils:libsgutils2-1.48
+  - sg3-utils:sg3-utils
+  - libconfig-general-perl:libconfig-general-perl
+  - tgt:tgt
+
+  # google-compute-engine-oslogin (gcp — C++; libcurl/json-c/pam/libstdc++)
+  - google-compute-engine-oslogin:google-compute-engine-oslogin
+
+  # xxhash + libyang (frr prerequisite chain; nodoc/nocheck drop doxygen/graphviz/
+  # cmocka/tcl). libyang 6.4.13 satisfies frr's libyang-dev >= 6.4.0.
+  - xxhash:libxxhash0
+  - xxhash:xxhash
+  - libyang:libyang5
+  - libyang:libyang-tools
+
+  # frr (FRRouting BGP/OSPF/etc. — bluefield/metal routing). nolua/nortrlib/nopim6d +
+  # nodoc/nocheck trim lua/rtrlib/ssh/pim6d/sphinx; only the `frr` binary is shipped
+  # (frr-snmp/-rpki-rtrlib/-pythontools/-doc/-dev omitted). c-ares is a new runtime dep.
+  - c-ares:libcares2
+  - frr:frr
+
+  # TPM2 stack: libtpms → tpm2-tss (tss2 libs + tpm-udev) → systemd-tpm + tpm2-tools.
+  # The simulator/libtpms/spi TCTIs are built+shipped so esys/tctildr Depends resolve
+  # locally; the ftdi/usb/i2c TCTIs are skipped (not depended, need libftdi/libusb).
+  - libtpms:libtpms0
+  - tpm2-tss:libtss2-mu-4.0.1-0t64
+  - tpm2-tss:libtss2-sys1t64
+  - tpm2-tss:libtss2-rc0t64
+  - tpm2-tss:libtss2-tcti-device0t64
+  - tpm2-tss:libtss2-tcti-cmd0t64
+  - tpm2-tss:libtss2-tcti-mssim0t64
+  - tpm2-tss:libtss2-tcti-swtpm0t64
+  - tpm2-tss:libtss2-tcti-libtpms0t64
+  - tpm2-tss:libtss2-tcti-spi-helper0t64
+  - tpm2-tss:libtss2-tctildr0t64
+  - tpm2-tss:libtss2-esys-3.0.2-0t64
+  - tpm2-tss:libtss2-fapi1t64
+  - tpm2-tss:tpm-udev
+  - systemd:systemd-tpm
+  # tpm2-tools: curl build-dep pinned to libcurl4-openssl-dev → links our libcurl4t64
+  - tpm2-tools:tpm2-tools
+
+  # apt (apt-family). apt cmake build; libapt-pkg7.0 links
+  # bz2/db/lz4/lzma/zstd/xxhash/seccomp/systemd/ssl. lz4 + distro-info-data are new.
+  - lz4:liblz4-1
+  - debian-archive-keyring:debian-archive-keyring
+  - apt:libapt-pkg7.0
+  - apt:apt
+  - apt:apt-utils
+  - distro-info-data:distro-info-data
+
+
+  # syslinux bootloader (_iso/pxe flavors). bios-only build (efi32 target fails);
+  # syslinux-efi dropped, mtools dep trimmed. Arch:all isolinux/syslinux-common/pxelinux.
+  - syslinux:syslinux-common
+  - syslinux:isolinux
+  - syslinux:pxelinux
+  - syslinux:syslinux
+  - syslinux:syslinux-utils
+
+  # json-glib (JSON lib on GLib) — new runtime dep of swtpm state serialization.
+  - json-glib:libjson-glib-1.0-common
+  - json-glib:libjson-glib-1.0-0
+
+  # swtpm (libtpms-based TPM2 emulator — vhost). swtpm + swtpm-tools; CUSE -dev
+  # omitted. gnutls-bin (already shipped) satisfies swtpm-tools' cert tooling.
+  - swtpm:swtpm-libs
+  - swtpm:swtpm
+  - swtpm:swtpm-tools
+
+  # nfs-common (NFS client — gardener). GSS/krb5 + ldap-junction disabled to dodge
+  # the kerberos/openldap cascade (sec=sys NFS only; rpc.gssd/svcgssd dropped).
+  # rpcbind (RPC portmapper) is a hard dep; libcap2 is a new runtime lib.
+  - libcap2:libcap2
+  - rpcbind:rpcbind
+  - nfs-utils:libnfsidmap1
+  - nfs-utils:nfs-common
+
+  # cifs-utils stays 🟨: hard-requires libtalloc (cifscreds), and in current testing
+  # libtalloc2 is bundled in the samba megasource — pulling it in is a full samba
+  # cascade. Deferred until talloc is a standalone source again.
+
+  # dnsutils (bind9 client tools — dig/host/nslookup/nsupdate; 46 flavors, the
+  # top-coverage target). --with-gssapi=no drops the krb5 cascade. Ships the client
+  # stack only (bind9-libs/-host/-dnsutils); named server omitted. New leaf libs:
+  - libuv1:libuv1t64
+  - libmaxminddb:libmaxminddb0
+  - lmdb:liblmdb0
+  - fstrm:libfstrm0
+  - jemalloc:libjemalloc2
+  - bind9:bind9-libs
+  - bind9:bind9-host
+  - bind9:bind9-dnsutils
+
+
+  # _fips: OpenSSL FIPS provider (fips.so; Debian builds it with enable-fips) +
+  # libgnutls28-dev header stack (-dev of already-built sources incl. libc6-dev).
+  - openssl:openssl-provider-fips
+  - linux:linux-libc-dev
+  - glibc:libc-dev-bin
+  - glibc:libc6-dev
+  - gmp:libgmpxx4ldbl
+  - gmp:libgmp-dev
+  - nettle:nettle-dev
+  - libidn2:libidn2-dev
+  - p11-kit:libp11-kit-dev
+  - libtasn1-6:libtasn1-6-dev
+  - gnutls28:libgnutls28-dev
+
+  # qemu subset (kvm/lima guest agent + qemu-img tooling). Debian profiles
+  # pkg.qemu.omit-system + omit-user drop all emulator binaries (and with them every
+  # GUI/audio/spice consumer); firmware/indep build skipped under omit-system.
+  # qemu-block-extra: curl/iscsi/nfs/ssh backends (rbd/blkio dropped).
+  - liburing:liburing2
+  - qemu:qemu-guest-agent
+  - qemu:qemu-utils
+  - libiscsi:libiscsi7
+  - libnfs:libnfs14
+  - libssh:libssh-4
+  - qemu:qemu-block-extra
+  # qemu-system-x86 (vhost) headless + firmware/data deps
+  - pixman:libpixman-1-0
+  - libslirp:libslirp0
+  - device-tree-compiler:libfdt1
+  - seabios:seabios
+  - ipxe:ipxe-qemu-amd64
+  - qemu:qemu-system-data
+  - qemu:qemu-system-common
+  - qemu:qemu-system-x86
+  - edk2:ovmf-generic
+  - edk2:ovmf-amdsev
+  - edk2:ovmf-inteltdx
+  - edk2:ovmf
+
+  # dbus-user-session (per-user session bus; restored stanza trimmed by an earlier
+  # session) + init-system-helpers (deb-systemd-helper; its hard dep).
+  - init-system-helpers:init-system-helpers
+  - dbus:dbus-user-session
+
+  # open-vm-tools (headless core; vmware/openstackCloud). See pkgs/open-vm-tools/build.yml.
+  - pam:libpam0g
+  - libmspack:libmspack0t64
+  - open-vm-tools:open-vm-tools
+
+  # cifs-utils (gardener, 38 flavors). Kerberos upcall + winbind idmap disabled.
+  # libtalloc2 from the samba source (only that binary shipped).
+  - libcap-ng:libcap-ng0
+  - samba:libtalloc2
+  - cifs-utils:cifs-utils
+
+  # SELinux (_selinux): userspace tools + reference policy (default/mcs) + basics.
+  - libselinux:selinux-utils
+  - checkpolicy:checkpolicy
+  - policycoreutils:policycoreutils
+  - refpolicy:selinux-policy-default
+  - selinux-basics:selinux-basics
+
+  # kdump-tools (_kdump) + busybox (ftpput dump target) + sysvinit-utils (init-functions).
+  - sysvinit:sysvinit-utils
+  - busybox:busybox
+  - kdump-tools:kdump-tools
+
+  # nginx (checkbox) — core server + common files; module pkgs not shipped.
+  - nginx:nginx-common
+  - nginx:nginx
+
+  # clamav (clamav feature) — clamscan + freshclam; clamd/milter not shipped.
+  - clamav:clamav-base
+  - clamav:libclamav12
+  - clamav:clamav-freshclam
+  - clamav:clamav
+
+  # GL-own native sources (files-only imports; see pkgs/*/build.yml)
+  - resizefat32:resizefat32
+  - gardenlinux-update:gardenlinux-update
+  - gardenlinux-selinux-module:gardenlinux-selinux-module
+
+  # libvirt (vhost) — lean profile; + libpciaccess, mdevctl, gettext-base,
+  # systemd-container, libxml2-utils, libnl-route
+  - gettext:gettext-base
+  - libxml2:libxml2-utils
+  - libnl3:libnl-route-3-200
+  - libpciaccess:libpciaccess0
+  - mdevctl:mdevctl
+  - libarchive:libarchive13t64
+  - systemd:systemd-container
+  - libvirt:libvirt-common
+  - libvirt:libvirt0
+  - libvirt:libvirt-clients
+  - libvirt:libvirt-daemon-log
+  - libvirt:libvirt-daemon-lock
+  - libvirt:libvirt-daemon-common
+  - libvirt:libvirt-daemon
+  - libvirt:libvirt-daemon-driver-qemu
+  - libvirt:libvirt-daemon-driver-network
+  - libvirt:libvirt-daemon-driver-nwfilter
+  - libvirt:libvirt-daemon-driver-nodedev
+  - libvirt:libvirt-daemon-driver-secret
+  - libvirt:libvirt-daemon-driver-storage
+  - libvirt:libvirt-daemon-config-network
+  - libvirt:libvirt-daemon-config-nwfilter
+  - libvirt:libvirt-daemon-system
+
+  # dpkg-dev (_dev) + libdpkg-perl, patch, make, bzip2
+  - bzip2:bzip2
+  - patch:patch
+  - make-dfsg:make
+  - dpkg:libdpkg-perl
+  - dpkg:dpkg-dev
+
+  # nodejs (nodejs feature) — shared system libs + shared JS builtins
+  - ada-url:libada-url0-4
+  - brotli:libbrotli1
+  - libhdr-histogram:libhdr-histogram6
+  - icu:libicu78
+  - llhttp:libllhttp9.4
+  - nghttp3:libnghttp3-9
+  - ngtcp2:libngtcp2-16
+  - ngtcp2:libngtcp2-crypto-ossl0
+  - simdjson:libsimdjson36
+  - simdutf:libsimdutf39
+  - node-balanced-match:node-balanced-match
+  - node-brace-expansion:node-brace-expansion
+  - node-minimatch:node-minimatch
+  - node-lru-cache:node-lru-cache
+  - node-ms:node-ms
+  - node-debug:node-debug
+  - node-semver:node-semver
+  - llhttp:node-llhttp
+  - node-undici:node-undici
+  - node-xtend:node-xtend
+  - acorn:node-acorn
+  - node-corepack:node-corepack
+  - nodejs:libnode137
+  - nodejs:nodejs
+
+  # sssd (sssd feature) — lean (no passkey/gdm). krb5/sasl/openldap/ding-libs/augeas/
+  # jose/libsubid + samba client libs (libkrad0/libverto not needed by shipped sssd bins).
+  - krb5:libkrb5support0
+  - krb5:libk5crypto3
+  - krb5:libkrb5-3
+  - krb5:libgssapi-krb5-2
+  - cyrus-sasl2:libsasl2-modules-db
+  - cyrus-sasl2:libsasl2-2
+  - openldap:libldap-common
+  - openldap:libldap2
+  - ding-libs:libdhash1t64
+  - ding-libs:libini-config8
+  - augeas:augeas-lenses
+  - augeas:libaugeas0
+  - jose:libjose0
+  - shadow:libsubid6
+  - libcap2:libcap2-bin
+  - samba:libtdb1
+  - samba:libtevent0t64
+  - samba:libldb2
+  - samba:libwbclient0
+  - samba:samba-libs
+  - samba:libsmbclient0
+  - sssd:libsss-idmap0
+  - sssd:libsss-nss-idmap0
+  - sssd:libsss-certmap0
+  - sssd:libipa-hbac0t64
+  - sssd:libnss-sss
+  - sssd:libpam-sss
+  - sssd:python3-sss
+  - sssd:sssd-common
+  - sssd:sssd-krb5-common
+  - sssd:sssd-ad-common
+  - sssd:sssd-ad
+  - sssd:sssd-ipa
+  - sssd:sssd-krb5
+  - sssd:sssd-ldap
+  - sssd:sssd-proxy
+  - sssd:sssd
+
+  # _fips: libkcapi (+GL FIPS delta)
+  - libkcapi:libkcapi1
+  - libkcapi:kcapi-tools
+  - libkcapi:libkcapi1-hmac
+
+  # gcp: google-compute-engine (GL mirror) + networkd-dispatcher stack
+  - glib2.0:libgirepository-2.0-0
+  - glib2.0:gir1.2-glib-2.0
+  - glib2.0:gir1.2-girepository-3.0
+  - pygobject:python3-gi
+  - dbus-python:python3-dbus
+  - networkd-dispatcher:networkd-dispatcher
+  - google-compute-engine:google-compute-engine
+
+  # cisPackages: cis-hardening (GL mirror of ovh/debian-cis)
+  - cis-hardening:cis-hardening
+
+  # checkbox: checkbox-ng (GL mirror of canonical/checkbox) + python deps
+  - filetype.py:python3-filetype
+  - python-psutil:python3-psutil
+  - pyparsing:python3-pyparsing
+  - python-requests-oauthlib:python3-requests-oauthlib
+  - tqdm:python3-tqdm
+  - python-typing-extensions:python3-typing-extensions
+  - wcwidth:python3-wcwidth
+  - urwid:python3-urwid
+  - xlsxwriter:python3-xlsxwriter
+  - checkbox-ng:python3-checkbox-ng
+  - checkbox-ng:checkbox-ng

@@ -1,0 +1,16 @@
+conntrack-tools (1:1.4.7-1) unstable; urgency=medium
+
+  1.4.6 conntrackd instances running on little-endian hosts are not
+  compatible with 1.4.7 instances.
+
+  Before 1.4.7, when syncing, conntrackd instances communicated NAT IP
+  addresses in host byte-order.  This meant that one could not run
+  instances on hosts of different endianness, because if the byte-orders
+  of the sending and receiving instances were different, the receiving
+  instance would get the addresses inverted: 10.0.0.1 -> 1.0.0.10.
+
+  In 1.4.7, conntrackd uses network byte-order.  Since network byte-order
+  is big-endian, all 1.4.7 instances are incompatible with 1.4.6 little-
+  endian instances.
+
+ -- Jeremy Sowden <jeremy@azazel.net>  Thu, 24 Aug 2023 20:41:50 +0100

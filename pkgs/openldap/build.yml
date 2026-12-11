@@ -1,0 +1,7 @@
+pkg_type: debian
+# libldap2 only (pkg.openldap.noslapd drops slapd + its heimdal/odbc/perl cascade).
+build_profiles: [nocheck, nodoc, pkg.openldap.noslapd]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libldap-common: []
+  libldap2: [openldap:libldap-common, cyrus-sasl2:libsasl2-2, openssl:libssl3t64, glibc:libc6]

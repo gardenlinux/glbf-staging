@@ -167,7 +167,6 @@ endif
 	elif [ $$(dpkg-query '-Wf$${Provides}' $(p_gnat_n)) != gnat-$(GNAT_VERSION)-$$new ]; then \
 	  echo 'error: alihash mismatch, a diff of libgnat sources follows.'; \
 	  ! diff -urN /$(gcc_lib_dir)/adainclude $(d_gnat_n)/$(gcc_lib_dir)/adainclude; \
-	  echo "debian/ada/deprecate_hash SUITE gnat-$(GNAT_VERSION)-$$new ?"; \
 	  [ '$(fail_on_alihash_mismatch)' != yes ]; \
 	fi; \
 	echo "libgnat:alihash=$$new" >> debian/$(p_gnat_n).substvars

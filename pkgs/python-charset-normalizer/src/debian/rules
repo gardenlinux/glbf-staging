@@ -1,0 +1,29 @@
+#!/usr/bin/make -f
+# -*- makefile -*-
+
+#export DH_VERBOSE=1
+
+include /usr/share/dpkg/pkg-info.mk
+
+BUILD_DATE  = $(shell LC_ALL=C date -u "+%d %B %Y" -d "@$(SOURCE_DATE_EPOCH)")
+SPHINXOPTS := -N -D html_last_updated_fmt="$(BUILD_DATE)"
+
+export PYBUILD_NAME=charset_normalizer
+# Ensure that mypyc works for all supported Python versions.
+export PYBUILD_BEFORE_CONFIGURE={interpreter} -c 'from mypyc.build import mypycify'
+export PYBUILD_BEFORE_TEST=cp -r {dir}/data {build_dir}
+export PYBUILD_AFTER_TEST=rm -rf {build_dir}/.coverage {build_dir}/data/
+export CHARSET_NORMALIZER_USE_MYPYC=1
+
+%:
+	dh $@ --buildsystem=pybuild
+
+override_dh_sphinxdoc-arch:
+
+override_dh_auto_build-indep:
+
+override_dh_auto_test-indep:
+
+execute_before_dh_sphinxdoc-indep:
+	PYTHONPATH=src python3 -m sphinx -b html $(SPHINXOPTS) docs/ $(CURDIR)/debian/python-charset-normalizer-doc/usr/share/doc/python-charset-normalizer-doc/html
+	rm $(CURDIR)/debian/python-charset-normalizer-doc/usr/share/doc/python-charset-normalizer-doc/html/.nojekyll

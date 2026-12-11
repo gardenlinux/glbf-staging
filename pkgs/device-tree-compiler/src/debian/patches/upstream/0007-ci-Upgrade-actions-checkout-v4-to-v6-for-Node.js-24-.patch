@@ -1,0 +1,58 @@
+From 3ad5ebbdd9d525dc5b10d86dcd3532cfab8b6200 Mon Sep 17 00:00:00 2001
+From: David Gibson <david@gibson.dropbear.id.au>
+Date: Sat, 13 Jun 2026 15:10:46 +1000
+Subject: [PATCH 07/20] ci: Upgrade actions/checkout v4 to v6 for Node.js 24
+ support
+
+Node.js 20 actions are deprecated and will be forced to Node.js 24 on
+June 16, 2026.  actions/checkout@v6 has native Node.js 24 support.
+
+Assisted-by: Claude:claude-opus-4-6
+Signed-off-by: David Gibson <david@gibson.dropbear.id.au>
+---
+ .github/workflows/build.yml | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index c477b03..3b68821 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -31,7 +31,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v6
+ 
+       - name: Install Dependencies
+         run: |
+@@ -58,7 +58,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v6
+ 
+       - name: Install Dependencies
+         run: |
+@@ -83,7 +83,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v6
+         with:
+           fetch-depth: 0
+ 
+@@ -120,7 +120,7 @@ jobs:
+         shell: msys2 {0}
+     steps:
+     - name: Checkout
+-      uses: actions/checkout@v4
++      uses: actions/checkout@v6
+       with:
+         fetch-depth: 0
+ 
+-- 
+2.55.0
+

@@ -1,0 +1,40 @@
+From: Arif Ali <arif-ali@ubuntu.com>
+Date: Fri, 13 Nov 2026 09:58:31 +0000
+Subject: [PATCH] [microovn] Split the journal services
+
+Split to the specific services, and loop through them.
+
+If we don't split it, it can time out at times, and some logs are then
+not collected. This ensures that all of them get collected in some way.
+
+Signed-off-by: Arif Ali <arif-ali@ubuntu.com>
+
+Forwarded: not-needed
+Origin: upstream, https://github.com/sosreport/sos/commit/ed6dcf6170159c42812f0e049ab95b55b8194581
+---
+ sos/report/plugins/microovn.py | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/sos/report/plugins/microovn.py b/sos/report/plugins/microovn.py
+index 0fb7b5c..f64a394 100644
+--- a/sos/report/plugins/microovn.py
++++ b/sos/report/plugins/microovn.py
+@@ -28,7 +28,17 @@ class MicroOVN(Plugin, UbuntuPlugin):
+     commands = ('microovn', )
+ 
+     def setup(self):
+-        self.add_journal(units="snap.microovn.*")
++        microovn_units = [
++            'snap.microovn.chassis.service',
++            'snap.microovn.daemon.service',
++            'snap.microovn.ovn-northd.service',
++            'snap.microovn.ovn-ovsdb-server-nb.service',
++            'snap.microovn.ovn-ovsdb-server-sb.service',
++            'snap.microovn.refresh-expiring-certs.service',
++            'snap.microovn.switch.service',
++        ]
++        for unit in microovn_units:
++            self.add_journal(units=unit)
+ 
+         microovn_subcmds = [
+             'cluster list',

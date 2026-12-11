@@ -1,0 +1,27 @@
+From: Laurent Bigonville <bigon@bigon.be>
+Date: Tue, 1 Oct 2013 17:36:26 +0200
+Subject: Disable expand-check
+
+Forwarded: not-needed
+Bug-Debian: http://bugs.debian.org/cgi-bin/bugreport.cgi?bug=720220
+
+This reduce all the runtime of all the semodule operation quite drastically
+---
+ src/semanage.conf | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/semanage.conf b/src/semanage.conf
+index 98d769b..134ce51 100644
+--- a/src/semanage.conf
++++ b/src/semanage.conf
+@@ -37,6 +37,10 @@ module-store = direct
+ # version is necessary.
+ #policy-version = 19
+ 
++# expand-check check neverallow rules when executing all semanage commands.
++# Large penalty in time if you turn this on.
++expand-check=0
++
+ # By default, semanage will generate policies for the SELinux target.
+ # To build policies for Xen, uncomment the following line.
+ #target-platform = xen

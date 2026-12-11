@@ -1,0 +1,35 @@
+pkg_type: debian
+# libtpms-based TPM2 emulator (vhost — swtpm socket/chardev backend for QEMU/libvirt).
+# nocheck drops expect/twisted/socat/softhsm2/net-tools test harness; nodoc drops docs.
+# swtpm-libs links openssl/libtpms0/json-glib/glib/seccomp/ssl/tasn1/gmp/gnutls.
+# swtpm-dev (CUSE headers) omitted; GL vhost installs swtpm + swtpm-tools.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  swtpm-libs:
+    - openssl:openssl
+    - openssl:libssl3t64
+    - libtpms:libtpms0
+    - json-glib:libjson-glib-1.0-0
+    - glib2.0:libglib2.0-0t64
+    - libseccomp:libseccomp2
+    - libtasn1-6:libtasn1-6
+    - gmp:libgmp10
+    - gnutls28:libgnutls30t64
+    - glibc:libc6
+  swtpm:
+    - swtpm:swtpm-libs
+    - glib2.0:libglib2.0-0t64
+    - glibc:libc6
+  swtpm-tools:
+    - swtpm:swtpm
+    - swtpm:swtpm-libs
+    - systemd:systemd
+    - gnutls28:gnutls-bin
+    - json-glib:libjson-glib-1.0-0
+    - glib2.0:libglib2.0-0t64
+    - libtasn1-6:libtasn1-6
+    - gmp:libgmp10
+    - gnutls28:libgnutls30t64
+    - openssl:libssl3t64
+    - glibc:libc6

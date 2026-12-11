@@ -1,0 +1,60 @@
+Source: python-charset-normalizer
+Maintainer: Debian Python Team <team+python@tracker.debian.org>
+Uploaders: Dominik George <natureshadow@debian.org>
+Section: python
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-python3,
+ libpython3-all-dev,
+ pybuild-plugin-pyproject,
+ python3-all:native,
+ python3-all-dev:native,
+ python3-mypy:native,
+ python3-pytest <!nocheck>,
+ python3-pytest-cov <!nocheck>,
+ python3-setuptools,
+Build-Depends-Indep:
+ dh-sequence-sphinxdoc <!nodoc>,
+ furo <!nodoc>,
+ python3-sphinx <!nodoc>,
+Standards-Version: 4.7.4
+Homepage: https://github.com/ousret/charset_normalizer
+Vcs-Git: https://salsa.debian.org/python-team/packages/python-charset-normalizer.git
+Vcs-Browser: https://salsa.debian.org/python-team/packages/python-charset-normalizer
+
+Package: python-charset-normalizer-doc
+Architecture: all
+Multi-Arch: foreign
+Section: doc
+Depends:
+ ${misc:Depends},
+ ${sphinxdoc:Depends},
+Description: charset, encoding and language detection for Python (Documentation)
+ charset-normalizer is a library for detection of charsets, encodings,
+ and languages in Python programs. It can be compared to chardet, with
+ a different approach, which intends to make it faster and more reliable.
+ charset-normalizer can also detect natural languages.
+ .
+ All IANA character set names for which the Python core library provides
+ codecs are supported.
+ .
+ This package contains the documentation.
+
+Package: python3-charset-normalizer
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${python3:Depends},
+ ${shlibs:Depends}
+Suggests:
+ python-charset-normalizer-doc,
+Description: charset, encoding and language detection (Python 3)
+ charset-normalizer is a library for detection of charsets, encodings,
+ and languages in Python programs. It can be compared to chardet, with
+ a different approach, which intends to make it faster and more reliable.
+ charset-normalizer can also detect natural languages.
+ .
+ All IANA character set names for which the Python core library provides
+ codecs are supported.
+ .
+ This package installs the library for Python 3.

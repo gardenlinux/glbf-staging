@@ -1,0 +1,12 @@
+pkg_type: debian
+# C extension (cffi binding to libzstd). nocheck drops hypothesis/pytest/pytest-xdist;
+# nodoc drops sphinx (+ the python-zstandard-doc binary, not shipped).
+build_profiles: [nocheck]
+build_options: [nocheck]
+runtime_depends:
+  python3-zstandard:
+    - python3-defaults:python3
+    - python3.14:libpython3.14-stdlib
+    - python-cffi:python3-cffi
+    - libzstd:libzstd1
+    - glibc:libc6

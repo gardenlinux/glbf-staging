@@ -1,0 +1,37 @@
+pkg_type: debian
+# NFS client support (gardener). GSS/Kerberos disabled (--disable-gss/-svcgss) to
+# avoid the krb5/openldap cascade — rpc.gssd/svcgssd dropped; sec=sys NFS only.
+# junction (ldap referral) also dropped. Ships nfs-common + libnfsidmap1.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libnfsidmap1:
+    - libtirpc:libtirpc3t64
+    - openldap:libldap2
+    - glibc:libc6
+  nfs-common:
+    - nfs-utils:libnfsidmap1
+    - rpcbind:rpcbind
+    - adduser:adduser
+    - ucf:ucf
+    - keyutils:keyutils
+    - libtirpc:libtirpc3t64
+    - libevent:libevent-2.1-7t64
+    - util-linux:libblkid1
+    - util-linux:libmount1
+    - util-linux:libuuid1
+    - lvm2:libdevmapper1.02.1
+    - sqlite3:libsqlite3-0
+    - keyutils:libkeyutils1
+    - tcp-wrappers:libwrap0
+    - libcap2:libcap2
+    - readline:libreadline8t64
+    - libxml2:libxml2-16
+    - libnl3:libnl-3-200
+    - libnl3:libnl-genl-3-200
+    - systemd:libsystemd0
+    - krb5:libgssapi-krb5-2
+    - krb5:libkrb5-3
+    - krb5:libk5crypto3
+    - e2fsprogs:libcom-err2
+    - glibc:libc6

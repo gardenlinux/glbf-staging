@@ -1,0 +1,26 @@
+From: Ted Rodgers <ted.d.rodgers@gmail.com>
+Date: Mon, 22 Dec 2025 23:16:12 -0500
+Subject: [PATCH] Bug 967868: jemalloc_cpp.cpp patch remove compiler internal
+ detail
+
+Bug: https://github.com/jemalloc/jemalloc/pull/2860
+Bug-Debian: https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1133508
+Bug-Gentoo: https://bugs.gentoo.org/967868
+Origin: https://gitweb.gentoo.org/repo/gentoo.git/commit/?id=4b929d70d69b013ea881879d66687b461d812aec
+---
+ src/jemalloc_cpp.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/jemalloc_cpp.cpp b/src/jemalloc_cpp.cpp
+index 4e838d3..838d10e 100644
+--- a/src/jemalloc_cpp.cpp
++++ b/src/jemalloc_cpp.cpp
+@@ -100,7 +100,7 @@ handleOOM(std::size_t size, bool nothrow) {
+ 	}
+ 
+ 	if (ptr == nullptr && !nothrow)
+-		std::__throw_bad_alloc();
++		throw std::bad_alloc();
+ 	return ptr;
+ }
+ 

@@ -1,0 +1,37 @@
+Subject: Revert "added path for local homebrew installation (#267)"
+Origin: upstream, commit 0.4.27-15-g3ab9608 <https://github.com/ahupp/python-magic/commit/0.4.27-15-g3ab9608>
+Author: Adam Hupp <adam@hupp.org>
+Date: Thu Mar 30 11:22:46 2023 -0700
+Forwarded: not-needed
+
+    This reverts commit cd3929fa7cbc2e383629d0893fc08bcb68a7614c.
+
+--- a/magic/loader.py
++++ b/magic/loader.py
+@@ -3,7 +3,6 @@
+ import sys
+ import glob
+ import os.path
+-import subprocess
+ 
+ def _lib_candidates():
+ 
+@@ -14,16 +13,8 @@
+     paths = [
+       '/opt/local/lib',
+       '/usr/local/lib',
+-      '/opt/homebrew/lib'
+-    ]
+-
+-    try:
+-      local_brew_path = subprocess.check_output(['brew', '--prefix']).decode('UTF-8')
+-      paths.append(f'{local_brew_path.strip()}/lib')
+-    except:
+-      pass
+-
+-    paths += glob.glob('/usr/local/Cellar/libmagic/*/lib')
++      '/opt/homebrew/lib',
++    ] + glob.glob('/usr/local/Cellar/libmagic/*/lib')
+ 
+     for i in paths:
+       yield os.path.join(i, 'libmagic.dylib')

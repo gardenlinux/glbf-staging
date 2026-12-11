@@ -1,0 +1,42 @@
+From: Reinhard Tartler <siretart@tauware.de>
+Date: Tue, 15 Sep 2026 12:22:08 -0400
+Subject: pkg/oci: update TestOpenBoundedUserFileCapsReads to use newlined
+ data
+
+This test verifies the maximum file-size constraints that were added in
+CVE-2026-53488. However, github.com/moby/sys adds line-length constraints
+(1M) that may hit before the file-size limit is reached if the data does
+not contain newlines, resulting in 'bufio.Scanner: token too long'.
+
+This patch updates the test to use data that includes newlines (via comment
+lines) to make sure it tests the file-size constraints rather than line-length
+limits.
+
+Origin: backport, https://github.com/containerd/containerd/commit/7a7aebfcbf6d3ce24d7b50eb2d7f9676b26c91d5
+Bug: https://github.com/containerd/containerd/pull/13674
+Bug-Debian: https://bugs.debian.org/1147127
+Author: Sebastiaan van Stijn <github@gone.nl>
+Forwarded: not-needed
+---
+ pkg/oci/spec_opts_user_bounds_test.go | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/pkg/oci/spec_opts_user_bounds_test.go b/pkg/oci/spec_opts_user_bounds_test.go
+index 7a0a58f..5025b96 100644
+--- a/pkg/oci/spec_opts_user_bounds_test.go
++++ b/pkg/oci/spec_opts_user_bounds_test.go
+@@ -65,7 +65,13 @@ func TestOpenBoundedUserFileCapsReads(t *testing.T) {
+ 			if err := os.MkdirAll(filepath.Join(root, "etc"), 0o755); err != nil {
+ 				t.Fatal(err)
+ 			}
+-			data := append(bytes.Repeat([]byte{0}, tc.padBytes), beyond...)
++			pattern := []byte("# padding\n")
++			pad := bytes.Repeat(pattern, (tc.padBytes+len(pattern)-1)/len(pattern))[:tc.padBytes]
++			if len(pad) > 0 {
++				pad[len(pad)-1] = '\n'
++			}
++
++			data := append(pad, beyond...)
+ 			if err := os.WriteFile(filepath.Join(root, "etc", "group"), data, 0o644); err != nil {
+ 				t.Fatal(err)
+ 			}

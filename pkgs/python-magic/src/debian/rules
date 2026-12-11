@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+
+libmagic_package := $(shell dpkg-query '-f$${Depends}' -W libmagic-dev | awk '{print $$1}')
+
+%:
+	dh $@ --buildsystem=pybuild --test-pytest --with python3
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	base64 -d test/testdata/elf-NetBSD-x86_64-echo.gz.b64 | gunzip >test/testdata/elf-NetBSD-x86_64-echo
+	LC_ALL=en_US.UTF-8 $(DH_OVERRIDDEN_COMMAND)
+	rm test/testdata/elf-NetBSD-x86_64-echo
+endif
+
+override_dh_gencontrol:
+	echo "magic:Depends=$(libmagic_package)" >>debian/python3-magic.substvars
+	$(DH_OVERRIDDEN_COMMAND)

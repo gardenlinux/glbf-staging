@@ -1,0 +1,73 @@
+Source: libssh
+Section: libs
+Maintainer: Laurent Bigonville <bigon@debian.org>
+Uploaders: Mike Gabriel <sunweaver@debian.org>, Martin Pitt <mpitt@debian.org>
+Build-Depends: cmake,
+               debhelper-compat (= 13),
+               libcmocka-dev <!nocheck>,
+               libfido2-dev,
+               libkrb5-dev | heimdal-dev,
+               libssl-dev,
+               zlib1g-dev | libz-dev,
+               openssh-client <!nocheck>,
+               openssh-server <!nocheck>,
+               pkgconf,
+               python3:any <!nocheck>,
+Build-Depends-Indep: doxygen <!nodoc>,
+                     doxygen-awesome-css <!nodoc>,
+                     graphviz <!nodoc>,
+Standards-Version: 4.7.4
+Rules-Requires-Root: no
+Vcs-Git: https://salsa.debian.org/debian/libssh.git
+Vcs-Browser: https://salsa.debian.org/debian/libssh
+Homepage: https://www.libssh.org/
+
+Package: libssh-4
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Pre-Depends: ${misc:Pre-Depends}
+Multi-Arch: same
+Description: tiny C SSH library (OpenSSL flavor)
+ The ssh library was designed to be used by programmers needing a working SSH
+ implementation by the mean of a library. The complete control of the client
+ is made by the programmer. With libssh, you can remotely execute programs,
+ transfer files, use a secure and transparent tunnel for your remote programs.
+ With its SFTP implementation, you can play with remote files easily.
+ .
+ This package contains shared libraries linked against OpenSSL.
+
+Package: libssh-dev
+Section: libdevel
+Architecture: any
+Depends: libssh-4 (= ${binary:Version}),
+         libssl-dev,
+         krb5-multidev,
+         zlib1g-dev,
+         ${misc:Depends}
+Suggests: libssh-doc
+Conflicts: libssh-gcrypt-dev
+Multi-Arch: same
+Description: tiny C SSH library - Development files (OpenSSL flavor)
+ The ssh library was designed to be used by programmers needing a working SSH
+ implementation by the mean of a library. The complete control of the client
+ is made by the programmer. With libssh, you can remotely execute programs,
+ transfer files, use a secure and transparent tunnel for your remote programs.
+ With its SFTP implementation, you can play with remote files easily.
+ .
+ This package contains development files to build the OpenSSL flavor.
+
+Package: libssh-doc
+Section: doc
+Architecture: all
+Suggests: doc-base
+Depends: ${misc:Depends}
+Build-Profiles: <!nodoc>
+Multi-Arch: foreign
+Description: tiny C SSH library - Documentation files
+ The ssh library was designed to be used by programmers needing a working SSH
+ implementation by the mean of a library. The complete control of the client
+ is made by the programmer. With libssh, you can remotely execute programs,
+ transfer files, use a secure and transparent tunnel for your remote programs.
+ With its SFTP implementation, you can play with remote files easily.
+ .
+ This package contains documentation files.

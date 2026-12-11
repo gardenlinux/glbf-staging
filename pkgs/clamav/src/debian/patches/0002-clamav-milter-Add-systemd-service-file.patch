@@ -1,0 +1,48 @@
+From: Sebastian Andrzej Siewior <sebastian@breakpoint.cc>
+Date: Sun, 12 Apr 2026 17:35:41 +0200
+Subject: clamav-milter: Add systemd service file
+
+Signed-off-by: Sebastian Andrzej Siewior <sebastian@breakpoint.cc>
+---
+ clamav-milter/CMakeLists.txt           | 10 ++++++++++
+ clamav-milter/clamav-milter.service.in | 13 +++++++++++++
+ 2 files changed, 23 insertions(+)
+ create mode 100644 clamav-milter/clamav-milter.service.in
+
+diff --git a/clamav-milter/CMakeLists.txt b/clamav-milter/CMakeLists.txt
+index 1eaeb9a..36f5bce 100644
+--- a/clamav-milter/CMakeLists.txt
++++ b/clamav-milter/CMakeLists.txt
+@@ -31,3 +31,13 @@ target_link_libraries( clamav-milter
+         ClamAV::common
+         Sendmail::milter )
+ install(TARGETS clamav-milter DESTINATION ${CMAKE_INSTALL_SBINDIR} COMPONENT programs)
++
++if(SYSTEMD_FOUND)
++    configure_file(
++        ${CMAKE_CURRENT_SOURCE_DIR}/clamav-milter.service.in
++        ${CMAKE_CURRENT_BINARY_DIR}/clamav-milter.service @ONLY)
++    install(
++        FILES ${CMAKE_CURRENT_BINARY_DIR}/clamav-milter.service
++        DESTINATION ${SYSTEMD_UNIT_DIR}
++        COMPONENT programs)
++endif()
+diff --git a/clamav-milter/clamav-milter.service.in b/clamav-milter/clamav-milter.service.in
+new file mode 100644
+index 0000000..b1de878
+--- /dev/null
++++ b/clamav-milter/clamav-milter.service.in
+@@ -0,0 +1,13 @@
++[Unit]
++Description=Clam AntiVirus milter daemon
++Documentation=man:clamav-milter(8) man:clamav-milter.conf(5) https://docs.clamav.net/
++Wants=network-online.target clamav-daemon.service
++After=network-online.target clamav-daemon.service
++
++[Service]
++ExecStartPre=-/bin/mkdir -p /run/clamav
++ExecStartPre=-/bin/chown clamav /run/clamav
++ExecStart=@prefix@/sbin/clamav-milter --foreground=true
++
++[Install]
++WantedBy=multi-user.target

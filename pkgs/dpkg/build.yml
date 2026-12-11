@@ -3,3 +3,14 @@ build_profiles: [nocheck, noudeb]
 build_options: [nocheck]
 runtime_depends:
   dpkg: [tar:tar, zlib:zlib1g, libzstd:libzstd1, libselinux:libselinux1, bzip2:libbz2-1.0, xz-utils:liblzma5, libmd:libmd0, glibc:libc6]
+  # _dev: libdpkg-perl + dpkg-dev (perl tooling). Recommends (build-essential/gcc/
+  # fakeroot/OpenPGP/libalgorithm-merge-perl) are not hard deps.
+  libdpkg-perl: [perl:perl]
+  dpkg-dev:
+    - dpkg:libdpkg-perl
+    - perl:perl
+    - bzip2:bzip2
+    - xz-utils:xz-utils
+    - patch:patch
+    - make-dfsg:make
+    - binutils:binutils

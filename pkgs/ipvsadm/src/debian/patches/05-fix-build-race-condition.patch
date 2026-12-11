@@ -1,0 +1,23 @@
+Author: Jeremy Sowden <jeremy@azazel.net>
+Last-Update: 2025-01-18
+Description: make sure libipvs.a is built before ipvsadm
+ There is no explicit rule in the top-level Makefile to build libipvs.a.  It is
+ built by the phony target `libs`.  However, there is no guarantee of the order
+ in which the prerequisites of the `all` target are built, so make may attempt to
+ link ipvsadm to libipvs.a before it has finished building libipvs.a.
+ .
+ Add a rule to express the dependency of `$(STATIC_LIBS)` on `libs`.
+Forwarded: https://lore.kernel.org/lvs-devel/20250115183311.3386192-6-azazel@debian.org/
+Applied-Upstream: commit:3c9cdaef82165cb94bc6762be898b42f6fd1e83d
+
+--- a/Makefile
++++ b/Makefile
+@@ -90,6 +90,8 @@
+ ipvsadm:	$(OBJS) $(STATIC_LIBS)
+ 		$(CC) $(DEFAULT_CFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LIBS)
+ 
++$(STATIC_LIBS): libs
++
+ install:        all
+ 		if [ ! -d $(SBIN) ]; then $(MKDIR) -p $(SBIN); fi
+ 		$(INSTALL) -m 0755 ipvsadm $(SBIN)

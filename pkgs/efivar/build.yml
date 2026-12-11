@@ -1,0 +1,8 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck]
+runtime_depends:
+  libefivar1t64: [glibc:libc6]
+  libefisec1t64: [glibc:libc6]
+  libefiboot1t64: [efivar:libefivar1t64, glibc:libc6]
+  efivar: [efivar:libefivar1t64, efivar:libefiboot1t64, efivar:libefisec1t64, popt:libpopt0, glibc:libc6]

@@ -1,0 +1,34 @@
+From: Grayson Wolf <grayson.wolf@canonical.com>
+Date: Tue, 15 Sep 2026 17:13:34 -0400
+Subject: certs: add SKID/AKID extensions to generated test certificates
+
+OpenSSL 4 no longer automatically adds subjectKeyIdentifier
+nor authorityKeyIdentifier when generating certificates. Explicitly add
+them here.
+
+Forwarded: no
+Bug-Ubuntu: https://bugs.launchpad.net/ubuntu/+source/requests/+bug/2166950
+---
+ tests/certs/expired/ca/ca.cnf     | 2 ++
+ tests/certs/valid/server/cert.cnf | 2 ++
+ 2 files changed, 4 insertions(+)
+
+--- a/tests/certs/expired/ca/ca.cnf
++++ b/tests/certs/expired/ca/ca.cnf
+@@ -15,3 +15,5 @@
+ [v3_ca]
+ basicConstraints = critical, CA:true
+ keyUsage = critical, cRLSign, digitalSignature, keyCertSign
++subjectKeyIdentifier = hash
++authorityKeyIdentifier = keyid:always, issuer
+--- a/tests/certs/valid/server/cert.cnf
++++ b/tests/certs/valid/server/cert.cnf
+@@ -23,6 +23,8 @@
+ keyUsage = critical, digitalSignature, keyEncipherment
+ extendedKeyUsage = critical, serverAuth
+ subjectAltName = critical, @alt_names
++subjectKeyIdentifier = hash
++authorityKeyIdentifier = keyid, issuer
+
+ [alt_names]
+ DNS.1 = *.localhost

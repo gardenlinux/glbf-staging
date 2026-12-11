@@ -1,0 +1,79 @@
+Author: Jeremy Sowden <jeremy@azazel.net>
+Last-Update: 2025-01-18
+Description: support environmental and command-line `*FLAGS` variable in
+ Makefiles
+ .
+ The Makefiles don't use `CPPFLAGS` or `LDFLAGS`, and set `CFLAGS`
+ unconditionally.  Rename `CFLAGS`, and add `CPPFLAGS` and `LDFLAGS` to the
+ compilation and linking recipes in order to support the common patterns of
+ providing these flags via the command-line and the environment.
+Forwarded: https://lore.kernel.org/lvs-devel/20250115183311.3386192-5-azazel@debian.org/
+Applied-Upstream: commit:98d83badc6d77a7bc33685c602435e0100c607f6
+
+--- a/libipvs/Makefile
++++ b/libipvs/Makefile
+@@ -2,10 +2,10 @@
+ 
+ CC		= gcc
+ PKG_CONFIG	?= pkg-config
+-CFLAGS		= -Wall -Wunused -Wstrict-prototypes -g -fPIC
++DEFAULT_CFLAGS	= -Wall -Wunused -Wstrict-prototypes -g -fPIC
+ ifneq (0,$(HAVE_NL))
+-CFLAGS		+= -DLIBIPVS_USE_NL
+-CFLAGS		+= $(shell \
++DEFINES		+= -DLIBIPVS_USE_NL
++DEFAULT_CFLAGS	+= $(shell \
+ 		if which $(PKG_CONFIG) > /dev/null 2>&1; then \
+ 		  if   $(PKG_CONFIG) --cflags libnl-3.0  2> /dev/null; then :; \
+ 		  elif $(PKG_CONFIG) --cflags libnl-2.0  2> /dev/null; then :; \
+@@ -16,7 +16,7 @@
+ 
+ INCLUDE		+= $(shell if [ -f ../../ip_vs.h ]; then	\
+ 		     echo "-I../../."; fi;)
+-DEFINES		= $(shell if [ ! -f ../../ip_vs.h ]; then	\
++DEFINES		+= $(shell if [ ! -f ../../ip_vs.h ]; then	\
+ 		    echo "-DHAVE_NET_IP_VS_H"; fi;)
+ DEFINES		+= $(shell if which $(PKG_CONFIG) > /dev/null 2>&1; then \
+ 			 if   $(PKG_CONFIG) --exists libnl-3.0; then :; \
+@@ -34,10 +34,10 @@
+ 		ar rv $@ $^
+ 
+ $(SHARED_LIB):	libipvs.o ip_vs_nl_policy.o
+-		$(CC) -shared -Wl,-soname,$@ -o $@ $^
++		$(CC) $(DEFAULT_CFLAGS) $(CFLAGS) -shared -Wl,-soname,$@ $(LDFLAGS) -o $@ $^
+ 
+ %.o:		%.c
+-		$(CC) $(CFLAGS) $(INCLUDE) $(DEFINES) -c -o $@ $<
++		$(CC) $(DEFAULT_CFLAGS) $(CFLAGS) $(INCLUDE) $(DEFINES) $(CPPFLAGS) -c -o $@ $<
+ 
+ clean:
+ 		rm -f *.[ao] *~ *.orig *.rej core *.so
+--- a/Makefile
++++ b/Makefile
+@@ -47,9 +47,9 @@
+ STATIC_LIBS	= libipvs/libipvs.a
+ 
+ ifeq "${ARCH}" "sparc64"
+-    CFLAGS = -Wall -Wunused -Wstrict-prototypes -g -m64 -pipe -mcpu=ultrasparc -mcmodel=medlow
++    DEFAULT_CFLAGS = -Wall -Wunused -Wstrict-prototypes -g -m64 -pipe -mcpu=ultrasparc -mcmodel=medlow
+ else
+-    CFLAGS = -Wall -Wunused -Wstrict-prototypes -g
++    DEFAULT_CFLAGS = -Wall -Wunused -Wstrict-prototypes -g
+ endif
+ 
+ 
+@@ -88,7 +88,7 @@
+ 		make -C libipvs
+ 
+ ipvsadm:	$(OBJS) $(STATIC_LIBS)
+-		$(CC) $(CFLAGS) -o $@ $^ $(LIBS)
++		$(CC) $(DEFAULT_CFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LIBS)
+ 
+ install:        all
+ 		if [ ! -d $(SBIN) ]; then $(MKDIR) -p $(SBIN); fi
+@@ -140,4 +140,4 @@
+ 		dpkg-buildpackage
+ 
+ %.o:	%.c
+-		$(CC) $(CFLAGS) $(INCLUDE) $(DEFINES) -c -o $@ $<
++		$(CC) $(DEFAULT_CFLAGS) $(CFLAGS) $(INCLUDE) $(DEFINES) $(CPPFLAGS) -c -o $@ $<

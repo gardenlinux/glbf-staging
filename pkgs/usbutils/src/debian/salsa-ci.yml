@@ -1,0 +1,30 @@
+---
+include:
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
+
+variables:
+  SALSA_CI_DISABLE_CROSSBUILD_ARM64: 0
+
+build arm64:
+  extends: .build-package-arm64
+  rules:
+    - when: manual
+      allow_failure: true
+
+build armhf:
+  extends: .build-package-armhf
+  rules:
+    - when: manual
+      allow_failure: true
+
+build ppc64el:
+  extends: .build-package-ppc64el
+  rules:
+    - when: manual
+      allow_failure: true
+
+build riscv64:
+  extends: .build-package-riscv64
+  rules:
+    - when: manual
+      allow_failure: true

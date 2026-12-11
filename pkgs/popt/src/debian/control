@@ -1,0 +1,56 @@
+Source: popt
+Section: devel
+Maintainer: Håvard F. Aasen <havard.f.aasen@pfft.no>
+Build-Depends: debhelper-compat (= 14),
+               gettext (>= 0.19.8),
+Standards-Version: 4.7.4
+Vcs-Git: https://salsa.debian.org/debian/popt.git
+Vcs-Browser: https://salsa.debian.org/debian/popt
+Homepage: https://github.com/rpm-software-management/popt
+
+Package: libpopt0
+Architecture: any
+Multi-Arch: same
+Section: libs
+Description: lib for parsing cmdline parameters
+ Popt was heavily influenced by the getopt() and getopt_long() functions,
+ but it allows more powerful argument expansion. It can parse arbitrary
+ argv[] style arrays and automatically set variables based on command
+ line arguments. It also allows command line arguments to be aliased via
+ configuration files and includes utility functions for parsing arbitrary
+ strings into argv[] arrays using shell-like rules.
+ .
+ This package contains the runtime library and locale data.
+
+Package: libpopt-dev
+Architecture: any
+Multi-Arch: same
+Section: libdevel
+Depends: libc6-dev | libc-dev,
+         libpopt0 (= ${binary:Version}),
+Description: lib for parsing cmdline parameters - development files
+ Popt was heavily influenced by the getopt() and getopt_long() functions,
+ but it allows more powerful argument expansion. It can parse arbitrary
+ argv[] style arrays and automatically set variables based on command
+ line arguments. It also allows command line arguments to be aliased via
+ configuration files and includes utility functions for parsing arbitrary
+ strings into argv[] arrays using shell-like rules.
+ .
+ This package contains the popt static library and header file.
+
+Package: libpopt0-udeb
+Package-Type: udeb
+Build-Profiles: <!noudeb>
+Architecture: any
+Section: debian-installer
+Description: lib for parsing cmdline parameters
+ Popt was heavily influenced by the getopt() and getopt_long() functions,
+ but it allows more powerful argument expansion. It can parse arbitrary
+ argv[] style arrays and automatically set variables based on command
+ line arguments. It also allows command line arguments to be aliased via
+ configuration files and includes utility functions for parsing arbitrary
+ strings into argv[] arrays using shell-like rules.
+ .
+ This package contains the runtime library only.
+ .
+ This is a minimal package for use in debian-installer.

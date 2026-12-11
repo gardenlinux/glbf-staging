@@ -1,0 +1,16 @@
+pkg_type: debian
+# kdump-tools (_kdump): kdump-config + systemd units. lsb-base is provided by
+# sysvinit-utils (real owner of /lib/lsb/init-functions, sourced by kdump-config);
+# `busybox-static | busybox` is satisfied by the dynamic busybox.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  kdump-tools:
+    - util-linux:bsdextrautils
+    - busybox:busybox
+    - debconf:debconf
+    - file:file
+    - linux-base:linux-base
+    - sysvinit:sysvinit-utils
+    - ucf:ucf
+    - kexec-tools:kexec-tools

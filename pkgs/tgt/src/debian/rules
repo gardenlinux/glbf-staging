@@ -1,0 +1,44 @@
+#!/usr/bin/make -f
+#export DH_VERBOSE=1
+
+# GL minimal: drop ISCSI_RDMA (would link libibverbs1/librdmacm1 → rdma-core
+# cascade). tgt still provides the iSCSI/SCSI target over TCP. GLFS_BD/CEPH_RBD
+# stay auto-gated on lib presence below (absent → off).
+FEATURES = SD_NOTIFY=1
+
+glfs_libs = $(shell pkg-config --libs glusterfs-api 2>/dev/null)
+ifneq ($(glfs_libs),)
+        FEATURES += GLFS_BD=1
+endif
+rbd_lib = $(shell ls /usr/lib/${DEB_HOST_MULTIARCH}/librbd.so 2>/dev/null)
+ifneq ($(rbd_lib),)
+        FEATURES += CEPH_RBD=1
+endif
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --with bash-completion
+
+override_dh_auto_build:
+	dh_auto_build -- $(FEATURES)
+
+override_dh_auto_install:
+	$(MAKE) $(FEATURES) DESTDIR=$(CURDIR)/debian/tgt install
+
+override_dh_installinit:
+	dh_installinit --no-stop-on-upgrade
+
+override_dh_installsystemd:
+	dh_installsystemd --no-stop-on-upgrade
+
+override_dh_install:
+	dh_install
+	rm -rf $(CURDIR)/debian/tgt/usr/lib
+
+override_dh_strip:
+	dh_strip --dbgsym-migration='tgt-dbg (<< 1:1.0.73-1~)'
+
+.PHONY: override_dh_auto_build override_dh_auto_install \
+	override_dh_installinit override_dh_install \
+	override_dh_strip override_dh_installsystemd

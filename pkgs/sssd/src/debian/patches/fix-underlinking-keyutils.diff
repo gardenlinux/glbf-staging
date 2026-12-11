@@ -1,0 +1,29 @@
+Description: Underlinking fixes for some unit tests (missing: -lkeyutils)
+Author: Mike Gabriel <mike.gabriel@das-netzwerkteam.de>
+
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -3160,6 +3160,7 @@
+     $(SSSD_LIBS) \
+     $(NDR_NBT_LIBS) \
+     $(NDR_KRB5PAC_LIBS) \
++    $(KEYUTILS_LIBS) \
+     $(KRB5_LIBS) \
+     $(SSSD_INTERNAL_LTLIBS) \
+     libsss_idmap.la \
+@@ -3604,6 +3605,7 @@
+ test_ipa_subdom_server_LDADD = \
+     $(CMOCKA_LIBS) \
+     $(SSSD_LIBS) \
++    $(KEYUTILS_LIBS) \
+     $(KRB5_LIBS) \
+     $(OPENLDAP_LIBS) \
+     $(SSSD_INTERNAL_LTLIBS) \
+@@ -4677,6 +4679,7 @@
+     $(SASL_LIBS) \
+     $(DHASH_LIBS) \
+     $(INI_CONFIG_LIBS) \
++    $(KEYUTILS_LIBS) \
+     $(KRB5_LIBS) \
+     $(NDR_NBT_LIBS) \
+     $(NDR_KRB5PAC_LIBS) \

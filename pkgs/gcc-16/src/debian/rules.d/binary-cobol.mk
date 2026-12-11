@@ -171,11 +171,6 @@ ifneq ($(GFDL_INVARIANT_FREE),yes-now-pure-gfdl)
 	ln -sf $(cmd_prefix)gcobol$(pkg_ver).1.gz \
 	    $(d_gcobol)/$(PF)/share/man/man1/gcobol$(pkg_ver).1.gz
 endif
-	mkdir -p $(d_gcobol)/usr/share/lintian/overrides
-	( \
-	  echo '$(p_gcobol) binary: no-manual-page'; \
-	) > $(d_gcobol)/usr/share/lintian/overrides/$(p_gcobol)
-
 	debian/dh_doclink -p$(p_gcobol) $(p_xbase)
 
 	debian/dh_rmemptydirs -p$(p_gcobol)

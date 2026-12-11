@@ -1,0 +1,1823 @@
+policycoreutils (3.11-1) unstable; urgency=medium
+
+  * ew upstream release
+  * bump Standards-Version to 4.7.4 and debhelper compat to 14
+
+ -- Russell Coker <russell@coker.com.au>  Wed, 08 Jul 2026 16:54:01 +1000
+
+policycoreutils (3.10-1) unstable; urgency=medium
+
+  * 3.10 upstream
+
+ -- Russell Coker <russell@coker.com.au>  Sun, 05 Apr 2026 14:00:28 +1000
+
+policycoreutils (3.9-2) unstable; urgency=medium
+
+  * build-depend on pkgconf.  Closes: #1118358
+
+ -- Russell Coker <russell@coker.com.au>  Sun, 19 Oct 2025 14:41:19 +1100
+
+policycoreutils (3.9-1) unstable; urgency=medium
+
+  * 3.9 upstream release
+
+ -- Russell Coker <russell@coker.com.au>  Sun, 19 Oct 2025 00:17:49 +1100
+
+policycoreutils (3.8.1-2) unstable; urgency=medium
+
+  * Fixed remove-leaf-dirs, the previous code was badly broken and only
+    worked in trivial test cases.  Needed for a clean upgrade to Trixie.
+
+ -- Russell Coker <russell@coker.com.au>  Fri, 08 Aug 2025 00:48:14 +1000
+
+policycoreutils (3.8.1-1) unstable; urgency=medium
+
+  * New upstream release, just version change
+
+ -- Russell Coker <russell@coker.com.au>  Sun, 16 Mar 2025 19:41:42 +1100
+
+policycoreutils (3.8-1) unstable; urgency=medium
+
+  * New upstream release, adds unsetfiles to remove labels
+
+ -- Russell Coker <russell@coker.com.au>  Thu, 06 Feb 2025 23:16:42 +1100
+
+policycoreutils (3.7-2) unstable; urgency=medium
+
+  * Put back the 3.5-2 and 3.5-2.1 that were accidentally dropped
+    Closes: #1073623
+  * Don't have second linked copy of sestatus Closes: #1064804
+
+ -- Russell Coker <russell@coker.com.au>  Sun, 01 Sep 2024 17:37:30 +1000
+
+policycoreutils (3.7-1) unstable; urgency=medium
+
+  * New upstream release
+  * Added new upstream signing key
+  * Removed config for Russian man pages
+
+ -- Russell Coker <russell@coker.com.au>  Fri, 30 Aug 2024 13:38:54 +1000
+
+policycoreutils (3.5-2.1) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * Move aliased files from / to /usr (DEP17). Closes: #1073623
+
+ -- Michael Biebl <biebl@debian.org>  Thu, 15 Aug 2024 09:00:46 +0200
+
+policycoreutils (3.5-2) unstable; urgency=medium
+
+  * Made fixfiles default to -T0 (threads=cores) Closes: #1042756
+  * Added /usr/libexec/selinux/remove-leaf-dirs for use by policy packages
+
+ -- Russell Coker <russell@coker.com.au>  Thu, 24 Aug 2023 22:26:45 +1000
+
+policycoreutils (3.5-1) unstable; urgency=medium
+
+  * New upstream release
+    - debian/control: Bump build-dependencies to match the new release
+  * debian/upstream/signing-key.asc: Add public key of Jason Zaman
+  * debian/control: Bump Standards-Version to 4.6.2 (no further changes)
+  * debian/control: Drop lsb-base from the dependencies, to please lintian
+  * debian/policycoreutils.lintian-overrides: Fix override
+
+ -- Laurent Bigonville <bigon@debian.org>  Tue, 11 Jul 2023 08:02:41 +0200
+
+policycoreutils (3.4-1) unstable; urgency=medium
+
+  [ Christian Göttsche ]
+  * d/newrole.postinst: drop usage of which
+  * d/policycoreutils.postrm: remove /.autorelabel on purge
+
+  [ Laurent Bigonville ]
+  * New upstream release
+    - debian/control: Bump build-dependencies to match the new release
+    - debian/patches/fixfiles-remove-extras: Refreshed
+  * Enable GPG key validation of the upstream tarball
+
+ -- Laurent Bigonville <bigon@debian.org>  Sun, 05 Jun 2022 01:02:59 +0200
+
+policycoreutils (3.3-1) unstable; urgency=medium
+
+  * debian/watch: Update the URL to follow the new tagging format
+  * New upstream version 3.3
+    - debian/control: Bump build-dependencies to match the new release
+    - Drop d/p/fixfiles-correctly-restore-context-of-mountpoints.patch,
+      merged upstream
+  * debian/policycoreutils.install: Install sestatus in /usr/bin and keep
+    symlink in /usr/sbin
+  * debian/control: Drop ancient Breaks/Replaces
+  * debian/control: Bump Standards-Version to 4.6.0 (no further changes)
+
+ -- Laurent Bigonville <bigon@debian.org>  Mon, 08 Nov 2021 17:28:20 +0100
+
+policycoreutils (3.1-3) unstable; urgency=medium
+
+  * Remove needless quotes around $FORCE variable in
+    /lib/systemd/selinux-autorelabel to avoid shell error on empty file
+    Closes: #983447
+  * Add check for noautorelabel command line option to prevent relabeling
+    Closes: #922448
+  * Make fixfiles avoid trying to relabel tmpfs and other non-permanent
+    filesystems
+    Closes: #984567
+
+ -- Russell Coker <russell@coker.com.au>  Fri, 05 Mar 2021 20:45:24 +1100
+
+policycoreutils (3.1-2) unstable; urgency=medium
+
+  [ Laurent Bigonville ]
+  * Add debian/gitlab-ci.yml file
+
+  [ Christian Göttsche ]
+  * d/local/selinux-autorelabel: Please shellcheck
+  * d/gitlab-ci.yml: Use Debian recipe
+  * d/control: Bump debhelper compat to level 13
+  * d/control: Bump Standards-Version to 4.5.1 (no further changes)
+  * d/control: update homepage
+  * d/rules: Enable -Wall -Wextra
+  * d/control: Convert cute fields
+  * d/policycoreutils.maintscript: Drop entry for ancient version
+  * d/patches: cherry-pick fixfiles: correctly restore context of mountpoints
+    (Closes: #976455)
+
+ -- Laurent Bigonville <bigon@debian.org>  Wed, 10 Feb 2021 16:46:48 +0100
+
+policycoreutils (3.1-1) unstable; urgency=medium
+
+  [ Debian Janitor ]
+  * Wrap long lines in changelog entries: 1.30.26-2, 1.30-1, 1.28-1.
+  * Set debhelper-compat version in Build-Depends.
+  * Set upstream metadata fields: Bug-Database, Bug-Submit, Repository,
+    Repository-Browse.
+  * Update standards version to 4.5.0, no changes needed.
+
+  [ Laurent Bigonville ]
+  * New upstream release
+    - debian/control: Bump {build-}dependencies to match the new release
+  * debian/control: Set Rules-Requires-Root: no
+
+ -- Laurent Bigonville <bigon@debian.org>  Wed, 15 Jul 2020 11:41:14 +0200
+
+policycoreutils (3.0-1) unstable; urgency=medium
+
+  * New upstream release
+    - debian/control: Bump {build-}dependencies to match the new release
+  * Switch to debhelper compat 12, stop overriding dh_missing
+  * debian/control: Bump Standards-Version to 4.4.1 (no further changes)
+  * debian/rules: Install the hll compiler in /usr/libexec now that the debian
+    policy allows it
+
+ -- Laurent Bigonville <bigon@debian.org>  Thu, 12 Dec 2019 14:40:41 +0100
+
+policycoreutils (2.9-2) unstable; urgency=medium
+
+  * Upload to unstable
+
+ -- Laurent Bigonville <bigon@debian.org>  Mon, 08 Jul 2019 09:30:38 +0200
+
+policycoreutils (2.9-1) experimental; urgency=medium
+
+  * New upstream release
+    - debian/control: Bump {build-}dependencies to match the new release
+  * debian/watch: Adjust the URL
+  * debian/control: Bump Standards-Version to 4.3.0 (no further changes)
+  * debian/newrole.install, debian/policycoreutils.install: Install manpages
+    in Russian
+
+ -- Laurent Bigonville <bigon@debian.org>  Sat, 23 Mar 2019 15:31:16 +0100
+
+policycoreutils (2.8-1) unstable; urgency=medium
+
+  * New upstream release
+    - debian/control: Bump {build-}dependencies to match the new release
+  * debian/control: Point Vcs-* fields to new (salsa) machine
+  * debian/rules: Adjust to match upstream changes to the build system
+  * debian/control: Bump Standards-Version to 4.1.4 (no further changes)
+  * debian/rules: Use dh_missing --fail-missing instead of dh_install
+  * debian/control: Bump the priority of the newrole package to optional,
+    priority extra is deprecated
+
+ -- Laurent Bigonville <bigon@debian.org>  Tue, 29 May 2018 17:27:40 +0200
+
+policycoreutils (2.7-1) unstable; urgency=medium
+
+  * New upstream release
+    - debian/control: Bump {build-}dependencies to match the new release
+  * selinux-autorelabel: remove incorrect redirection to /dev/null
+  * debian/control: Remove Manoj from the uploader list and add myself
+    instead. Thanks to him for all the work in the past.
+  * Bump Standards-Version to 4.1.0 (no further changes)
+  * Bump debhelper compatibility to 10
+
+ -- Laurent Bigonville <bigon@debian.org>  Sun, 10 Sep 2017 10:30:25 +0200
+
+policycoreutils (2.7~rc3-1) experimental; urgency=medium
+
+  * Team upload.
+  * New upstream release candidate
+    - Drop all the patches, they are either merged upstream or not releavant
+      anymore since policycoreutils has been split in smaller components
+    - Drop all references to the packages that are not anymore built by this
+      source packages, this package builds policycoreutils and newrole packages
+    - debian/control: Bump {build-}dependencies to match the new release
+  * debian/watch: Add support for rc releases and use macros
+  * debian/control: Bump Standards-Version to 4.0.0 (no further changes)
+
+ -- Laurent Bigonville <bigon@debian.org>  Sat, 24 Jun 2017 12:22:46 +0200
+
+policycoreutils (2.6-3) unstable; urgency=medium
+
+  * Team upload.
+  * d/p/Handle-python-error-returns-correctly.patch: Fix a bug that was
+    preventing to override file contexts already defined in the policy
+
+ -- Laurent Bigonville <bigon@debian.org>  Tue, 10 Jan 2017 00:56:57 +0100
+
+policycoreutils (2.6-2) unstable; urgency=medium
+
+  * Team upload.
+  * Upload to unstable
+
+ -- Laurent Bigonville <bigon@debian.org>  Mon, 28 Nov 2016 13:19:15 +0100
+
+policycoreutils (2.6-1) experimental; urgency=medium
+
+  * Team upload.
+  * New upstream release
+    - Drop d/p/Dont_use_subprocess_getstatusoutput_in_Python_2_code.patch,
+      d/p/sandbox-dbus-run-session.patch, d/p/CVE-2016-7545.patch,
+      d/p/sandbox-gobject-gtk.patch, applied upstream
+    - Refreshed the other patches
+    - debian/control: Bump {build-}dependencies to match the new release
+    - debian/control: Drop libapol-dev and libqpol-dev build-dependencies
+    - debian/python-sepolicy.install: Drop .so file, this is now a pure python
+      module.
+    - Install new restorecon_xattr executable and manpage
+  * debian/control: Drop libcgroup-dev build-dependency, no longer used
+  * debian/gbp.conf: Rename git-buildpackage section to buildpackage
+  * Switch to python3, disable system-config-selinux for now as it doesn't
+    support that version.
+  * d/p/policycoreutils-Use-new-sepolicy-icon-in-.desktop-fi.patch: Use new
+    icon for sepolicy (From upstream)
+  * d/p/Sandbox-Use-next-over-the-sepolicy.info-result.patch,
+    d/p/policycoreutils-Make-sepolicy-work-with-python3.patch,
+    d/p/policycoreutils-Use-GObject-introspection-binding-in.patch Add some
+    fixes for python3 (From upstream)
+  * debian/control: Add lsb-base dependency to please lintian
+
+ -- Laurent Bigonville <bigon@debian.org>  Wed, 23 Nov 2016 01:15:04 +0100
+
+policycoreutils (2.5-3) unstable; urgency=medium
+
+  * Team upload.
+  * d/p/Dont_use_subprocess_getstatusoutput_in_Python_2_code.patch: Make the
+    python code of chcat and sandbox compatible with both python2 and python3
+  * debian/NEWS, debian/control: Fix a typo
+  * Merge Fedora changes to the selinux-autorelabel systemd scripts and units.
+    We now use a selinux-autorelabel.target and a generator that override the
+    default.target in case we need to relabel the filesystems.
+  * debian/patches/sandbox-dbus-run-session.patch: Use dbus-run-session
+    instead of dbus-launch when available (Closes: #836289)
+  * debian/patches/CVE-2016-7545.patch: create a new session for sandboxed
+    processes (Closes: #838599 CVE-2016-7545)
+  * debian/patches/sandbox-gobject-gtk.patch: Use GTK+ GObject introspection
+    bindings instead of old pygtk2 ones
+  * debian/patches/sandbox-x-window-manager.patch: Use system default window
+    manager instead of openbox
+
+ -- Laurent Bigonville <bigon@debian.org>  Tue, 27 Sep 2016 22:30:28 +0200
+
+policycoreutils (2.5-2) unstable; urgency=medium
+
+  * Team upload.
+  * Remove the 'debian-' prefix from the selinux-autorelabel LSB script and
+    systemd services, not sure why I added it in the first place…
+
+ -- Laurent Bigonville <bigon@debian.org>  Fri, 13 May 2016 22:49:27 +0200
+
+policycoreutils (2.5-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release
+    - Drop d/p/0001-legacy.patch, d/p/0016-open-init-pty: new open_init_pty
+      has been merged upstream
+    - debian/patches/0023-sepolicy-help-path.patch: Refreshed
+    - debian/control: Bump {build-}dependencies to match the new release
+    - Fix newrole to not drop capabilities from the bounding set. (Closes:
+      #813604)
+    - Fix crash when python-audit is not installed (Closes: #734806)
+  * debian/control: Bump Standards-Version to 3.9.8 (no further changes)
+  * debian/control: Update the Vcs-* URL's to please lintian (again)
+  * debian/NEWS: Remove duplicate word, thanks to lintian
+
+ -- Laurent Bigonville <bigon@debian.org>  Tue, 26 Apr 2016 14:54:13 +0200
+
+policycoreutils (2.4-4) unstable; urgency=medium
+
+  * Team upload.
+  * Drop d/p/0009-find-does-not-have-a-context-switch.patch, findutils now
+    supports the -context switch, also be sure we have the correct version
+    installed.
+  * Create the /usr/sbin/load_policy symlink in the postinst script to support
+    the everything-in-usr directories scheme. (Closes: #767930)
+
+ -- Laurent Bigonville <bigon@debian.org>  Sun, 24 Jan 2016 12:12:53 +0100
+
+policycoreutils (2.4-3) unstable; urgency=medium
+
+  * Team upload.
+  * debian/gbp.conf: Sign tags by default
+  * debian/control: Drop python-setools dependency, this is not needed anymore
+  * debian/rules: Fix FTBFS when building arch-indep packages only (Closes:
+    #809122)
+  * debian/control: Bump libapol and libqpol build-dependencies to 3.3.8
+
+ -- Laurent Bigonville <bigon@debian.org>  Mon, 28 Dec 2015 14:34:35 +0100
+
+policycoreutils (2.4-2) unstable; urgency=medium
+
+  * Team upload.
+  * Upload to unstable
+
+ -- Laurent Bigonville <bigon@debian.org>  Thu, 19 Nov 2015 02:02:31 +0100
+
+policycoreutils (2.4-1) experimental; urgency=medium
+
+  * Team upload.
+  * New upstream release
+    - debian/control: Bump {build-}dependencies to match the new release
+    - debian/patches/*: Refresh the patches, drop 0018-sandbox-config.patch
+  * debian/watch: Update watch file URL
+  * debian/control: Bump Standards-Version to 3.9.6 (no further changes)
+  * Drop debian/policycoreutils.mcstrans.tmpfile: RuntimeDirectory has been
+    added in the mcstrans .service file
+  * Drop debian/patches/0017-no-sandbox: Let's build the sandbox tools even if
+    debian policy doesn't support it, could be useful with 3rd party ones.
+  * debian/control: Explicitly add dh-python to the build-dependencies
+  * debian/patches/0016-open-init-pty: Backport changes from upstream,
+    open_init_pty has finally been fixed upstream.
+  * Add LSB initscript/systemd service to relabed the filesystem when needed.
+    This remove the responsability of this task from selinux-basics package.
+    The idea and code is coming from Fedora.
+  * Create a new policycoreutils-gui package and install system-config-selinux
+  * Create a new policycoreutils-dev package to install the sepolgen and
+    semodules_* executables
+  * Create a new policycoreutils-sandbox package to install the scripts needed
+    to create graphical sandboxes
+  * Create a new policycoreutils-python-utils package to install semanage,
+    audit2why, audit2allow and chcat
+  * Install the HLL to CLI compiler in /usr/lib/selinux/hll
+  * Create a restorecond package ton install the restorecond daemon.
+  * Create a mcstrans package to install the mcstran daemon.
+  * Create a new newrole package to install newrole, run_init and
+    open_init_pty utilities
+  * Build newrole executable with the audit and namespace support
+  * Drop se_dpkg, this is not needed anymore, the policy should transition
+    dpkg to the correct context now.
+
+ -- Laurent Bigonville <bigon@debian.org>  Sat, 19 Sep 2015 16:26:32 +0200
+
+policycoreutils (2.3-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release
+    - debian/control: Bump {build-}dependencies to match the new release
+    - Drop d/p/0025-restorecon-service.patch, d/p/0024-fix-manpages.patch,
+      applied upstream
+    - Drop debian/policycoreutils.mcstrans.service, merged upstream
+    - debian/policycoreutils.install: Install mcstrans.service from upstream
+  * Drop d/p/0002-Made-fixfiles-display-the-progress.patch: the -d flag is
+    already passed to restoreconf and setfiles and the patch is breaking the
+    verbose mode as -v and -p are mutually exclusive.
+
+ -- Laurent Bigonville <bigon@debian.org>  Sat, 17 May 2014 12:09:09 +0200
+
+policycoreutils (2.2.5-1) unstable; urgency=medium
+
+  * Team upload.
+  * New upstream release
+  * debian/control: Bump Standards-Version to 3.9.5 (no further changes)
+
+ -- Laurent Bigonville <bigon@debian.org>  Sun, 29 Dec 2013 14:43:17 +0100
+
+policycoreutils (2.2.4-1) unstable; urgency=low
+
+  * Team upload.
+  * New upstream release
+    - Drop d/p/0023-semanage_default_encoding.patch: Merged upstream
+
+ -- Laurent Bigonville <bigon@debian.org>  Mon, 02 Dec 2013 20:02:14 +0100
+
+policycoreutils (2.2.1-1) unstable; urgency=low
+
+  * Team upload.
+  * New upstream release
+    - debian/control: Bump {build-}dependencies to match the release
+    - debian/control: Add python-dev, libapol-dev and libqpol-dev to the
+      build-depencencies
+    - Add new python-sepolicy package
+    - d/p/0002-Made-fixfiles-display-the-progress.patch: Refreshed
+    - Drop d/p/0004-manpages.patch: Fixed upstream
+    - d/p/0005-build-system.patch: Refreshed
+    - d/p/0006-default-config.patch: Refreshed
+    - d/p/0009-find-does-not-have-a-context-switch.patch: Refreshed
+    - Drop d/p/0013-use_dpkg_buildflags.patch: Fixed upstream
+    - Drop d/p/0014-po-file-update.patch: .po files are not updated during
+      build anymore
+    - d/p/0017-no-sandbox: Refreshed
+    - d/p/0018-sandbox-config.patch: Refreshed
+  * debian/rules: bash-completion script are now properly installed
+  * debian/patches/0022-sepolicy-path.patch: Install sepolicy modules in the
+    correct location
+  * debian/rules: Fix /usr/sbin/load_policy symlink creation
+  * debian/rules: Set $SYSTEMDDIR variable to /lib/systemd, so systemd units
+    files are installed in the correct directory
+  * debian/control, debian/rules: Add calls to dh_systemd tools
+  * debian/rules, debian/policycoreutils.install: Pass --destdir option to
+    dh_auto_install and list files to install in the package
+  * Add debian/patches/0023-semanage_default_encoding.patch: Remove import for
+    not upstreamed module
+  * Add debian/patches/0024-fix-manpages.patch: Fix some minor manpages issues
+  * debian/control: Use canonical URL in VCS-Git field
+  * d/p/0025-restorecon-service.patch: Improve restorecond service file
+
+ -- Laurent Bigonville <bigon@debian.org>  Wed, 06 Nov 2013 22:32:23 +0100
+
+policycoreutils (2.1.13-2) unstable; urgency=low
+
+  * Team upload.
+  * debian/control:
+    - Add gawk to the build-dependencies, this is needed for some manpages
+      generation
+    - Add python-audit to the Recommends
+    - Bump Standards-Version to 3.9.4 (no further changes)
+
+ -- Laurent Bigonville <bigon@debian.org>  Sat, 25 May 2013 01:44:10 +0200
+
+policycoreutils (2.1.13-1) experimental; urgency=low
+
+  * Team upload.
+  * New upstream release
+    - Bump {build-}dependencies
+    - debian/patches/0002-Made-fixfiles-display-the-progress.patch: Refreshed
+    - debian/patches/0004-manpages.patch: Refreshed
+    - debian/patches/0005-build-system.patch: Refreshed
+    - debian/patches/0006-default-config.patch: Refreshed
+    - d/p/0007-Fix-infinite-loop-i-watch-code.patch: Dropped, applied upstream
+    - d/p/0008-Only-run-setfiles-if-we-found-read-write-filesystems.patch:
+      Dropped, applied upstream
+    - d/p/0010-fix-ftbfs-with-hardening-flags.patch: Dropped, applied upstream
+    - debian/patches/0011-restorecon-no-error.patch: Dropped, applied upstream
+    - debian/patches/0013-use_dpkg_buildflags.patch: Refreshed
+    - debian/patches/0014-po-file-update.patch: Refreshed
+    - debian/patches/0017-no-sandbox: Refreshed
+  * debian/watch: Fix watch file URL
+  * debian/gbp.conf: Change default git-buildpackage build-directory and the
+    debian-branch to "debian" instead of "upstream"
+  * debian/rules: Move bash completion scripts to the new location
+  * Override INITDIR and SYSCONFDIR from debian/rules instead of patching
+    Makefiles directly
+  * debian/policycoreutils.dirs: Install /var/lib/selinux/ directory, this is
+    needed for some operations of semanage (Closes: #668174)
+  * Add debian/patches/0017-sandbox-config.patch: The sandbox configuration
+    file is located in /etc/default/sandbox
+  * Do not install system-config-selinux for now, it needs some adjustements
+    for debian
+  * debian/policycoreutils.maintscript: Properly remove /etc/init.d/sandbox
+    and /etc/default/sandbox that were dropped previous version
+    (Closes: #689048)
+  * Rework initscripts using /etc/init.d/skeleton as a template
+  * Include common-* files in newrole and run_init pam services
+  * Add dependency against selinux-utils for selinuxenabled executable
+
+ -- Laurent Bigonville <bigon@debian.org>  Sat, 29 Sep 2012 23:16:16 +0200
+
+policycoreutils (2.1.10-9) unstable; urgency=high
+
+  * Revert the munging of setrans.conf which was introduced in 2.1.10-7.
+    Closes: #677759
+  * Made mcstrans ignore a line containing "s0=" to properly solve the
+    original problem.
+  * Made the mcstrans init script not return an error when you stop it twice.
+  * Included a new version of open_init_pty that doesn't take 100% CPU time.
+    Closes: #474956
+  * Removed sandbox because it's a new feature that we never had working, also
+    removed seunshare because it's not needed and brought in an annoying
+    dependency on libcgroup1
+    Closes: #678590
+
+ -- Russell Coker <russell@coker.com.au>  Tue, 26 Jun 2012 17:22:05 +1000
+
+policycoreutils (2.1.10-8) unstable; urgency=low
+
+  * Drop /selinux directory, we are planning to move to /sys/fs/selinux, and
+    it's already created by libselinux1 package anyway.
+    From Laurent Bigonville
+
+ -- Russell Coker <russell@coker.com.au>  Sat, 16 Jun 2012 23:37:05 +1000
+
+policycoreutils (2.1.10-7) unstable; urgency=low
+
+  * Correctly label /run/setrans.
+  * Fix /etc/selinux/default/setrans.conf if it contains old syntax so we
+    can start the new version of mcstrans.
+
+ -- Russell Coker <russell@coker.com.au>  Sat, 16 Jun 2012 17:59:24 +1000
+
+policycoreutils (2.1.10-6) unstable; urgency=low
+
+  * Team upload.
+  * debian/control, debian/patches/0013-use_dpkg_buildflags.patch: Enable
+    hardening flags for all components of the package (Closes: #665320)
+  * debian/control: Fix Vcs-Browser URL
+  * debian/patches/0014-po-file-update.patch: Update the po files, this allows
+    the package to build twice in a row again (Closes: #662514)
+  * debian/rules: Install the right pam files
+
+ -- Laurent Bigonville <bigon@debian.org>  Tue, 27 Mar 2012 17:45:36 +0200
+
+policycoreutils (2.1.10-5) unstable; urgency=low
+
+  * Team upload.
+  * Switch to dh sequence and debhelper 9
+  * Merge my missing patches
+  * d/p/fix-ftbfs-hardening-flags.patch: Fix FTBFS with hardening flags
+  * d/policycoreutils.lintian-overrides: Drop non-standard-toplevel-dir selinux/
+  * debian/patches/0006-default-config.patch: Properly disable sandbox by
+    default
+  * Rewrite maintainer scripts to use debhelper generated stanza.
+    (Should closes: #660345)
+  * debian/control: Update Vcs-* fields
+  * Add debian/gbp.conf file
+  * debian/control:
+    - Add Pre-Depends: ${misc:Pre-Depends} field
+    - Make policycoreutils arch:linux-any
+    - Put under the Debian SELinux team maintenance
+    - Bump python-setools dependency to >= 3.3.7-2
+
+ -- Laurent Bigonville <bigon@debian.org>  Tue, 20 Mar 2012 19:50:46 +0100
+
+policycoreutils (2.1.10-4) unstable; urgency=low
+
+  * Made it depend on python-setools for audit2allow
+
+ -- Russell Coker <russell@coker.com.au>  Mon, 19 Mar 2012 16:00:12 +1100
+
+policycoreutils (2.1.10-2) unstable; urgency=low
+
+  * Depend on python-ipy for semanage
+  * Fix command not found error in init.d/sandbox
+    Closes: #663419
+  * Added patch from Martin Orr to make restorecon not return 1 (error) when
+    it relabels a file.
+    Closes: #662990
+
+ -- Russell Coker <russell@coker.com.au>  Thu, 15 Mar 2012 10:52:29 +1100
+
+policycoreutils (2.1.10-1) unstable; urgency=low
+
+  * New upstream version
+  * Made it build-depend on libcgroup-dev, libdbus-1-dev, libdbus-glib-1-dev,
+    and libglib2.0-dev
+  * Lots of multiarch related changes
+  * Rename /etc/init.d/policycoreutils to /etc/init.d/restorecond
+  * Added per-user configuration for restorecond
+
+ -- Russell Coker <russell@coker.com.au>  Mon, 05 Mar 2012 17:28:46 +1100
+
+policycoreutils (2.1.0-3.1) unstable; urgency=low
+
+  * Non-maintainer upload.
+  * Adjust package to multiarch: export/use DEB_HOST_MULTIARCH in
+    debian/common/* and in some Makefiles; build-depend on dpkg-dev (>=
+    1.16.0). Based on patches from Mitsuya Shibata and Hideki Yamane.
+    Closes: #640630, #652758
+    LP: #832802
+
+ -- gregor herrmann <gregoa@debian.org>  Wed, 15 Feb 2012 19:10:41 +0100
+
+policycoreutils (2.1.0-3) unstable; urgency=low
+
+  * Add mcstrans examples in /usr/share/doc/policycoreutils/mcstrans-examples
+  * Added dependency on psmisc for killall in mcstrans init script
+
+ -- Russell Coker <russell@coker.com.au>  Wed, 02 Nov 2011 15:06:07 +1100
+
+policycoreutils (2.1.0-2) unstable; urgency=low
+
+  * New upstream version, included mcstrans and added sandbox.
+  * The new mcstrans won't work with the policy from Squeeze, it will abort on
+    startup and you won't get the names mapped.  IMHO this is acceptable for
+    a partially upgraded system and when the system is fully upgraded it will
+    all work.
+  * Made it build-depend on the latest libselinux1-dev, libsepol1-dev,
+    libsemanage1-dev, and python-sepolgen.
+  * Added libcap-ng-dev to the build-depends for sandbox.
+  * Added libcap-dev to the build-depends for mcstrans.
+  * Hard-coded LIBDIR in mcstrans/src/Makefile and mcstrans/utils/Makefile as
+    uname -i doesn't work.
+  * Added dependency on python-support.
+  * Made it depend on latest python-sepolgen and on python-support.
+  * s/\.p/\.P/ on mcs.8
+  * Added lintian override for suid binary /usr/sbin/seunshare .
+  * Made this version -2 because version -1 got lost.
+
+ -- Russell Coker <russell@coker.com.au>  Mon, 31 Oct 2011 16:35:30 +1100
+
+policycoreutils (2.0.82-5) unstable; urgency=low
+
+  * Make it suggest selinux-policy-dev which is needed by sepolgen-ifgen.
+
+ -- Russell Coker <russell@coker.com.au>  Wed, 16 Feb 2011 00:22:13 +1100
+
+policycoreutils (2.0.82-4) unstable; urgency=low
+
+  * Depend on the latest version of python-sepolgen, audit2allow won't work
+    otherwise.
+
+ -- Russell Coker <russell@coker.com.au>  Sat, 20 Nov 2010 23:40:52 +1100
+
+policycoreutils (2.0.82-3) unstable; urgency=low
+
+  * Update the man page for semanage to document -i for command files.
+
+ -- Russell Coker <russell@coker.com.au>  Tue, 20 Jul 2010 12:33:36 +1000
+
+policycoreutils (2.0.82-2) unstable; urgency=low
+
+  * Use "rm -rf" when cleaning out /tmp.
+  * Documented the -0 option in restorecon(8), noted in restorecon(8) and
+    setfiles(8) that they are the same program and documented the -p option.
+  * Removed the newlines when displaying the progress of setfiles/restorecon.
+  * Made fixfiles display the progress.
+
+ -- Russell Coker <russell@coker.com.au>  Mon, 21 Jun 2010 22:35:00 +1000
+
+policycoreutils (2.0.82-1) unstable; urgency=low
+
+  * New upstream release
+    + Add avc's since boot from Dan Walsh.
+    + Add dontaudit flag to audit2allow from Dan Walsh.
+    + Module enable/disable support from Dan Walsh.
+    + Fix double-free in newrole
+    + Remove non-working OUTFILE from fixfiles from Dan Walsh.
+    + Additional exception handling in chcat from Dan Walsh.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun, 28 Mar 2010 10:13:19 -0700
+
+policycoreutils (2.0.77-1) unstable; urgency=low
+
+  * New upstream version.
+    + Fixed bug preventing semanage node -a from working
+      from Chad Sellers
+    + Fixed bug preventing semanage fcontext -l from working
+      from Chad Sellers
+    + Remove setrans management from semanage, as it does not work
+      from Dan Walsh.
+    + Move load_policy from /usr/sbin to /sbin from Dan Walsh.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Fri, 20 Nov 2009 01:53:37 -0600
+
+policycoreutils (2.0.75-1) unstable; urgency=low
+
+  * New upstream point release
+    + Factor out restoring logic from setfiles.c into restore.c
+
+ -- Manoj Srivastava <srivasta@debian.org>  Tue, 17 Nov 2009 16:34:11 -0600
+
+policycoreutils (2.0.74-1) unstable; urgency=low
+
+  * New upstream point release
+    + Change semodule upgrade behavior to install even if the module
+    + is not present from Dan Walsh.
+    + Make setfiles label if selinux is disabled and a seclabel aware
+    + kernel is running from Caleb Case.
+    + Clarify forkpty() error message in run_init from Manoj Srivastava.
+    + Add semanage dontaudit to turn off dontaudits from Dan Walsh.
+    + Fix semanage to set correct mode for setrans file from Dan Walsh.
+    + Fix malformed dictionary in portRecord from Dan Walsh.
+  * Added patch from Martin Orr to fix a loop in the inotify watch code
+    when installing a watch on utmp.
+  * [863fb62]: topic--debian: Improve error messages on forkpty failure
+    The current error message when forkpty() fails is not clear or
+    useful. The following patch makes indicate what went wrong.
+    Bug fix: "The error message on forkpty() failure is not clear or
+    useful.", thanks to Russell Coker              (Closes: #515710).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Wed, 14 Oct 2009 02:08:04 -0500
+
+policycoreutils (2.0.72-4) UNRELEASED; urgency=low
+
+  * [d42e245]: [topic--restorecond-init-script]: Add to watched files
+    list
+
+ -- Manoj Srivastava <srivasta@debian.org>  Mon, 14 Sep 2009 08:31:48 -0500
+
+policycoreutils (2.0.72-3) UNRELEASED; urgency=low
+
+  * [863fb62]: topic--debian: Improve error messages on forkpty failure
+    The current error message when forkpty() fails is not clear or
+    useful. The following patch makes indicate what went wrong.
+    Bug fix: "The error message on forkpty() failure is not clear or
+    useful.", thanks to Russell Coker              (Closes: #515710).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 10 Sep 2009 13:20:33 -0500
+
+policycoreutils (2.0.72-2) unstable; urgency=low
+
+  * [1e640be]: [topic--restorecond-init-script]: init.d status support
+    Here is a patch to support the "status" action in the init.d script.
+    Note that to make "status" usable even as non-root user some things
+    needed to be rejuggled. Note that the dependency on lsb-base is
+    already missing in the current version.
+    Bug fix: "init.d status support", thanks to Peter Eisentraut
+                                                          (Closes: #528582).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Fri, 04 Sep 2009 00:22:51 -0500
+
+policycoreutils (2.0.72-1) unstable; urgency=low
+
+  * New upstream release
+  * Restore symlink handling support to restorecon based on a patch by
+    Martin Orr.  This fixes the restorecon /dev/stdin performed by Debian
+    udev scripts that was broken by policycoreutils 2.0.70.
+    Bug fix: "/dev/pts not created with policycoreutils 2.0.71", thanks to
+    Martin Orr                                              (Closes: #544215).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 03 Sep 2009 10:55:30 -0500
+
+policycoreutils (2.0.71-1) unstable; urgency=low
+
+  * New upstream point release
+    + Modify setfiles/restorecon checking of exclude paths.  Only check
+      user-supplied exclude paths (not automatically generated ones based on
+      lack of seclabel support), don't require them to be directories, and
+      ignore permission denied errors on them (it is ok to exclude a path to
+      which the caller lacks permission).
+    + Modify restorecon to only call realpath() on user-supplied pathnames
+      from Stephen Smalley.
+  * Prevent the package from building on non-linux platforms, since they
+    are not supported.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 27 Aug 2009 13:06:36 -0500
+
+policycoreutils (2.0.69-2) unstable; urgency=low
+
+  * [7f346a4]: [topic--restorecond-init-script] Fix headers in script
+    The list of runlevels in the init.d header do not match the
+    arguments used by update-rc.d. The header say it should start in
+    rcS.d, while update-rc.d uses the defaults argument, saying it
+    should start in runlevels 2-5. Also, it uses files in /usr/ and
+    should depend on $remote_fs instead of $local_fs. Fix thanks to
+    Petter Reinholdtsen
+    Bug fix: "Incorrect runlevels and dependencies in init.d script",
+    thanks to Petter Reinholdtsen                    (Closes: #541871).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun, 23 Aug 2009 09:33:48 -0500
+
+policycoreutils (2.0.69-1) unstable; urgency=low
+
+  * New upstream release
+   + Fix typo in fixfiles that prevented it from relabeling btrfs
+     filesystems from Dan Walsh.
+   + Modify setfiles to exclude mounts without seclabel option in
+     /proc/mounts on kernels >= 2.6.30 from Thomas Liu.
+   + Re-enable disable_dontaudit rules upon semodule -B from Christopher
+     Pardy and Dan Walsh.
+   + setfiles converted to fts from Thomas Liu.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Fri, 14 Aug 2009 01:46:15 -0500
+
+policycoreutils (2.0.65-1) unstable; urgency=low
+
+  * New upstream release
+    + Remove gui from po/Makefile and po/POTFILES and regenerate po files
+    + Keep setfiles from spamming console from Dan Walsh.
+    + Fix chcat's category expansion for users from Dan Walsh.
+    + Fix transaction checking from Dan Walsh.
+    + Make fixfiles -R (for rpm) recursive.
+    + Make semanage permissive clean up after itself from Dan Walsh.
+    + add /root/.ssh/* to restorecond.conf
+
+ -- Manoj Srivastava <srivasta@debian.org>  Wed, 24 Jun 2009 18:51:15 -0500
+
+policycoreutils (2.0.62-1) unstable; urgency=low
+
+  * New upstream release
+    + Add btrfs to fixfiles from Dan Walsh.
+    + Remove restorecond error for matching globs with multiple hard links
+      and fix some error messages from Dan Walsh.
+    + Make removing a non-existant module a warning rather than an error
+      from Dan Walsh.
+    + Man page fixes from Dan Walsh.
+    + chcat: cut categories at arbitrary point (25) from Dan Walsh
+    + semodule: use new interfaces in libsemanage for compressed files
+      from Dan Walsh
+    + audit2allow: string changes for usage
+    + semanage: use semanage_mls_enabled() from Stephen Smalley.
+    + fcontext add checked local records twice, fix from Dan Walsh.
+    + Allow local file context entries to override policy entries in
+      semanage from Dan Walsh.
+    + Newrole error message corrections from Dan Walsh.
+    + Add exception to audit2why call in audit2allow from Dan Walsh.
+
+
+ -- Manoj Srivastava <srivasta@debian.org>  Mon, 15 Jun 2009 16:24:38 -0500
+
+policycoreutils (2.0.55-1) unstable; urgency=low
+
+  * New upstream release
+    + Merged semanage node support from Christian Kuester.
+    + Add support for boolean files and group support for seusers from Dan
+      Walsh.
+    + Ensure that setfiles -p output is newline terminated from Russell
+      Coker.
+    + Change setfiles to validate all file_contexts files when using -c
+      from Stephen Smalley.
+    + Add permissive domain capability to semanage from Dan Walsh.
+    + Add onboot option to fixfiles from Dan Walsh.
+    + Change restorecon.init to not run on boot by default from Dan Walsh.
+    + Fix audit2allow generation of role-type rules from Karl MacMillan.
+  * Fix reference to the GPL  license in the copyright file (this is
+    licensed under GPL-2)
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 12 Feb 2009 22:52:54 -0600
+
+policycoreutils (2.0.49-8) unstable; urgency=high
+
+  * [62526b0]: Fix fr.po which causes semanage to fail
+    Bug fix: "list index out of range", thanks to Ezannelli
+    This is an RC bug fix (though the severity should not really be
+    serious, this is not a policy violation [just a mostly useless package
+    for people using the french locale] -- this is a case where a
+    flawed po translation was causing a show stopper bug, and should be
+    interesting to release managers about how even translations can cause
+    show stoppers in some cases)                        (Closes: #506727).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Mon, 05 Jan 2009 15:51:17 -0600
+
+policycoreutils (2.0.49-7) unstable; urgency=low
+
+  * [a415013]: Merge branch 'topic--restorecond-init-script'
+
+    restorecond is started in runlevels "S" and 2 3 4 5.  When started in
+    "S" it works correctly, but when started by one of the others
+    start-stop-daemon exits with code 1 because it's already running. The
+    fix was to simply add --oknodo to the start-stop-daemon invocations.
+
+    Bug fix: "restorecond is started twice and gives an error on boot",
+    thanks to Russell Coker                               (Closes: #506720).
+  * [8b0c36a]: Remove a spurious $ sign in the init script
+    Bug fix: "bashism in /bin/sh script", thanks to Raphael Geissert
+                                                          (Closes: #486055).
+  * [debiandir:1da4d71]: Remove obsolete dependencies
+    This will help in back porting.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Wed, 26 Nov 2008 00:03:49 -0600
+
+policycoreutils (2.0.49-6) unstable; urgency=low
+
+  * Fix conflict between LSB header and update-rc.d options (important
+    bug).                                                  Closes: #493005
+
+ -- Manoj Srivastava <srivasta@debian.org>  Tue, 02 Sep 2008 13:33:10 -0500
+
+policycoreutils (2.0.49-5) unstable; urgency=high
+
+  * Made fixfiles display progress and made the setfiles progress display
+    includes a newline at the end.
+  * Make the package standard.
+
+ -- Russell Coker <russell@coker.com.au>  Fri, 01 Aug 2008 09:41:50 +1000
+
+policycoreutils (2.0.49-4) unstable; urgency=medium
+
+  * Make it depend on python-sepolgen_1.0.11-4 and use the correct module
+    names.
+    Closes: #486120
+
+ -- Russell Coker <russell@coker.com.au>  Wed, 30 Jul 2008 08:08:30 +1000
+
+policycoreutils (2.0.49-3) unstable; urgency=low
+
+  * In the init script source /lib/lsb/init-functions before calling log_*
+    functions.
+  * Take over the package and add Manoj to the Uploaders list.
+  * Change the construction of /etc/selinux/config to match the new names.
+  * Made it recommend the new policy packages.
+
+ -- Russell Coker <russell@coker.com.au>  Tue, 22 Jul 2008 15:03:42 +1000
+
+policycoreutils (2.0.49-2) unstable; urgency=low
+
+  * Fix some more changes for Bug#472351 (missed places where we still
+    referred to sepolgen, not python-sepolgen). In retrospect, perhaps
+    renaming sepolgen was not such a hot idea.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sat, 07 Jun 2008 16:15:15 -0500
+
+policycoreutils (2.0.49-1) unstable; urgency=low
+
+  * New upstream point release from subversion
+    - Remove security_check_context calls for prefix validation from
+      semanage.
+    - Change setfiles and restorecon to not relabel if the file already
+      has the correct context value even if -F/force is specified.
+    - Update semanage man page for booleans from Dan Walsh.
+    - Add further error checking to seobject.py for setting booleans.
+    - Update audit2allow to report dontaudit cases from Dan Walsh.
+    - Fix semanage port to use --proto from Caleb Case.
+  * Record the fact that this package has moved to a new git repository.
+  * Update the package for the new version of policy
+  * Move to the new, make -j friendly targets in debian/rules.
+  * Bug fix: "policycoreutils: audit2why fails with error", thanks to Max
+    Kosmach. Depend on python-sepolgen (name change)  (Closes: #478489).
+  * Bug fix: "policycoreutils: audit2allow fails with python error",
+    thanks to Laurens Blankers. The dependency above fixes this too
+                                                       (Closes: #472351).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Fri, 06 Jun 2008 13:48:37 -0500
+
+policycoreutils (2.0.44-2) unstable; urgency=low
+
+  * Bug fix: "policycoreutils: bashism in /bin/sh script", thanks to
+    Raphael Geissert.                               Closes: Bug#473689
+  * Bug fix: "/usr/sbin/semanage: python2.5 is needed to run scripts",
+    thanks to Vaclav Ovsik. The heavy lifting was all his.
+                                                    Closes: Bug#471944
+
+ -- Manoj Srivastava <srivasta@debian.org>  Wed, 02 Apr 2008 23:15:31 -0500
+
+policycoreutils (2.0.44-1) unstable; urgency=low
+
+  * New upstream release
+    * Fixed semodule to correctly handle error when unable to create a handle.
+    * Merged fix fixfiles option processing from Vaclav Ovsik.
+    * Make semodule_expand use sepol_set_expand_consume_base to reduce
+      peak memory usage.
+    * Merged audit2why fix and semanage boolean --on/--off/-1/-0 support
+      from Dan Walsh.
+    * Merged a second fixfiles -C fix from Marshall Miller.
+    * Merged fixfiles -C fix from Marshall Miller.
+    * Merged audit2allow cleanups and boolean descriptions from Dan Walsh.
+    * Merged setfiles -0 support by Benny Amorsen via Dan Walsh.
+    * Merged fixfiles fixes and support for ext4 and gfs2 from Dan Walsh.
+    * Merged replacement for audit2why from Dan Walsh.
+    * Merged update to chcat, fixfiles, and semanage scripts from Dan Walsh.
+    * Merged support for non-interactive newrole command invocation from
+      Tim Reed.
+    * Update Makefile to not build restorecond if
+      /usr/include/sys/inotify.h is not present
+    * Drop verbose output on fixfiles -C from Dan Walsh.
+    * Fix argument handling in fixfiles from Dan Walsh.
+    * Enhance boolean support in semanage, including using the .xml
+      description when available, from Dan Walsh.
+    * load_policy initial load option from Chad Sellers.
+    * Fix semodule option handling from Dan Walsh.
+    * Add deleteall support for ports and fcontexts in semanage from Dan Walsh.
+    * Add genhomedircon script to invoke semodule -Bn from Dan Walsh.
+    * Update semodule man page for -D from Dan Walsh.
+    * Add boolean, locallist, deleteall, and store support to semanage
+      from Dan Walsh.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Tue, 18 Mar 2008 02:09:27 -0500
+
+policycoreutils (2.0.27-1) unstable; urgency=low
+
+  * New upstream release
+    * Improve semodule reporting of system errors from Stephen Smalley.
+    * Fix setfiles selabel option flag setting for 64-bit from Stephen
+      Smalley.
+    * Remove genhomedircon script (functionality is now provided
+      within libsemanage) from Todd Miller.
+    * Fix genhomedircon searching for USER from Todd Miller
+    * Install run_init with mode 0755 from Dan Walsh.
+    * Fix chcat from Dan Walsh.
+    * Fix fixfiles pattern expansion and error reporting from Dan Walsh.
+    * Optimize genhomedircon to compile regexes once from Dan Walsh.
+    * Fix semanage gettext call from Dan Walsh.
+    * Disable dontaudits via semodule -D
+    * Rebase setfiles to use new labeling interface.
+    * Fixed setsebool (falling through to error path on success).
+                                                       Closes: Bug#433883
+    * Merged genhomedircon fixes from Dan Walsh.
+    * Merged setfiles -c usage fix from Dan Walsh.
+    * Merged restorecon fix from Yuichi Nakamura.
+    * Dropped -lsepol where no longer needed.
+    * Merge newrole support for alternate pam configs from Ted X Toth.
+    * Merged merging of restorecon into setfiles from Stephen Smalley.
+    * Merged genhomedircon fix to find conflicting directories correctly
+      from Dan Walsh.
+  * Fix the validation template for semanage from
+    system_u:object_r:%s_home_t to system_u:object_r:%s_home_t:s0, since
+    otherwie the context was always invalid.  Reported by Russell Coker.
+                                                        Closes: Bug#446847
+  * Alignment errors reported against policycoreutils were actually bugs
+    in the underlying libselinux, and have been fixed in the latest
+    versions.                                           Closes: Bug#405975
+  * Fixed the wrong path in the example in the man page for audit2why.
+    Reported by Hans Spaans                             Closes: Bug#458511
+  * The new upstream versions also fixes problems in chcat, duplicating
+    the fix in the NMU (thanks) for bug#440474
+  * Fixed typos in se_dpkg man page, thanks to Justin Pryzby.
+                                                        Closes: Bug#437448
+
+ -- Manoj Srivastava <srivasta@debian.org>  Wed, 06 Feb 2008 15:31:30 -0600
+
+policycoreutils (2.0.16-1) unstable; urgency=low
+
+  * New upstream SVN HEAD
+   + Merged updates to sepolgen-ifgen from Karl MacMillan.
+   +  Merged seobject setransRecords patch to return the first alias from
+      Xavier Toth.
+   + Merged chcat, fixfiles, genhomedircon, restorecond, and restorecon
+     patches from Dan Walsh.
+   + Dropped -b option from load_policy in preparation for always
+     preserving booleans across reloads in the kernel.
+   + Merged genhomedircon patch to use the __default__ setting from Dan
+     Walsh.
+   + Merged setsebool patch to only use libsemanage for persistent boolean
+     changes from Stephen Smalley.
+   + Build fix for setsebool.
+   + Merged move of audit2why to /usr/bin from Dan Walsh.
+   + Merged support for modifying the prefix via semanage from Dan Walsh.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun,  6 May 2007 18:06:30 -0500
+
+policycoreutils (2.0.7-1) unstable; urgency=low
+
+  * New upstream trunk release
+    * Merged sepolgen and audit2allow patches to leave generated files in
+      the current directory from Karl MacMillan.
+    * Merged small fix to correct include of errcodes.h in semodule_deps
+      from Dan Walsh.
+    * Merged new audit2allow from Karl MacMillan. This audit2allow depends
+      on the new sepolgen python module. Note that you must run the
+      sepolgen-ifgen tool to generate the data needed by audit2allow to
+      generate refpolicy.
+
+  * Added build and runtime dependencies on sepolgen
+  * Fixed watch file to correctly reflect the fact that this is the trunk
+    version.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Fri, 20 Apr 2007 10:53:23 -0500
+
+policycoreutils (1.34.6-1) unstable; urgency=low
+
+  * New upstream release
+    * Merged restorecond init script LSB compliance patch from Steve Grubb.
+    * Merged newrole O_NONBLOCK fix from Linda Knippers.
+    * Merged restorecond memory leak fix from Steve Grubb.
+    * Merged translations update from Dan Walsh.
+    * Merged chcat fixes from Dan Walsh.
+    * Merged man page fixes from Dan Walsh.
+    * Merged seobject prefix validity checking from Dan Walsh.
+    * Merged seobject exception handler fix from Caleb Case.
+    * Merged setfiles memory leak patch from Todd Miller.
+    * Fixed newrole non-pam build.
+    * Updated version for stable branch.
+    * Merged po file updates from Dan Walsh.
+    * Removed update-po from all target in po/Makefile.
+    * Merged unicode-to-string fix for seobject audit from Dan Walsh.
+    * Merged man page updates to make "apropos selinux" work from Dan Walsh.
+    * Merged newrole man page patch from Michael Thompson.
+    * Merged patch to fix python unicode problem from Dan Walsh.
+    * Merged newrole securetty check from Dan Walsh.
+    * Merged semodule patch to generalize list support from Karl MacMillan.
+    * Merged fixfiles and seobject fixes from Dan Walsh.
+    * Merged semodule support for list of modules after -i from Karl MacMillan.
+    * Merged patch to correctly handle a failure during semanage handle
+      creation from Karl MacMillan.
+    * Merged patch to fix seobject role modification from Dan Walsh.
+    * Merged patches from Dan Walsh to:
+      - omit the optional name from audit2allow
+      - use the installed python version in the Makefiles
+      - re-open the tty with O_RDWR in newrole
+    * Patch from Dan Walsh to correctly suppress warnings in load_policy.
+    * Patch from Dan Walsh to add an pam_acct_msg call to run_init
+    * Patch from Dan Walsh to fix error code returns in newrole
+    * Patch from Dan Walsh to remove verbose flag from semanage man page
+    * Patch from Dan Walsh to make audit2allow use refpolicy Makefile
+      in /usr/share/selinux/<SELINUXTYPE>
+    * Merged patch from Michael C Thompson to clean up genhomedircon
+      error handling.
+    * Merged po file updates from Dan Walsh.
+    * Merged setsebool patch from Karl MacMillan.
+      This fixes a bug reported by Yuichi Nakamura with
+      always setting booleans persistently on an unmanaged system.
+    * Merged patch from Dan Walsh (via Karl MacMillan):
+      * Added newrole audit message on login failure
+      * Add /var/log/wtmp to restorecond.conf watch list
+      * Fix genhomedircon, semanage, semodule_expand man pages.
+    * Merged newrole patch set from Michael Thompson.
+  * Added XS-VCS-Arch and XS-VCS-Browse to debian/control, and upgrraded
+    build dependencies.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 19 Apr 2007 00:57:48 -0500
+
+policycoreutils (1.32-3) unstable; urgency=high
+
+  * Remember to run arch_export from the correct checked out working tree,
+    so as to include the patches that you tested in the upload.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Wed,  7 Mar 2007 16:27:19 -0600
+
+policycoreutils (1.32-2) unstable; urgency=low
+
+  * Bug fix: "policycoreutils: fixfiles should warn if no suitable fs
+    found", thanks to David Härdeman. This was a missing simple check --
+    now fixfiles does not attempt to run setfiles on an empty set if it
+    did not find a valid directory. Low risk, simple test. (Closes: #397198).
+  * Bug fix: "policycoreutils: audit2allow line 135 should refer to debian
+    package", thanks to Russell Coker. It now asks the users to install
+    the checkpolicy package, not the chckpolicy rpm package.
+                                                           (Closes: #401369).
+  * Bug fix: "policycoreutils: patch for semanage.8", thanks to Russell
+    Coker. This adds some options that had been missing from the man page.
+                                                           (Closes: #406702).
+  * Bug fix: "policycoreutils: fixfiles excludes reiserfs", thanks to
+    David Härdeman. Actually, it should: Support for atomic inode labeling
+    has not been implemented in reiserfs, so there is no SELinux support
+    for it.  This is documented in selinux-doc.  Reiser just won't label
+    files when they are created making it basically worthless for xattr
+    labeling.                                              (Closes: #397196).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun,  4 Mar 2007 00:06:37 -0600
+
+policycoreutils (1.32-1) unstable; urgency=low
+
+  * New upstream release
+    * Merged newrole auditing of failures due to user actions from Michael
+      Thompson.
+    * Merged audit2allow -l fix from Yuichi Nakamura.
+    * Merged restorecon -i and -o - support from Karl MacMillan.
+    * Merged semanage/seobject fix from Dan Walsh.
+    * Merged fixfiles -R and verify changes from Dan Walsh.
+    * Updated version for release.
+  * Bug fix: "/sbin/fixfiles: bash-ism in /sbin/fixfiles", thanks to Paul
+    Cupis                                                  (Closes: #391674).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Fri, 20 Oct 2006 17:12:58 -0500
+
+policycoreutils (1.30.29-1) unstable; urgency=low
+
+  * New upstream point release
+    * Man page corrections from Dan Walsh
+    * Change all python invocations to /usr/bin/python -E
+    * Add missing getopt flags to genhomedircon
+
+ -- Manoj Srivastava <srivasta@debian.org>  Wed, 20 Sep 2006 15:09:32 -0500
+
+policycoreutils (1.30.28-2) unstable; urgency=low
+
+  * Bug fix: "Is purging of the whole /etc/selinux a good idea?", thanks
+    to Uwe Hermann. Perhaps not.                           (Closes: #386929).
+  * Bug fix: "postinst: /etc/selinux/config: no such file or directory",
+    thanks to Uwe Hermann                                  (Closes: #386927).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Mon, 11 Sep 2006 16:29:44 -0500
+
+policycoreutils (1.30.28-1) unstable; urgency=low
+
+  * New upstream point release
+    * Merged fix for restorecon symlink handling from Erich Schubert.
+    * Merged fix for restorecon // handling from Erich Schubert.
+    * Merged translations update and fixfiles fix from Dan Walsh.
+  * Fix the initial /etc/selinux/config to refer to
+    SELINUXTYPE=refpolicy-targeted to match what we ship (as opposed to
+    paths on red hat installations).
+  * Bug fix: "Can't open '/etc/selinux/targeted/policy/policy.20': No such
+    file or directory", thanks to Uwe Hermann            (Closes: #384852).
+  * Add md5sums
+  * With this version of policycoreutils, the file /etc/selinux/config
+    shall have the variable SELINUXTYPE set to refpolicy-targeted (you may
+    also set it to be refpolicy-strict or refpolicy-src). Only 1.30.26-3
+    created the file with SELINUXTYPE set to targeted (which is
+    appropriate on Red Hat machines and not Debian). We can't
+    automatically change /etc/selinux/config (preserve user changes) since
+    /etc/selinux/targeted/policy/policy.N might be a legitimate local
+    security policy. If it is not, and if any of the files
+    /etc/selinux/refpolicy-targeted/policy/policy.N,
+    /etc/selinux/refpolicy-strict/policy/policy.N, or
+    /etc/selinux/refpolicy-src/policy/policy.N exist, please select one
+    for the  SELINUXTYPE variable in /etc/selinux/config
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu,  7 Sep 2006 11:37:47 -0500
+
+policycoreutils (1.30.26-3) unstable; urgency=low
+
+  * Create /etc/selinux/config if that file does not exist. We default to
+    targeted permissive.
+  * Recommend on of the new reference policy based policy packages.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Mon, 21 Aug 2006 16:42:22 -0500
+
+policycoreutils (1.30.26-2) unstable; urgency=low
+
+  * Bug fix: "ImportError: No module named seobject", thanks to Erich Schubert.
+    Fix wrong directory the modules were installed in. (Closes: #383101).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Tue, 15 Aug 2006 00:44:57 -0500
+
+policycoreutils (1.30.26-1) unstable; urgency=low
+
+  * New upstream point release
+    * Merged semanage local file contexts patch from Chris PeBenito.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun, 13 Aug 2006 00:50:58 -0500
+
+policycoreutils (1.30.25-1) unstable; urgency=low
+
+  * New upstream point release.
+    * Merged patch from Dan Walsh with:
+      * audit2allow: process MAC_POLICY_LOAD events
+      * newrole:  run shell with - prefix to start a login shell
+      * po:  po file updates
+      * restorecond:  bail if SELinux not enabled
+      * fixfiles: omit -q
+      * genhomedircon:  fix exit code if non-root
+      * semodule_deps:  install man page
+    * Merged secon Makefile fix from Joshua Brindle.
+    * Merged netfilter contexts support patch from Chris PeBenito.
+    * Merged restorecond size_t fix from Joshua Brindle.
+    * Merged secon keycreate patch from Michael LeMay.
+    * Merged restorecond fixes from Dan Walsh.
+      Merged updated po files from Dan Walsh.
+    * Merged python gettext patch from Stephen Bennett.
+    * Merged semodule_deps from Karl MacMillan.
+    * Lindent.
+    * Merged patch from Dan Walsh with:
+      * -p option (progress) for setfiles and restorecon.
+      * disable context translation for setfiles and restorecon.
+      * on/off values for setsebool.
+    * Merged setfiles and semodule_link fixes from Joshua Brindle.
+    * Merged fix for setsebool error path from Serge Hallyn.
+    * Merged patch from Dan Walsh with:
+    *    Updated po files.
+    *    Fixes for genhomedircon and seobject.
+    *    Audit message for mass relabel by setfiles.
+    * Updated fixfiles script for new setfiles location in /sbin.
+    * Merged more translations from Dan Walsh.
+    * Merged patch to relocate setfiles to /sbin for early relabel
+      when /usr might not be mounted from Dan Walsh.
+    * Merged semanage/seobject patch to preserve fcontext ordering in list.
+    * Merged secon patch from James Antill.
+    * Merged patch with updates to audit2allow, secon, genhomedircon,
+      and semanage from Dan Walsh.
+    * Fixed audit2allow and po Makefiles for DESTDIR= builds.
+    * Merged .po file patch from Dan Walsh.
+    * Merged bug fix for genhomedircon.
+    * Merged patch from Dan Walsh.
+      This includes audit2allow changes for analysis plugins,
+      internationalization support for several additional programs
+      and added po files, some fixes for semanage, and several cleanups.
+      It also adds a new secon utility.
+    * Merged fix warnings patch from Karl MacMillan.
+    * Merged semanage prefix support from Russell Coker.
+    * Added a test to setfiles to check that the spec file is
+      a regular file.
+    * Merged audit2allow fixes for refpolicy from Dan Walsh.
+    * Merged fixfiles patch from Dan Walsh.
+    * Merged restorecond daemon from Dan Walsh.
+    * Merged semanage non-MLS fixes from Chris PeBenito.
+    * Merged semanage and semodule man page examples from Thomas Bleher.
+    * Merged semanage labeling prefix patch from Ivan Gyurdiev.
+  * Bug fix: "ImportError: No module named semanage", thanks to Uwe
+    Hermann. Since the new semanage package has moved to the new Python
+    policy, and we depend on it, this issue is resolved.  (Closes: #372543).
+  * Bug fix: "policycoreutils: incorrect syntax in genhomedircon", thanks
+    to Piotr Meyer. The new point release fixes this.     (Closes: #369852).
+  * Remove support for restorecond, since we do not have support for
+    inotify in glibc (glibc 2.4 is sitting in experimental)
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sat, 12 Aug 2006 23:52:53 -0500
+
+policycoreutils (1.30-2) unstable; urgency=low
+
+  * Bug fix: "policycoreutils - FTBFS: error: 'SEMANAGE_CAN_READ'
+    undeclared", thanks to Bastian Blank. Tighten dependency on
+    libsemanage1-dev                                (Closes: #361903).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Tue, 11 Apr 2006 09:07:42 -0500
+
+policycoreutils (1.30-1) unstable; urgency=low
+
+  * New upstream release
+      * Updated version for release.
+      * Merged German translations (de.po) by Debian translation team from Manoj
+        Srivastava.
+      * Merged audit2allow -R support, chcat fix, semanage MLS checks
+        and semanage audit calls from Dan Walsh.
+      * Merged semanage bug fix patch from Ivan Gyurdiev.
+      * Merged improve bindings patch from Ivan Gyurdiev.
+      * Merged semanage usage patch from Ivan Gyurdiev.
+      * Merged use PyList patch from Ivan Gyurdiev.
+      * Merged newrole -V/--version support from Glauber de Oliveira Costa.
+      * Merged genhomedircon prefix patch from Dan Walsh.
+      * Merged optionals in base patch from Joshua Brindle.
+      * Merged seuser/user_extra support patch to semodule_package
+        from Joshua Brindle.
+      * Merged getopt type fix for semodule_link/expand and sestatus
+        from Chris PeBenito.
+      * Merged clone record on set_con patch from Ivan Gyurdiev.
+      * Merged genhomedircon fix from Dan Walsh.
+      * Merged seusers.system patch from Ivan Gyurdiev.
+      * Merged improve port/fcontext API patch from Ivan Gyurdiev.
+      * Merged genhomedircon patch from Dan Walsh.
+      * Merged newrole audit patch from Steve Grubb.
+      * Merged seuser -> seuser local rename patch from Ivan Gyurdiev.
+      * Merged semanage and semodule access check patches from Joshua Brindle.
+      * Merged restorecon, chcat, and semanage patches from Dan Walsh.
+      * Modified newrole and run_init to use the loginuid when
+        supported to obtain the Linux user identity to re-authenticate,
+        and to fall back to real uid.  Dropped the use of the SELinux
+        user identity, as Linux users are now mapped to SELinux users
+        via seusers and the SELinux user identity space is separate.
+      * Merged semanage bug fixes from Ivan Gyurdiev.
+      * Merged semanage fixes from Russell Coker.
+      * Merged chcat.8 and genhomedircon patches from Dan Walsh.
+      * Merged chcat, semanage, and setsebool patches from Dan Walsh.
+      * Merged semanage fixes from Ivan Gyurdiev.
+      * Merged semanage fixes from Russell Coker.
+      * Merged chcat, genhomedircon, and semanage diffs from Dan Walsh.
+      * Merged newrole cleanup patch from Steve Grubb.
+      * Merged setfiles/restorecon performance patch from Russell Coker.
+      * Merged genhomedircon and semanage patches from Dan Walsh.
+      * Merged remove add_local/set_local patch from Ivan Gyurdiev.
+      * Added filename to semodule error reporting.
+      * Merged genhomedircon and semanage patch from Dan Walsh.
+      * Changed semodule error reporting to include argv[0].
+      * Merged semanage getpwnam bug fix from Serge Hallyn (IBM).
+      * Merged patch series from Ivan Gyurdiev.
+        This includes patches to:
+        - cleanup setsebool
+        - update setsebool to apply active booleans through libsemanage
+        - update semodule to use the new semanage_set_rebuild() interface
+        - fix various bugs in semanage
+      * Merged patch from Dan Walsh (Red Hat).
+        This includes fixes for restorecon, chcat, fixfiles, genhomedircon,
+        and semanage.
+      * Merged patch for chcat script from Dan Walsh.
+      * Merged fix for audit2allow long option list from Dan Walsh.
+      * Merged -r option for restorecon (alias for -R) from Dan Walsh.
+      * Merged chcat script and man page from Dan Walsh.
+
+
+ -- Manoj Srivastava <srivasta@debian.org>  Mon, 10 Apr 2006 15:11:05 -0500
+
+policycoreutils (1.28-6) unstable; urgency=low
+
+  * Hmm. Actually ship the postrm file, so we really remove setfiles.old
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun, 12 Mar 2006 10:55:39 -0600
+
+policycoreutils (1.28-5) unstable; urgency=low
+
+  * Bug fix: "policycoreutils: [L10N:DE] German PO file update", thanks to
+    Holger Wansing                                            (Closes: #353069).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun, 12 Mar 2006 10:17:22 -0600
+
+policycoreutils (1.28-4) unstable; urgency=low
+
+  * Bug fix: "undeclared conflict with selinux-utils over
+    /usr/sbin/setsebool", thanks to Robert Bihlmeyer       (Closes: #346356).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Mon, 23 Jan 2006 13:38:02 -0600
+
+policycoreutils (1.28-3) unstable; urgency=low
+
+  * Furthe changes to build dependencies; we now need python 2.4, since we
+    use the selinux and semanage python bindings.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun,  1 Jan 2006 18:27:15 -0600
+
+policycoreutils (1.28-2) unstable; urgency=low
+
+  * Fix build dependencies; remove debian revisions from the dependency
+    relations to facilitate backports.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sat, 31 Dec 2005 14:20:08 -0600
+
+policycoreutils (1.28-1) unstable; urgency=low
+
+  * New upstream release
+    * Updated version for release.
+    * Clarified the genhomedircon warning message.
+    * Changed genhomedircon to warn on use of ROLE in homedir_template
+      if using managed policy, as libsemanage does not yet support it.
+    * Merged genhomedircon bug fix from Dan Walsh.
+    * Revised semodule* man pages to refer to checkmodule and
+      to include example sections.
+    * Merged audit2allow --tefile and --fcfile support from Dan Walsh.
+    * Merged genhomedircon fix from Dan Walsh.
+    * Merged semodule* man pages from Dan Walsh, and edited them.
+    * Changed setfiles to set the MATCHPATHCON_VALIDATE flag to
+      retain validation/canonicalization of contexts during init.
+    * Changed genhomedircon to always use user_r for the role in the
+      managed case since user_get_defrole is broken.
+    * Merged sestatus, audit2allow, and semanage patch from Dan Walsh.
+    * Fixed semodule -v option.
+    * Merged audit2allow python script from Dan Walsh.
+      (old script moved to audit2allow.perl, will be removed later).
+    * Merged genhomedircon fixes from Dan Walsh.
+    * Merged semodule quieting patch from Dan Walsh
+      (inverts default, use -v to restore original behavior).
+    * Merged genhomedircon rewrite from Dan Walsh.
+    * Merged setsebool cleanup patch from Ivan Gyurdiev.
+    * Added -B (--build) option to semodule to force a rebuild.
+    * Reverted setsebool patch to call semanage_set_reload_bools().
+    * Changed setsebool to disable policy reload and to call
+      security_set_boolean_list to update the runtime booleans.
+    * Changed setfiles -c to use new flag to set_matchpathcon_flags()
+      to disable context translation by matchpathcon_init().
+    * Changed setfiles for the context canonicalization support.
+    * Changed setsebool to call semanage_is_managed() interface
+      and fall back to security_set_boolean_list() if policy is
+      not managed.
+    * Merged setsebool memory leak fix from Ivan Gyurdiev.
+    * Merged setsebool patch to call semanage_set_reload_bools()
+      interface from Ivan Gyurdiev.
+    * Merged setsebool patch from Ivan Gyurdiev.
+      This moves setsebool from libselinux/utils to policycoreutils,
+      and rewrites it to use libsemanage for permanent boolean changes.
+    * Merged semodule support for reload, noreload, and store options
+      from Joshua Brindle.
+    * Merged semodule_package rewrite from Joshua Brindle.
+    * Cleaned up usage and error messages and releasing of memory by
+      semodule_* utilities.
+    * Corrected error reporting by semodule.
+    * Updated semodule_expand for change to sepol interface.
+    * Merged fixes for make DESTDIR= builds from Joshua Brindle.
+    * Updated semodule_package for sepol interface changes.
+    * Updated semodule_expand/link for sepol interface changes.
+    * Merged non-PAM Makefile support for newrole and run_init from Timothy
+      Wood.
+    * Updated semodule_expand to use get interfaces for hidden
+      sepol_module_package type.
+    * Merged newrole and run_init pam config patches from Dan Walsh (Red Hat).
+    * Merged fixfiles patch from Dan Walsh (Red Hat).
+    * Updated semodule for removal of semanage_strerror.
+    * Updated semodule_link and semodule_expand to use shared libsepol.
+    Fixed audit2why to call policydb_init prior to policydb_read (still
+    uses the static libsepol).
+  * Bug fix: "policycoreutils: doesn't remove /usr/sbin/setfiles.old on
+    purge", thanks to Lars Wirzenius                     (Closes: #341418).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Fri, 30 Dec 2005 00:56:01 -0600
+
+policycoreutils (1.26-1) unstable; urgency=low
+
+  * New upstream release
+     * Updated version for release.
+     * Changed setfiles -c to translate the context to raw format
+       prior to calling libsepol.
+     * Changed semodule to report errors even without -v,
+       to detect extraneous arguments, and corrected usage message.
+     * Merged patch for fixfiles -C from Dan Walsh.
+     * Merged fixes for semodule_link and sestatus from Serge Hallyn (IBM).
+       Bugs found by Coverity.
+     * Merged patch to move module read/write code from libsemanage
+       to libsepol from Jason Tang (Tresys).
+     * Changed semodule* to link with libsemanage.
+     * Merged restorecon patch from Ivan Gyurdiev.
+     * Merged load_policy, newrole, and genhomedircon patches from Red Hat.
+     * Merged loadable module support from Tresys Technology.
+  * Updated build depends.                                  (Closes: #326153).
+  * policycoreutils: run_init blocks sigCHLD but doesn't unblock it before
+    exec, thanks to Erich Schubert                          (Closes: #326152).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 15 Sep 2005 01:06:11 -0500
+
+policycoreutils (1.24-2) unstable; urgency=low
+
+  * use /etc/adduser.conf as authoritative for the starting UID, and
+    otherwise change genhomedircon to match Debian practice. This had
+    worked while Russell Coker maintained this package, but this patch was
+    lost in transition.
+  * Bug fix: "FTBFS: build-depends not strict enough", thanks to Christian
+    T. Steigies                                           (Closes: #316440).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu,  7 Jul 2005 13:11:01 -0500
+
+policycoreutils (1.24-1) unstable; urgency=low
+
+  * New upstream release
+        * Updated version for release.
+        * Merged fixfiles and newrole patch from Dan Walsh.
+        * Merged audit2why man page from Dan Walsh.
+        * Extended audit2why to incorporate booleans and local user
+          settings when analyzing audit messages.
+        * Updated audit2why for sepol_ prefixes on Flask types to
+          avoid namespace collision with libselinux, and to
+          include <selinux/selinux.h> now.
+        * Added audit2why utility.
+        * Merged patch for fixfiles from Dan Walsh.
+          Allow passing -F to force reset of customizable contexts.
+        * Fixed signed/unsigned pointer bug in load_policy.
+        * Reverted context validation patch for genhomedircon.
+        * Reverted load_policy is_selinux_enabled patch from Dan Walsh.
+          Otherwise, an initial policy load cannot be performed using
+          load_policy, e.g. for anaconda.
+        * Merged load_policy is_selinux_enabled patch from Dan Walsh.
+        * Merged restorecon verbose output patch from Dan Walsh.
+        * Merged setfiles altroot patch from Chris PeBenito.
+        * Merged context validation patch for genhomedircon from Eric Paris.
+        * Changed setfiles -c to call set_matchpathcon_flags(3) to
+          turn off processing of .homedirs and .local.
+        * Merged rewrite of genhomedircon by Eric Paris.
+        * Changed fixfiles to relabel jfs since it now supports security xattrs
+          (as of 2.6.11).  Removed reiserfs until 2.6.12 is released with
+          fixed support for reiserfs and selinux.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Mon, 27 Jun 2005 16:00:56 -0500
+
+policycoreutils (1.22+0-2) unstable; urgency=low
+
+  * New upstream release
+  * Bug fix: "policycoreutils: package description typo(s) and the like",
+    thanks to Florian Zumbiehl                         (Closes: #300054).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 17 Mar 2005 19:54:20 -0600
+
+policycoreutils (1.22+0-1) unstable; urgency=low
+
+  * An release number designed to fix up fix the broken orig.tar.gz in the
+    previous release. This is really the 1.22-2 release, but the
+    1.22.orig.tar.gz in the archive is an incorrect one.
+  * Bug fix: "policycoreutils: FTBFS due to undeclared functions", thanks
+    to Christian T. Steigies. The build dependencies needed to  be
+    versioned as well.                                 (Closes: #299338).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sun, 13 Mar 2005 13:36:24 -0600
+
+policycoreutils (1.22-1) unstable; urgency=low
+
+  * New upstream release
+    * Merged restorecon and genhomedircon patch from Dan Walsh.
+    * Merged load_policy and genhomedircon patch from Dan Walsh.
+    * Merged fixfiles and genhomedircon patch from Dan Walsh.
+    * Merged several fixes from Ulrich Drepper.
+    * Changed load_policy to fall back to the original policy upon
+      an error from sepol_genusers().
+    * Merged new genhomedircon script from Dan Walsh.
+    * Changed load_policy to call sepol_genusers().
+    * Changed relabel Makefile target to use restorecon.
+    * Merged restorecon patch from Dan Walsh.
+    * Merged sestatus patch from Dan Walsh.
+    * Merged further change to fixfiles -C from Dan Walsh.
+    * Merged further patches for restorecon/setfiles -e and fixfiles -C.
+    * Merged patch for fixfiles -C option from Dan Walsh.
+    * Merged patch -e support for restorecon from Dan Walsh.
+    * Merged updated -e support for setfiles from Dan Walsh.
+    * Merged patch for open_init_pty from Manoj Srivastava.
+    * Merged updated fixfiles script from Dan Walsh.
+    * Merged updated man page for fixfiles from Dan Walsh and re-added unzipped.
+    * Reverted fixfiles patch for file_contexts.local;
+      obsoleted by setfiles rewrite.
+    * Merged error handling patch for restorecon from Dan Walsh.
+    * Merged semi raw mode for open_init_pty helper from Manoj Srivastava.
+    * Rewrote setfiles to use matchpathcon and the new interfaces
+      exported by libselinux (>= 1.21.5).
+    * Prevent overflow of spec array in setfiles.
+    * Merged genhomedircon STARTING_UID bug fix from Dan Walsh.
+    * Merged newrole -l support from Darrel Goeddel (TCS).
+    * Merged fixfiles patch for file_contexts.local from Dan Walsh.
+    * Fixed restorecon to not treat errors from is_context_customizable()
+      as a customizable context.
+    * Merged setfiles/restorecon patch to not reset user field unless
+      -F option is specified from Dan Walsh.
+    * Merged open_init_pty helper for run_init from Manoj Srivastava.
+    * Merged audit2allow and genhomedircon man pages from Manoj Srivastava.
+    * Merged customizable contexts patch for restorecon/setfiles from Dan Walsh.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Sat, 12 Mar 2005 18:07:50 -0600
+
+policycoreutils (1.20-3) unstable; urgency=low
+
+  * policycoreutils_1.20-2(ia64/unstable): FTBFS: missing build-depends,
+    thanks to Lamont Jones. I wonder why this builds on my debootstrap
+    installed UML with just build essential ad selinux. (Closes: #291501).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Fri, 21 Jan 2005 10:30:16 -0600
+
+policycoreutils (1.20-2) unstable; urgency=low
+
+  * Arranged to flush stdout and stderr run at all the exit points for the
+    open_init_pty executable. Also, improved comments and man page for
+    genhomedircon, and corrected the default value for STARTING_UID.
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 20 Jan 2005 23:15:13 -0600
+
+policycoreutils (1.20-1) unstable; urgency=low
+
+  * New upstream release.
+        * Merged fixfiles rewrite from Dan Walsh.
+        * Merged restorecon patch from Dan Walsh.
+        * Merged fixfiles and restorecon patches from Dan Walsh.
+        * Changed restorecon to ignore ENOENT errors from matchpathcon.
+        * Merged nonls patch from Chris PeBenito.
+        * Removed fixfiles.cron.
+        * Merged run_init.8 patch from Dan Walsh.
+  * Added man pages for genhomedircon, audit2allow, and all the se_*
+    scripts.
+  * Converted to new build system, and arch.
+  * Bug fix: "policycoreutils: Too heavy dependency on the package
+    expect", thanks to YAMASHITA Junji. rewrote open_init_tty in C, and
+    added man page. I guess it can be moved to /usr/bin, though I don't
+    really see what other purpose it can serve.             (Closes: #255674).
+  * Bug fix: "policycoreutils: error in genhomedircon: doesn't recognize
+    FIRST_UID", thanks to Thomas Bleher. Since this was packaged from
+    scratch, this debian specific flaw has been corrected.  (Closes: #281988).
+
+ -- Manoj Srivastava <srivasta@debian.org>  Thu, 20 Jan 2005 01:53:32 -0600
+
+policycoreutils (1.18-1) unstable; urgency=low
+
+  * New upstream version.  Setfiles now works with policy Makefile.
+
+ -- Russell Coker <russell@coker.com.au>  Sat,  6 Nov 2004 02:31:00 +1100
+
+policycoreutils (1.16-2) unstable; urgency=low
+
+  * Depends on libsepol for load_polixy.
+
+ -- Russell Coker <russell@coker.com.au>  Mon, 23 Aug 2004 19:25:00 +1000
+
+policycoreutils (1.16-1) unstable; urgency=low
+
+  * New upstream release.
+
+ -- Russell Coker <russell@coker.com.au>  Fri, 20 Aug 2004 22:48:00 +1000
+
+policycoreutils (1.14-6) unstable; urgency=low
+
+  * Minor newrole bugfix from Chad Hanson <chanson@TrustedCS.com>.
+
+ -- Russell Coker <russell@coker.com.au>  Tue, 10 Aug 2004 16:23:00 +1000
+
+policycoreutils (1.14-5) unstable; urgency=low
+
+  * Fixed a couple of minor bugs in error handling for genhomedircon.
+
+ -- Russell Coker <russell@coker.com.au>  Sun,  8 Aug 2004 22:39:00 +1000
+
+policycoreutils (1.14-4) unstable; urgency=low
+
+  * Made it depend on the latest sed, genhomedircon doesn't seem to work with
+    older versions.
+
+ -- Russell Coker <russell@coker.com.au>  Sun,  1 Aug 2004 17:50:00 +1000
+
+policycoreutils (1.14-3) unstable; urgency=low
+
+  * Changed genhomedircon to search /etc/adduser.conf for the first UID for a
+    non-system user.  The previous version really stuffed up a system that had
+    a system user with a home directory under /var/run.
+
+ -- Russell Coker <russell@coker.com.au>  Mon, 19 Jul 2004 22:56:00 +1000
+
+policycoreutils (1.14-2) unstable; urgency=low
+
+  * Made it build-depend on the latest libselinux1-dev.
+    Closes: #257351
+
+ -- Russell Coker <russell@coker.com.au>  Sat,  3 Jul 2004 22:54:00 +1000
+
+policycoreutils (1.14-1) unstable; urgency=low
+
+  * New upstream version, adds -o option to setfiles and a few other features.
+
+ -- Russell Coker <russell@coker.com.au>  Wed, 30 Jun 2004 15:21:00 +1000
+
+policycoreutils (1.12-5) unstable; urgency=low
+
+  * Add better error messages to genhomedircon and make it not abort when only
+    one role is specified for a user without {}.
+
+ -- Russell Coker <russell@coker.com.au>  Sun, 20 Jun 2004 14:03:00 +1000
+
+policycoreutils (1.12-4) unstable; urgency=low
+
+  * Use the upstream genhomedircon and patch it to use DHOME from
+    /etc/adduser.conf
+
+ -- Russell Coker <russell@coker.com.au>  Thu, 10 Jun 2004 17:59:00 +1000
+
+policycoreutils (1.12-3) unstable; urgency=low
+
+  * Made setfiles -s use lstat() instead of stat() so it can label sym-links.
+
+ -- Russell Coker <russell@coker.com.au>  Sun, 30 May 2004 14:08:00 +1000
+
+policycoreutils (1.12-2) unstable; urgency=low
+
+  * Added /selinux directory.
+
+ -- Russell Coker <russell@coker.com.au>  Sat, 29 May 2004 13:48:00 +1000
+
+policycoreutils (1.12-1) unstable; urgency=low
+
+  * New upstream version and taking over the package.
+
+  * Newrole patch and added fixfiles.
+
+ -- Russell Coker <russell@coker.com.au>  Sat, 15 May 2004 16:34:00 +1000
+
+policycoreutils (1.10-0.1) unstable; urgency=low
+
+  * NMU for new upstream version.
+
+ -- Russell Coker <russell@coker.com.au>  Fri,  9 Apr 2004 15:09:00 +1000
+
+policycoreutils (1.8-0.1) unstable; urgency=low
+
+  * NMU for new upstream version.
+
+  * Moved load_policy back to /usr/sbin.
+
+ -- Russell Coker <russell@coker.com.au>  Tue, 16 Mar 2004 19:05:00 +1100
+
+policycoreutils (1.6-0.3) unstable; urgency=low
+
+  * New upload because of rejected build-depends.
+
+ -- Russell Coker <russell@coker.com.au>  Thu, 26 Feb 2004 22:56:00 +1100
+
+policycoreutils (1.6-0.1) unstable; urgency=low
+
+  * NMU to upload new upstream version.
+
+ -- Russell Coker <russell@coker.com.au>  Thu, 26 Feb 2004 21:46:00 +1100
+
+policycoreutils (1.4-4) unstable; urgency=low
+
+  * debian/patches/setfiles-order.patch:
+   - New patch to fix ordering of file context regexps, from
+     Stephen Smalley.
+
+ -- Colin Walters <walters@debian.org>  Mon, 23 Feb 2004 04:43:36 +0000
+
+policycoreutils (1.4-3) unstable; urgency=low
+
+  * Rebuild with fixed tar to remove /DEBIAN (Closes: #231541)
+  * Apply (modified) patch from Robert Bihlmeyer to handle
+    regexps with starting metacharacters (Closes: #231561)
+
+ -- Colin Walters <walters@debian.org>  Sun, 15 Feb 2004 03:46:17 +0000
+
+policycoreutils (1.4-2) unstable; urgency=low
+
+  * debian/genhomedircon:
+    - New file, used to set contexts in home directories.
+  * debian/control:
+    - Conflict with selinux-policy-default (<< 1:1.4-5).
+
+ -- Colin Walters <walters@debian.org>  Wed,  4 Feb 2004 13:46:23 +0000
+
+policycoreutils (1.4-1) unstable; urgency=low
+
+  * debian/control:
+    - Build-Depend on libpam0g-dev (Closes: #225727)
+    - Depend on expect (Closes: #225880)
+
+ -- Colin Walters <walters@debian.org>  Sun,  4 Jan 2004 00:16:55 +0000
+
+policycoreutils (1.4-0.2) unstable; urgency=low
+
+  * Fixed a the help for audit2allow to have the right name.
+
+ -- Russell Coker <russell@coker.com.au>  Fri, 26 Dec 2003 10:37:00 +1100
+
+policycoreutils (1.4-0.1) unstable; urgency=low
+
+  * New upstream, no significant change as mostly I had included the changes
+    already.
+
+ -- Russell Coker <russell@coker.com.au>  Sat,  6 Dec 2003 22:59:00 +1100
+
+policycoreutils (1.2-0.2) unstable; urgency=low
+
+  * Put in a symlink for /usr/sbin/load_policy so existing scripts will work.
+
+ -- Russell Coker <russell@coker.com.au>  Fri, 21 Nov 2003 12:43:00 +1100
+
+policycoreutils (1.2-0.1) unstable; urgency=low
+
+  * Patches from CVS upstream version, makes setfiles slightly faster and
+    adds audit2allow.
+
+ -- Russell Coker <russell@coker.com.au>  Fri, 21 Nov 2003 01:20:00 +1100
+
+policycoreutils (1.2-0) unstable; urgency=low
+
+  * New upstream version (NMU).  Setfiles is now a lot faster.
+
+ -- Russell Coker <russell@coker.com.au>  Wed, 19 Nov 2003 18:18:00 +1100
+
+policycoreutils (1.0-1) unstable; urgency=low
+
+  * Initial version.
+
+ -- Colin Walters <walters@debian.org>  Thu,  3 Jul 2003 17:16:19 -0400

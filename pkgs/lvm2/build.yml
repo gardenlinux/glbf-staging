@@ -1,0 +1,12 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck]
+extra_build_env:
+  - "DPKG_GENSYMBOLS_CHECK_LEVEL=0"
+runtime_depends:
+  libdevmapper1.02.1: [lvm2:dmsetup, libselinux:libselinux1, systemd:libudev1, glibc:libc6]
+  dmsetup: [lvm2:libdevmapper1.02.1, libselinux:libselinux1, systemd:libudev1, glibc:libc6]
+  libdevmapper-event1.02.1: [lvm2:libdevmapper1.02.1, glibc:libc6]
+  liblvm2cmd2.03: [lvm2:dmeventd, lvm2:libdevmapper1.02.1, lvm2:libdevmapper-event1.02.1, util-linux:libblkid1, libedit:libedit2, libselinux:libselinux1, systemd:libsystemd0, systemd:libudev1, libaio:libaio1t64, glibc:libc6]
+  dmeventd: [lvm2:libdevmapper1.02.1, lvm2:libdevmapper-event1.02.1, lvm2:liblvm2cmd2.03, glibc:libc6]
+  lvm2: [lvm2:libdevmapper1.02.1, lvm2:libdevmapper-event1.02.1, lvm2:liblvm2cmd2.03, lvm2:dmeventd, util-linux:libblkid1, libedit:libedit2, libselinux:libselinux1, systemd:libsystemd0, systemd:libudev1, libaio:libaio1t64, glibc:libc6]

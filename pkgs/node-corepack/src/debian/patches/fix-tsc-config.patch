@@ -1,0 +1,35 @@
+Description: fix tsc config for Debian's TypeScript
+ Debian's tsc/ts-node is older than what upstream targets: it rejects
+ "module": "preserve" (TS6046), and "moduleResolution": "bundler" is only
+ accepted together with it. Use node16 instead: unlike the classic "node"
+ resolution it still honours package.json subpath exports, which corepack needs
+ for "tar/extract".
+ Also drop "baseUrl", rejected by TypeScript 6 (TS5101) and unused here since no
+ "paths" mapping is defined, and set "rootDir" explicitly, now required by
+ TypeScript 6 (TS5011).
+Author: Yadd <yadd@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-08-16
+
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -1,15 +1,15 @@
+ {
+   "compilerOptions": {
+     "allowSyntheticDefaultImports": true,
+-    "baseUrl": ".",
+     "esModuleInterop": true,
+     "experimentalDecorators": true,
+     "forceConsistentCasingInFileNames": true,
+-    "lib": ["ES2023"],
+-    "module": "preserve",
+-    "moduleResolution": "bundler",
++    "lib": ["esnext"],
++    "module": "node16",
++    "moduleResolution": "node16",
+     "noEmit": true,
+     "resolveJsonModule": true,
++    "rootDir": ".",
+     "skipLibCheck": true,
+     "strict": true,
+     "target": "ES2022"

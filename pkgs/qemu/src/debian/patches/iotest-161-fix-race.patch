@@ -1,0 +1,19 @@
+Subject: fix a race in iotest 161 (test)
+From: Michael Tokarev <mjt@tls.msk.ru>
+Date: Mon, 27 Jul 2026 10:22:04 +0300
+Forwarded: not-needed
+
+This is just a test for now, to see if it fixes the issue.
+
+diff --git a/tests/qemu-iotests/161 b/tests/qemu-iotests/161
+index f25effab936..0b8ba0b19e2 100755
+--- a/tests/qemu-iotests/161
++++ b/tests/qemu-iotests/161
+@@ -106,6 +106,7 @@ echo
+ echo "*** Commit and then change an option on the backing file"
+ echo
+ # Create the images again
++rm -f $TEST_IMG.base $TEST_IMG.int
+ TEST_IMG="$TEST_IMG.base" _make_test_img $IMG_SIZE
+ TEST_IMG="$TEST_IMG.int" _make_test_img -b "$TEST_IMG.base" -F $IMGFMT
+ _make_test_img -b "$TEST_IMG.int" -F $IMGFMT

@@ -1,0 +1,31 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libnetplan1:
+    - glib2.0:libglib2.0-0t64
+    - libyaml:libyaml-0-2
+    - util-linux:libuuid1
+    - glibc:libc6
+  netplan-generator:
+    - netplan.io:libnetplan1
+    - systemd:systemd
+    - glibc:libc6
+  python3-netplan:
+    - python3-defaults:python3
+    - python3.14:libpython3.14-stdlib
+    - netplan.io:libnetplan1
+    - python-cffi:python3-cffi-backend
+    - glibc:libc6
+  netplan.io:
+    - python3-defaults:python3
+    - python3.14:libpython3.14-stdlib
+    - netplan.io:libnetplan1
+    - netplan.io:netplan-generator
+    - netplan.io:python3-netplan
+    - ethtool:ethtool
+    - iproute2:iproute2
+    - pyyaml:python3-yaml
+    - systemd:systemd
+    - systemd:udev
+    - glibc:libc6

@@ -1,0 +1,37 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc, pkg.python3.14.nobluetooth]
+build_options: [nocheck, nopgo, nolto]
+runtime_depends:
+  libpython3.14-minimal: [openssl:libssl3t64, glibc:libc6]
+  python3.14-minimal: [python3.14:libpython3.14-minimal, expat:libexpat1, zlib:zlib1g, glibc:libc6]
+  libpython3.14-stdlib:
+    - python3.14:libpython3.14-minimal
+    - media-types:media-types
+    - netbase:netbase
+    - tzdata:tzdata
+    - openssl:libssl3t64
+    - expat:libexpat1
+    - zlib:zlib1g
+    - bzip2:libbz2-1.0
+    - xz-utils:liblzma5
+    - libzstd:libzstd1
+    - libffi:libffi8
+    - sqlite3:libsqlite3-0
+    - gdbm:libgdbm6t64
+    - db5.3:libdb5.3t64
+    - ncurses:libncursesw6
+    - readline:libreadline8t64
+    - util-linux:libuuid1
+    - glibc:libc6
+  libpython3.14: [python3.14:libpython3.14-stdlib, glibc:libc6]
+  python3.14:
+    - python3.14:python3.14-minimal
+    - python3.14:libpython3.14-stdlib
+    - media-types:media-types
+    - tzdata:tzdata
+    - glibc:libc6
+  python3.14-venv:
+    - python3.14:python3.14
+    - python-pip:python3-pip-whl
+    - setuptools:python3-setuptools-whl
+    - glibc:libc6

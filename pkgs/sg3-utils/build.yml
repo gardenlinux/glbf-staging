@@ -1,0 +1,14 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libsgutils2-1.48:
+    - glibc:libc6
+  sg3-utils:
+    - sg3-utils:libsgutils2-1.48
+    - glibc:libc6
+  # udev rules; postinst sources debconf's confmodule. linux-initramfs-tool = dracut.
+  sg3-utils-udev:
+    - sg3-utils:sg3-utils
+    - dracut:dracut
+    - debconf:debconf

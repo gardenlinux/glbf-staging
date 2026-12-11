@@ -1,0 +1,89 @@
+Source: ding-libs
+Section: libs
+Maintainer: Debian SSSD Team <pkg-sssd-devel@alioth-lists.debian.net>
+Uploaders:
+ Timo Aaltonen <tjaalton@debian.org>,
+ Simon Josefsson <simon@josefsson.org>,
+Build-Depends:
+ debhelper-compat (= 13),
+ dpkg-dev (>= 1.22.5),
+ check,
+ pkgconf,
+Standards-Version: 4.7.4
+Homepage: https://github.com/SSSD/ding-libs
+Vcs-Git: https://salsa.debian.org/sssd-team/ding-libs.git
+Vcs-Browser: https://salsa.debian.org/sssd-team/ding-libs
+
+Package: libdhash-dev
+Section: libdevel
+Architecture: any
+Depends:
+ libdhash1t64 (= ${binary:Version}),
+ ${misc:Depends},
+Multi-Arch: same
+Description: Development files for libdhash
+ A hash table which will dynamically resize to achieve optimal storage & access
+ time properties. Development files.
+ .
+ This package is part of the ding-libs, libraries that are required for the
+ proper functioning of SSSD, the System Security Services Daemon.
+
+Package: libdhash1t64
+Provides:
+ ${t64:Provides},
+Replaces:
+ libdhash1,
+Breaks:
+ libdhash1 (<< ${source:Version}),
+Architecture: any
+Pre-Depends:
+ ${misc:Pre-Depends},
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Multi-Arch: same
+Description: Dynamic hash table
+ A hash table which will dynamically resize to achieve optimal storage & access
+ time properties.
+ .
+ This package is part of the ding-libs, libraries that are required for the
+ proper functioning of SSSD, the System Security Services Daemon.
+
+Package: libini-config-dev
+Section: libdevel
+Architecture: any
+Depends:
+ libini-config8 (= ${binary:Version}),
+ ${misc:Depends},
+Breaks:
+ libbasicobjects-dev (<< 0.7.0~),
+ libcollection-dev (<< 0.7.0~),
+ libref-array-dev (<< 0.7.0~),
+Conflicts:
+ libref-array-dev,
+Multi-Arch: same
+Description: Development files for libini_config
+ Library to process config files in INI format into a libcollection data
+ structure. Development files.
+ .
+ This package is part of the ding-libs, libraries that are required for the
+ proper functioning of SSSD, the System Security Services Daemon.
+
+Package: libini-config8
+Replaces:
+ libini-config5t64,
+Breaks:
+ libini-config5t64 (<< ${source:Version}),
+Architecture: any
+Pre-Depends:
+ ${misc:Pre-Depends},
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Multi-Arch: same
+Description: INI file parser for C
+ Library to process config files in INI format into a libcollection data
+ structure.
+ .
+ This package is part of the ding-libs, libraries that are required for the
+ proper functioning of SSSD, the System Security Services Daemon.

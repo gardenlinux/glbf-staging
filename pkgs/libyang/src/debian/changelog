@@ -1,0 +1,273 @@
+libyang (6.4.13-2) sid; urgency=medium
+
+  * Cherry-picking patch from upstream to fix an uninitialized pointer
+    free vulnerability in lydxml_env_netconf_rpc() in src/parser_xml.c
+    when parsing NETCONF rpc action envelopes. Peers with a NETCONF
+    session can send an action element containing non-whitespace text via
+    lyd_parse_op() to crash servers like netopeer2 or corrupt the heap
+    [CVE-2026-115327] (Closes: #1154706).
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 21 Nov 2026 20:30:15 +0100
+
+libyang (6.4.13-1) sid; urgency=medium
+
+  * Merging upstream version 6.4.13.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 14 Oct 2026 19:46:59 +0200
+
+libyang (6.4.6-1) experimental; urgency=medium
+
+  * Merging upstream version 6.4.6.
+
+ -- Daniel Baumann <daniel@debian.org>  Tue, 06 Oct 2026 11:03:25 +0200
+
+libyang (6.4.3-1) experimental; urgency=medium
+
+  * Tidying depends for debhelper 14.
+  * Merging upstream version 6.4.3.
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 19 Sep 2026 18:00:30 +0200
+
+libyang (6.1.4-1) experimental; urgency=medium
+
+  * Merging upstream version 6.1.4.
+
+ -- Daniel Baumann <daniel@debian.org>  Fri, 31 Jul 2026 05:29:19 +0200
+
+libyang (5.8.6-2) experimental; urgency=medium
+
+  * Wrapping package long-descriptions.
+  * Adding libxxhash-dev to libyang-dev depends, thanks to Bastian Germann
+    <bage@debian.org> (Closes: #1142046).
+
+ -- Daniel Baumann <daniel@debian.org>  Tue, 14 Jul 2026 13:54:13 +0200
+
+libyang (5.8.6-1) experimental; urgency=medium
+
+  * Updating to debhelper 14.
+  * Merging upstream version 5.8.6.
+
+ -- Daniel Baumann <daniel@debian.org>  Tue, 23 Jun 2026 14:55:37 +0200
+
+libyang (5.8.5-1) experimental; urgency=medium
+
+  * Merging upstream version 5.8.5.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 03 Jun 2026 14:33:11 +0200
+
+libyang (5.7.1-1) experimental; urgency=medium
+
+  * Merging upstream version 5.7.1.
+  * Updating vcs fields.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 29 Apr 2026 18:24:28 +0200
+
+libyang (5.4.9-1) experimental; urgency=medium
+
+  * Updating to standards version 4.7.4.
+  * Merging upstream version 5.4.9.
+
+ -- Daniel Baumann <daniel@debian.org>  Fri, 03 Apr 2026 06:29:52 +0200
+
+libyang (5.4.5-1) experimental; urgency=medium
+
+  * Merging upstream version 5.4.5.
+
+ -- Daniel Baumann <daniel@debian.org>  Mon, 30 Mar 2026 14:04:21 +0200
+
+libyang (5.4.1+really5.4.1-1) experimental; urgency=medium
+
+  * Merging upstream version 5.4.1+really5.4.1.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 25 Mar 2026 15:55:52 +0100
+
+libyang (5.4.1-1) experimental; urgency=medium
+
+  * Merging upstream version 5.4.1.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 25 Mar 2026 15:40:21 +0100
+
+libyang (5.0.8-1) experimental; urgency=medium
+
+  * Harmonizing watch file.
+  * Merging upstream version 5.0.8.
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 28 Feb 2026 06:11:57 +0100
+
+libyang (5.0.2-1) experimental; urgency=medium
+
+  * Merging upstream version 5.0.2.
+  * Updating packaging for soname major to 5.
+  * Correcting license stanza for src/tree_data_sorted.c in copyright
+    file.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 04 Feb 2026 15:18:23 +0100
+
+libyang (4.7.3-1) experimental; urgency=medium
+
+  * Updating to standards version 4.7.3.
+  * Wrap and sorting debian files.
+  * Merging upstream version 4.7.3.
+  * Updating years in copyright for 2026.
+
+ -- Daniel Baumann <daniel@debian.org>  Sun, 25 Jan 2026 19:18:58 +0100
+
+libyang (4.3.4-1) experimental; urgency=medium
+
+  * Merging upstream version 4.3.4.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 17 Dec 2025 19:34:15 +0100
+
+libyang (4.3.3-1) experimental; urgency=medium
+
+  * Merging upstream version 4.3.3.
+  * Removing cherry-picked patches, included upstream.
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 13 Dec 2025 07:16:40 +0100
+
+libyang (4.2.2-3) experimental; urgency=medium
+
+  * Cherry-picking patches from upstream to fix test-suite failures mostly
+    on 32bit platforms.
+  * Making failures fatal again.
+
+ -- Daniel Baumann <daniel@debian.org>  Fri, 12 Dec 2025 11:57:58 +0100
+
+libyang (4.2.2-2) experimental; urgency=medium
+
+  * Dropping pre-trixie breaks/replaces.
+  * Temporarily avoid failing the build if test suite fails.
+
+ -- Daniel Baumann <daniel@debian.org>  Mon, 08 Dec 2025 16:47:40 +0100
+
+libyang (4.2.2-1) experimental; urgency=medium
+
+  * Merging upstream version 4.2.2.
+  * Updating packaging for soname bump to 4.
+  * Rather than to rename the tools package to libyang4-tools for the
+    soname bump, we'll use the opportunity to avoid it in the future as
+    it's not needed to be versioned.
+
+ -- Daniel Baumann <daniel@debian.org>  Fri, 05 Dec 2025 07:34:46 +0100
+
+libyang (3.13.6-1) sid; urgency=medium
+
+  * Removing rules-requires-root, not needed anymore.
+  * Merging upstream version 3.13.6.
+  * Updating watch file to version 5.
+  * Updating copyright for upstream version 3.13.6 (Closes: #1118631).
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 01 Nov 2025 06:36:08 +0100
+
+libyang (3.13.5-2) sid; urgency=medium
+
+  * Adding back autopkgtests from libyang2, thanks to Andreas Hasenack
+    <andreas.hasenack@canonical.com> (Closes: #1110926).
+
+ -- Daniel Baumann <daniel@debian.org>  Tue, 12 Aug 2025 17:56:18 +0200
+
+libyang (3.13.5-1) sid; urgency=medium
+
+  * Adding upstream metadata.
+  * Merging upstream version 3.13.5.
+
+ -- Daniel Baumann <daniel@debian.org>  Sun, 10 Aug 2025 20:33:56 +0200
+
+libyang (3.12.2-1) sid; urgency=medium
+
+  * Simplifying watch file.
+  * Merging upstream version 3.12.2.
+  * Updating year in upstream copyright for 2025.
+  * Adding build-depends to libxxhash-dev for faster hashing.
+  * Wrap and sorting debian files.
+
+ -- Daniel Baumann <daniel@debian.org>  Fri, 02 May 2025 04:15:49 +0200
+
+libyang (3.7.8-5) sid; urgency=medium
+
+  * Removing multi-arch field for libyang-dev (Closes: #1100921).
+
+ -- Daniel Baumann <daniel@debian.org>  Thu, 20 Mar 2025 15:14:20 +0100
+
+libyang (3.7.8-4) sid; urgency=medium
+
+  * Updating to standards version 4.7.1.
+  * Updating to standards version 4.7.2.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 19 Mar 2025 20:11:52 +0100
+
+libyang (3.7.8-3) sid; urgency=medium
+
+  * Updating vcs fields.
+
+ -- Daniel Baumann <daniel@debian.org>  Sun, 16 Feb 2025 20:29:12 +0100
+
+libyang (3.7.8-2) sid; urgency=medium
+
+  * Updating vcs fields.
+  * Trimming changelog.
+  * Updating email address.
+  * Updating year in debian copyright for 2025.
+
+ -- Daniel Baumann <daniel@debian.org>  Wed, 05 Feb 2025 09:10:56 +0100
+
+libyang (3.7.8-1) sid; urgency=medium
+
+  * Merging upstream version 3.7.8.
+  * Removing now uneeded breaks/replaces on libyang3-dev.
+  * Updating source url in copyright.
+
+ -- Daniel Baumann <daniel@debian.org>  Tue, 14 Jan 2025 11:13:30 +0100
+
+libyang (3.4.2+dfsg-2) sid; urgency=medium
+
+  * Renaming source package to libyang, given that libyang 1.x has been
+    replaced and removed pre-bookworm.
+  * Updating vcs fields for source package rename.
+  * Renaming libyang3-dev to libyang-dev before any package starts using
+    it just yet.
+
+ -- Daniel Baumann <daniel@debian.org>  Mon, 30 Sep 2024 07:06:28 +0200
+
+libyang3 (3.4.2+dfsg-1) sid; urgency=medium
+
+  * Merging upstream version 3.4.2+dfsg.
+
+ -- Daniel Baumann <daniel@debian.org>  Tue, 17 Sep 2024 05:00:18 +0200
+
+libyang3 (3.1.0+dfsg-5) sid; urgency=medium
+
+  * Removing pre-oldstable libyang conflicts/replaces.
+  * Adding conflicts/replaces for libyang2 (Closes: #1078133).
+  * Replacing libyang2 conflicts with breaks.
+
+ -- Daniel Baumann <daniel@debian.org>  Thu, 08 Aug 2024 16:50:49 +0200
+
+libyang3 (3.1.0+dfsg-4) sid; urgency=medium
+
+  * Adding missing conflicts/replaces to libyang-dev and libyang2-dev
+    (Closes: #1077494).
+
+ -- Daniel Baumann <daniel@debian.org>  Mon, 29 Jul 2024 15:29:51 +0200
+
+libyang3 (3.1.0+dfsg-3) sid; urgency=medium
+
+  * Correcting watch file.
+  * Reordering nodoc filter in rules for consistency.
+  * Adding tcl-expect to build-depends to fix test failures on armel,
+    armhf and i386.
+  * Wrap-and-sorting libyang3-dev.install.
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 27 Jul 2024 06:42:15 +0200
+
+libyang3 (3.1.0+dfsg-2) sid; urgency=medium
+
+  * Using codenames in changelog.
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 27 Jul 2024 02:08:13 +0200
+
+libyang3 (3.1.0+dfsg-1) sid; urgency=medium
+
+  * Initial upload to sid.
+
+ -- Daniel Baumann <daniel@debian.org>  Tue, 23 Jul 2024 11:42:29 +0200

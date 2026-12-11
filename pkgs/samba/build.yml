@@ -1,0 +1,16 @@
+pkg_type: debian
+# Ships libtalloc2 (cifs-utils) and the client libs sssd needs (tdb/tevent/ldb/
+# wbclient/samba-libs/smbclient). Server/winbind/python
+# packages are built but not shipped.
+# avahi is --disable'd in debian/rules (avahi not imported; samba-libs would link it).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libtalloc2: [glibc:libc6]
+  # sssd AD/IPA providers: samba client libs (closure grown by locality check)
+  libtdb1: [glibc:libc6]
+  libtevent0t64: [samba:libtalloc2, glibc:libc6]
+  libldb2: [openldap:libldap2, lmdb:liblmdb0, samba:libtalloc2, samba:libtevent0t64, samba:libtdb1, glibc:libc6]
+  libwbclient0: [libbsd:libbsd0, glibc:libc6]
+  samba-libs: [acl:libacl1, libbsd:libbsd0, libcap2:libcap2, libxcrypt:libcrypt1, gnutls28:libgnutls30t64, icu:libicu78, jansson:libjansson4, openldap:libldap2, ngtcp2:libngtcp2-16, ngtcp2:libngtcp2-crypto-gnutls8, pam:libpam0g, popt:libpopt0, systemd:libsystemd0, libtirpc:libtirpc3t64, zlib:zlib1g, samba:libldb2, samba:libtalloc2, samba:libtevent0t64, samba:libtdb1, samba:libwbclient0, glibc:libc6]
+  libsmbclient0: [libbsd:libbsd0, samba:samba-libs, samba:libtalloc2, samba:libtevent0t64, samba:libwbclient0, glibc:libc6]

@@ -41,7 +41,6 @@ execute_after_dh_auto_clean:
 	dh_auto_clean \
 		--buildsystem=cmake \
 		--sourcedir=$(CURDIR)/build/cmake
-	rm -f debian/zstd.release
 
 execute_after_dh_auto_configure:
 	dh_auto_configure \
@@ -53,17 +52,8 @@ execute_after_dh_auto_configure:
 execute_after_dh_auto_build:
 	dh_auto_build -D contrib/pzstd
 
-# The upstream test suite rebuilds programs/zstd in place with DEBUGLEVEL=2
-# (assert() and DEBUGLOG enabled), which dh_auto_install would then ship.
-# Keep the release binary aside and put it back once the tests have run.
-execute_before_dh_auto_test:
-	cp -p obj-*/programs/zstd debian/zstd.release
-
-execute_after_dh_auto_test:
-	cp -p debian/zstd.release obj-*/programs/zstd
-
 override_dh_auto_install:
-	libdir=/usr/lib/${DEB_HOST_MULTIARCH} dh_auto_install
+	dh_auto_install -- libdir=/usr/lib/${DEB_HOST_MULTIARCH}
 	dh_auto_install -D contrib/pzstd
 
 override_dh_makeshlibs:

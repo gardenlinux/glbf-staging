@@ -1,41 +1,10 @@
-# DP: updates from the 16 branch upto 20261205 (documentation).
+# DP: updates from the 16 branch upto 20261120 (documentation).
 
 LANG=C git diff --no-renames --src-prefix=a/src/ --dst-prefix=b/src/ \
-	78d4ac73dd391005b895a6148cd9831e28e1208b 3ca412396e36c43a4273439565fb2d9efa5ce76b \
+	78d4ac73dd391005b895a6148cd9831e28e1208b 74d2eb1715bd02219b0690f22b85bb5351f4b491 \
 	| awk '/^diff .*\.texi/ {skip=0; print; next} /^diff / {skip=1; next} skip==0' \
         | grep -v -E '^(diff|index)'
 
---- a/src/gcc/ada/gnat_rm.texi
-+++ b/src/gcc/ada/gnat_rm.texi
-@@ -56,9 +56,9 @@ AdaCore
- Permission is granted to copy, distribute and/or modify this document
- under the terms of the GNU Free Documentation License, Version 1.3 or
- any later version published by the Free Software Foundation; with no
--Invariant Sections, with the Front-Cover Texts being “GNAT Reference
--Manual”, and with no Back-Cover Texts.  A copy of the license is
--included in the section entitled @ref{1,,GNU Free Documentation License}.
-+Invariant Sections, with no Front-Cover Texts, and with no Back-Cover
-+Texts.  A copy of the license is included in the section entitled
-+@ref{1,,GNU Free Documentation License}.
- 
- @menu
- * About This Guide:: 
---- a/src/gcc/ada/gnat_ugn.texi
-+++ b/src/gcc/ada/gnat_ugn.texi
-@@ -56,10 +56,9 @@ AdaCore
- Permission is granted to copy, distribute and/or modify this document
- under the terms of the GNU Free Documentation License, Version 1.3 or
- any later version published by the Free Software Foundation; with no
--Invariant Sections, with the Front-Cover Texts being
--“GNAT User’s Guide for Native Platforms”,
--and with no Back-Cover Texts.  A copy of the license is
--included in the section entitled @ref{1,,GNU Free Documentation License}.
-+Invariant Sections, with no Front-Cover Texts, and with no Back-Cover
-+Texts.  A copy of the license is included in the section entitled
-+@ref{1,,GNU Free Documentation License}.
- 
- @menu
- * About This Guide:: 
 --- a/src/gcc/doc/extend.texi
 +++ b/src/gcc/doc/extend.texi
 @@ -3357,7 +3357,7 @@ int pclose (FILE*);
@@ -56,25 +25,6 @@ LANG=C git diff --no-renames --src-prefix=a/src/ --dst-prefix=b/src/ \
  applying to functions.
  
  An @dfn{attribute specifier} is of the form
-@@ -12802,6 +12802,7 @@ up''.
- All implicitly popped input registers must be closer to the top of
- the reg-stack than any input that is not implicitly popped.
- 
-+@item
- It is possible that if an input dies in an @code{asm}, the compiler might
- use the input register for an output reload.  Consider this example:
- 
-@@ -12850,6 +12851,10 @@ Some @code{asm} statements may need extra stack space for internal
- calculations.  This can be guaranteed by clobbering stack registers
- unrelated to the inputs and outputs.
- 
-+@item
-+Each operand must occupy a single register.  Operands that need
-+more, such as complex values, which take two, are not supported.
-+
- @end enumerate
- 
- This @code{asm}
 --- a/src/gcc/doc/gm2.texi
 +++ b/src/gcc/doc/gm2.texi
 @@ -230,8 +230,8 @@ such as the AVR and the ARM).
@@ -497,20 +447,6 @@ LANG=C git diff --no-renames --src-prefix=a/src/ --dst-prefix=b/src/ \
              ? fma (op2[i], op3[i], op4[i])
              : op5[i]);
  @end smallexample
---- a/src/gcc/doc/params.texi
-+++ b/src/gcc/doc/params.texi
-@@ -1867,6 +1867,11 @@ the value as unknown.
- The maximum number of infeasible edges to reject before declaring
- a diagnostic as infeasible.
- 
-+@paindex analyzer-max-macro-alias-depth
-+@item analyzer-max-macro-alias-depth
-+The maximum number of macro aliases to follow when resolving named constants
-+in the analyzer.
-+
- @paindex gimple-fe-computed-hot-bb-threshold
- @item gimple-fe-computed-hot-bb-threshold
- The number of executions of a basic block that is considered hot.
 --- a/src/gcc/doc/riscv-mcpu.texi
 +++ b/src/gcc/doc/riscv-mcpu.texi
 @@ -64,6 +64,8 @@ by particular CPU name. Permissible values for this option are:

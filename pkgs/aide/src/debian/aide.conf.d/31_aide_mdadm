@@ -1,0 +1,11 @@
+@@define MD_RAID_UUID [[:xdigit:]]{8}(:[[:xdigit:]]{8}){3}
+/@@{RUN}/mdadm/(monitor|autorebuild)\\.pid$ f VarFile
+/@@{RUN}/mdadm/m(ap|d[0-9]+-uevent)$ f VarInode
+/@@{RUN}/mdadm$ d VarDirInode
+!/run/systemd/units/invocation:mdcheck_continue\\.service$ l
+ /var/lib/systemd/timers/stamp-(mdcheck_continue|mdmonitor-oneshot)\\.timer$ VarFile
+/var/lib/mdcheck$ d VarDir
+# TODO: define @{PID} and use here
+!/var/lib/mdcheck/.md-check-@@{BITS_32_D}$
+!/var/lib/mdcheck/MD_UUID_@@{MD_RAID_UUID}$ f
+@@undef MD_RAID_UUID

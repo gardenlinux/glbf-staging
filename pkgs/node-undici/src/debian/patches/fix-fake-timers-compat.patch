@@ -1,0 +1,458 @@
+Description: Fix test compatibility with @sinonjs/fake-timers >= 13
+ Since @sinonjs/fake-timers 13, all supported timers are faked by
+ default (including process.nextTick and queueMicrotask), which breaks
+ Node.js networking in tests. Add explicit toFake lists to exclude
+ nextTick and queueMicrotask, matching the defaults of fake-timers 11.
+ Also replace deprecated 'apis' option with 'toFake'.
+Author: Yadd <yadd@debian.org>
+Forwarded: https://github.com/nodejs/undici/pull/4946
+Last-Update: 2026-03-31
+
+--- a/test/client-keep-alive.js
++++ b/test/client-keep-alive.js
+@@ -48,7 +48,9 @@
+ test('keep-alive header 0', async (t) => {
+   t = tspl(t, { plan: 2 })
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({
++    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl']
++  })
+   after(() => clock.uninstall())
+ 
+   const server = createServer((socket) => {
+@@ -214,7 +216,7 @@
+   t = tspl(t, { plan: 2 })
+ 
+   const clock = FakeTimers.install({
+-    apis: ['setTimeout']
++    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl']
+   })
+   after(() => clock.uninstall())
+ 
+@@ -256,7 +258,7 @@
+   t = tspl(t, { plan: 2 })
+ 
+   const clock = FakeTimers.install({
+-    apis: ['setTimeout']
++    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl']
+   })
+   after(() => clock.uninstall())
+ 
+@@ -299,7 +301,7 @@
+   t = tspl(t, { plan: 2 })
+ 
+   const clock = FakeTimers.install({
+-    apis: ['setTimeout']
++    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl']
+   })
+   after(() => clock.uninstall())
+ 
+--- a/test/client-reconnect.js
++++ b/test/client-reconnect.js
+@@ -12,7 +12,9 @@
+   t = tspl(t, { plan: 5 })
+ 
+   let n = 0
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({
++    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl']
++  })
+   after(() => clock.uninstall())
+ 
+   const orgTimers = { ...timers }
+--- a/test/client-timeout.js
++++ b/test/client-timeout.js
+@@ -109,7 +109,7 @@
+ test('start headers timeout after request body', async (t) => {
+   t = tspl(t, { plan: 2 })
+ 
+-  const clock = FakeTimers.install({ shouldClearNativeTimers: true })
++  const clock = FakeTimers.install({ shouldClearNativeTimers: true, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   after(() => clock.uninstall())
+ 
+   const orgTimers = { ...timers }
+@@ -167,7 +167,7 @@
+ test('start headers timeout after async iterator request body', async (t) => {
+   t = tspl(t, { plan: 1 })
+ 
+-  const clock = FakeTimers.install({ shouldClearNativeTimers: true })
++  const clock = FakeTimers.install({ shouldClearNativeTimers: true, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   after(() => clock.uninstall())
+ 
+   const orgTimers = { ...timers }
+--- a/test/socket-timeout.js
++++ b/test/socket-timeout.js
+@@ -64,7 +64,9 @@
+   t = tspl(t, { plan: 2 })
+ 
+   const server = createServer({ joinDuplicateHeaders: true })
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({
++    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl']
++  })
+   after(clock.uninstall.bind(clock))
+ 
+   server.once('request', (req, res) => {
+--- a/test/cache-interceptor/cache-store-test-utils.js
++++ b/test/cache-interceptor/cache-store-test-utils.js
+@@ -148,7 +148,7 @@
+     })
+ 
+     test('returns stale response before deleteAt', options, async () => {
+-      const clock = FakeTimers.install({
++      const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
+         shouldClearNativeTimers: true
+       })
+ 
+@@ -206,7 +206,7 @@
+     })
+ 
+     test('a stale request is overwritten', options, async () => {
+-      const clock = FakeTimers.install({
++      const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
+         shouldClearNativeTimers: true
+       })
+ 
+--- a/test/eventsource/eventsource-connect.js
++++ b/test/eventsource/eventsource-connect.js
+@@ -224,7 +224,7 @@
+   })
+ 
+   test('should try to connect again if server is unreachable', async (t) => {
+-    const clock = FakeTimers.install()
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+ 
+     after(() => clock.uninstall())
+     const reconnectionTime = defaultReconnectionTime
+@@ -257,7 +257,7 @@
+ 
+   test('should try to connect again if server is unreachable, configure reconnectionTime', async (t) => {
+     const reconnectionTime = 1000
+-    const clock = FakeTimers.install()
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     const domain = 'bad.n' + randomInt(1e10).toString(36) + '.proxy'
+--- a/test/eventsource/eventsource-message.js
++++ b/test/eventsource/eventsource-message.js
+@@ -202,7 +202,7 @@
+   })
+ 
+   test('Should not emit a custom type message if no data is provided', (t, done) => {
+-    const clock = FakeTimers.install()
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     t.plan(1)
+--- a/test/eventsource/eventsource-reconnect.js
++++ b/test/eventsource/eventsource-reconnect.js
+@@ -10,7 +10,7 @@
+   test('Should reconnect on connection closed by server', (t, done) => {
+     t.plan(1)
+ 
+-    const clock = FakeTimers.install()
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     const server = http.createServer({ joinDuplicateHeaders: true }, (req, res) => {
+@@ -43,7 +43,7 @@
+ 
+   test('Should reconnect on with reconnection timeout', (t, done) => {
+     t.plan(2)
+-    const clock = FakeTimers.install()
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     const server = http.createServer({ joinDuplicateHeaders: true }, (req, res) => {
+@@ -80,7 +80,7 @@
+ 
+   test('Should reconnect on with modified reconnection timeout', (t, done) => {
+     t.plan(3)
+-    const clock = FakeTimers.install()
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     const server = http.createServer({ joinDuplicateHeaders: true }, (req, res) => {
+@@ -223,7 +223,7 @@
+ 
+   test('Should reconnect and UTF-8 encode lastEventId', async (t) => {
+     t.plan(1)
+-    const clock = FakeTimers.install()
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     let requestCount = 0
+--- a/test/fetch/fetch-timeouts.js
++++ b/test/fetch/fetch-timeouts.js
+@@ -14,7 +14,7 @@
+ 
+   t.plan(1)
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   t.after(clock.uninstall.bind(clock))
+ 
+   const orgTimers = { ...timers }
+--- a/test/interceptors/cache-async-store.js
++++ b/test/interceptors/cache-async-store.js
+@@ -498,7 +498,7 @@
+   })
+ 
+   test('stale-while-revalidate 304 refreshes cache with async store', async () => {
+-    const clock = FakeTimers.install({ now: 1 })
++    const clock = FakeTimers.install({ now: 1, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     let count200 = 0
+@@ -643,7 +643,7 @@
+   })
+ 
+   test('stale-while-revalidate 200 refreshes cache with async store', async () => {
+-    const clock = FakeTimers.install({ now: 1 })
++    const clock = FakeTimers.install({ now: 1, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     let requestCount = 0
+@@ -697,7 +697,7 @@
+   })
+ 
+   test('null vary values are not sent in revalidation headers', async () => {
+-    const clock = FakeTimers.install({ now: 1 })
++    const clock = FakeTimers.install({ now: 1, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+     after(() => clock.uninstall())
+ 
+     let revalidationHeaders = null
+--- a/test/interceptors/cache-revalidate-stale.js
++++ b/test/interceptors/cache-revalidate-stale.js
+@@ -9,7 +9,7 @@
+ const { setTimeout } = require('node:timers/promises')
+ 
+ test('revalidates the request when the response is stale', async () => {
+-  const clock = FakeTimers.install({
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
+     now: 1
+   })
+   after(() => clock.uninstall())
+@@ -75,7 +75,7 @@
+   }
+ 
+   async function revalidateTest (useEtag = false) {
+-    const clock = FakeTimers.install({
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
+       now: 1
+     })
+     after(() => clock.uninstall())
+--- a/test/interceptors/cache.js
++++ b/test/interceptors/cache.js
+@@ -868,8 +868,8 @@
+   })
+ 
+   test('expires caching', async () => {
+-    const clock = FakeTimers.install({
+-      toFake: ['Date']
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
++      shouldClearNativeTimers: true
+     })
+ 
+     let requestsToOrigin = 0
+@@ -945,8 +945,8 @@
+   })
+ 
+   test('expires caching with Etag', async () => {
+-    const clock = FakeTimers.install({
+-      toFake: ['Date']
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
++      shouldClearNativeTimers: true
+     })
+ 
+     let requestsToOrigin = 0
+@@ -1023,8 +1023,8 @@
+   })
+ 
+   test('max-age caching', async () => {
+-    const clock = FakeTimers.install({
+-      toFake: ['Date']
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
++      shouldClearNativeTimers: true
+     })
+ 
+     let requestsToOrigin = 0
+@@ -1087,8 +1087,8 @@
+   })
+ 
+   test('vary headers are present in revalidation request', async () => {
+-    const clock = FakeTimers.install({
+-      toFake: ['Date']
++    const clock = FakeTimers.install({ toFake: ['Date'],
++      shouldClearNativeTimers: true
+     })
+ 
+     let requestsToOrigin = 0
+@@ -2280,8 +2280,8 @@
+   })
+ 
+   test('stale-if-error (response)', async () => {
+-    const clock = FakeTimers.install({
+-      toFake: ['Date']
++    const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
++      shouldClearNativeTimers: true
+     })
+ 
+     let requestsToOrigin = 0
+@@ -2362,8 +2362,8 @@
+ 
+   describe('Client-side directives', () => {
+     test('max-age', async () => {
+-      const clock = FakeTimers.install({
+-        toFake: ['Date']
++      const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'],
++        shouldClearNativeTimers: true
+       })
+ 
+       let requestsToOrigin = 0
+@@ -2591,8 +2591,8 @@
+     })
+ 
+     test('max-stale', async () => {
+-      const clock = FakeTimers.install({
+-        toFake: ['Date']
++      const clock = FakeTimers.install({ toFake: ['Date'],
++        shouldClearNativeTimers: true
+       })
+ 
+       let requestsToOrigin = 0
+@@ -2844,8 +2844,8 @@
+     })
+ 
+     test('min-fresh', async () => {
+-      const clock = FakeTimers.install({
+-        toFake: ['Date']
++      const clock = FakeTimers.install({ toFake: ['Date'],
++        shouldClearNativeTimers: true
+       })
+ 
+       let requestsToOrigin = 0
+@@ -3164,8 +3164,8 @@
+     })
+ 
+     test('stale-if-error', async () => {
+-      const clock = FakeTimers.install({
+-        toFake: ['Date']
++      const clock = FakeTimers.install({ toFake: ['Date'],
++        shouldClearNativeTimers: true
+       })
+ 
+       let requestsToOrigin = 0
+@@ -4058,7 +4058,7 @@
+ 
+   describe('determineDeleteAt', () => {
+     test('max-age response has deleteAt proportional to freshness lifetime, not 1 year', async () => {
+-      const clock = FakeTimers.install({ now: 1000, toFake: ['Date'] })
++      const clock = FakeTimers.install({ now: 1000, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'], now: 1000 })
+       after(() => clock.uninstall())
+ 
+       const store = new MemoryCacheStore()
+@@ -4094,7 +4094,7 @@
+     })
+ 
+     test('sqlite store keeps short-lived entries past Date header precision loss so they can revalidate', { skip: runtimeFeatures.has('sqlite') === false }, async () => {
+-      const clock = FakeTimers.install({ now: 1000, toFake: ['Date'] })
++      const clock = FakeTimers.install({ now: 1000, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'], now: 1000 })
+       const store = new SqliteCacheStore()
+       let requestsToOrigin = 0
+       let revalidationHeaders
+@@ -4271,7 +4271,7 @@
+     })
+ 
+     test('immutable response has deleteAt of ~1 year', async () => {
+-      const clock = FakeTimers.install({ now: 1000, toFake: ['Date'] })
++      const clock = FakeTimers.install({ now: 1000, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'], now: 1000 })
+       after(() => clock.uninstall())
+ 
+       const store = new MemoryCacheStore()
+@@ -4307,7 +4307,7 @@
+     })
+ 
+     test('stale-while-revalidate extends deleteAt beyond staleAt', async () => {
+-      const clock = FakeTimers.install({ now: 1000, toFake: ['Date'] })
++      const clock = FakeTimers.install({ now: 1000, toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'], now: 1000 })
+       after(() => clock.uninstall())
+ 
+       const store = new MemoryCacheStore()
+--- a/test/interceptors/dns.js
++++ b/test/interceptors/dns.js
+@@ -684,7 +684,7 @@
+ test('Should we handle TTL (4)', async t => {
+   t = tspl(t, { plan: 10 })
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   let counter = 0
+   let lookupCounter = 0
+   const server = createServer({ joinDuplicateHeaders: true })
+@@ -787,7 +787,7 @@
+ test('Should we handle TTL (6)', { skip: !ipv6Available }, async t => {
+   t = tspl(t, { plan: 10 })
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   let counter = 0
+   let lookupCounter = 0
+   const server = createServer({ joinDuplicateHeaders: true })
+@@ -892,7 +892,7 @@
+ test('Should set lowest TTL between resolved and option maxTTL', async t => {
+   t = tspl(t, { plan: 9 })
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   let lookupCounter = 0
+   const server = createServer({ joinDuplicateHeaders: true })
+   const requestOptions = {
+@@ -1268,7 +1268,7 @@
+ test('Should handle single family resolved (dual stack)', async t => {
+   t = tspl(t, { plan: 7 })
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   let counter = 0
+   let lookupCounter = 0
+   const server = createServer({ joinDuplicateHeaders: true })
+@@ -1359,7 +1359,7 @@
+ test('Should prefer affinity (dual stack - 4)', async t => {
+   t = tspl(t, { plan: 10 })
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   let counter = 0
+   let lookupCounter = 0
+   const server = createServer({ joinDuplicateHeaders: true })
+@@ -1461,7 +1461,7 @@
+ test('Should prefer affinity (dual stack - 6)', async t => {
+   t = tspl(t, { plan: 10 })
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   let counter = 0
+   let lookupCounter = 0
+   const server = createServer({ joinDuplicateHeaders: true })
+@@ -2401,7 +2401,7 @@
+ test('Should not fail over to a TTL-expired address (dual stack)', async t => {
+   t = tspl(t, { plan: 4 })
+ 
+-  const clock = FakeTimers.install()
++  const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+   const attempts = []
+   const server = createServer({ joinDuplicateHeaders: true })
+ 
+--- a/test/timers.js
++++ b/test/timers.js
+@@ -4,7 +4,7 @@
+ const { describe, test } = require('node:test')
+ const FakeTimers = require('@sinonjs/fake-timers')
+ 
+-const clock = FakeTimers.install()
++const clock = FakeTimers.install({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'Date', 'hrtime', 'performance', 'Intl'] })
+ 
+ const timers = require('../lib/util/timers')
+ const { eventLoopBlocker } = require('./utils/event-loop-blocker')
