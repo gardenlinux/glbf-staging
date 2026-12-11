@@ -1,0 +1,13 @@
+{
+  "arches": ["amd64", "arm64"],
+  "labels": [
+    { "match": "debian-pkg-build:linux:*", "label": "large" }
+  ],
+  "runners": [
+    { "id": "amd64", "arch": "amd64", "runs_on": "ubuntu-latest" },
+    { "id": "arm64", "arch": "arm64", "runs_on": "ubuntu-26.04-arm" },
+    { "id": "amd64-large", "arch": "amd64", "label": "large", "runs_on": "ubuntu-latest-8core", "max": 2 },
+    { "id": "arm64-large", "arch": "arm64", "label": "large", "runs_on": "ubuntu-latest-arm-8core", "max": 2 }
+  ],
+  "matrix_limit": 256
+}

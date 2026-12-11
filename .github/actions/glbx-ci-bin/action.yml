@@ -1,0 +1,23 @@
+name: Install glbx-ci binaries
+description: >-
+  Download the run-scoped glbx-ci-bin-<arch> artifact (built by
+  build-glbx-ci.yml) into /usr/local/bin, so subsequent steps invoke the
+  glbx-ci-* commands as native commands on PATH.
+inputs:
+  arch:
+    description: Which architecture's binaries to install (selects the glbx-ci-bin-<arch> artifact).
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Fetch the glbx-ci binaries
+      uses: actions/download-artifact@v7
+      with:
+        name: glbx-ci-bin-${{ inputs.arch }}
+        path: /tmp/glbx-ci-bin
+    - name: Install the binaries on PATH
+      shell: bash
+      run: |
+        for f in /tmp/glbx-ci-bin/glbx-ci-*; do
+          sudo install -m 0755 "$f" "/usr/local/bin/$(basename "$f")"
+        done

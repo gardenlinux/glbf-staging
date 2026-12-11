@@ -1,14 +1,14 @@
 name: restore-inputs
 
 # Reusable: fetch the recorded inputs (source archives and tooling .debs) and
-# mirror them to ghcr once, so the node jobs pull them from the shared cache
-# rather than re-fetching per node. The warm path is a near no-op (HEADs only).
+# mirror them to ghcr once, so the workers pull them from the shared cache
+# rather than re-fetching per target. The warm path is a near no-op (HEADs only).
 #
 # This is a single arch-neutral job: restore-cache and publish only move bytes
 # keyed by arch (fetch + mirror), they never run target-architecture code, so one
 # x86 runner handles every arch by looping. glbx is pure Go, so the amd64 binary
 # drives the loop regardless of the target arch it is keying inputs for. Only the
-# per-node image build (build-node.yml) runs native code and must match its
+# per-target build (glbx-ci-workers.yml) runs native code and must match its
 # runner's architecture.
 on:
   workflow_call:

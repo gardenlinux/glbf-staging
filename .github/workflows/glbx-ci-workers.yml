@@ -1,0 +1,118 @@
+name: glbx-ci-workers
+
+# Reusable: one statically defined matrix of glbx-ci workers of one runner type
+# (architecture, label). Only the matrix size is dynamic: setup computes it from
+# the residual graph's structural parallelism for this type. Each matrix job is
+# one worker process that registers with the run's rendezvous session and
+# executes whatever targets the scheduler assigns it (build, reproducibility
+# rebuild, publish), one at a time, until it is retired or the run ends.
+#
+# Ordinary build failures never fail a worker job; a worker job fails only on an
+# infrastructure/process failure (e.g. the worker was declared lost, or the
+# session vanished during an assignment).
+on:
+  workflow_call:
+    inputs:
+      runner-type:
+        description: Runner type ID from .github/glbx-ci.json (for display).
+        required: true
+        type: string
+      arch:
+        required: true
+        type: string
+      label:
+        default: ""
+        type: string
+      runs-on:
+        description: JSON runs-on value (a label string, list or group object).
+        required: true
+        type: string
+      matrix:
+        description: JSON array of worker indices.
+        required: true
+        type: string
+      run-id:
+        required: true
+        type: string
+      run-attempt:
+        required: true
+        type: string
+      rdzv-url:
+        required: true
+        type: string
+      id-seed-override:
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+  actions: read
+
+env:
+  GLBX_REGISTRY: ghcr.io/${{ github.repository }}/objstore
+  GLBX_REGISTRY_USER: ${{ github.actor }}
+  GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # Publish SBOMs under the Garden Linux namespace rather than the local default
+  # ("localhost"). This scopes the SBOM object-store map keys and the public
+  # sbom-<manifest> closure tags, and is folded into every SBOM element ID.
+  GLBX_SBOM_NAMESPACE: gardenlinux.io
+  # Empty leaves the committed identity seed in force; glbx reads an empty
+  # GLBX_ID_SEED_OVERRIDE as no override. A non-empty value reseeds every
+  # identity, forcing a full rebuild of both the build and the reproducibility
+  # check.
+  GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override }}
+  # Enable out-of-container signing diagnostics on both the host signing service
+  # and the in-container forwarding module, to trace a module-signing failure.
+  GLBX_SIGN_DEBUG: "1"
+
+jobs:
+  worker:
+    name: worker ${{ inputs.runner-type }} ${{ matrix.worker }}
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: ${{ fromJSON(inputs.matrix) }}
+    steps:
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Check out the config repo
+        uses: actions/checkout@v5
+      - uses: ./.github/actions/glbx-bin
+        with:
+          arch: ${{ inputs.arch }}
+      - uses: ./.github/actions/glbx-ci-bin
+        with:
+          arch: ${{ inputs.arch }}
+      - name: Reject partial reruns
+        # "Re-run failed jobs" would start this job in a new run attempt while
+        # setup and the scheduler of the old attempt are not rerun; that run's
+        # session no longer exists and must not be resurrected.
+        run: glbx-ci-gha check-attempt --expected "${{ inputs.run-attempt }}"
+      - name: Log in to the rendezvous service
+        run: >
+          glbx-ci-gha login --url "${{ inputs.rdzv-url }}" --run "${{ inputs.run-id }}"
+          --role worker --env GLBX_CI_RDZV_TOKEN
+      - name: Find this job's log URL for the viewer
+        id: job
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: glbx-ci-gha job-url
+      - name: Run the worker
+        # A worker that starts after the run already completed (queued late)
+        # finds no session and exits successfully; the attempt check above
+        # already rejected invalid partial reruns.
+        run: >
+          glbx-ci-worker
+          --rdzv "${{ inputs.rdzv-url }}"
+          --run "${{ inputs.run-id }}"
+          --arch "${{ inputs.arch }}"
+          --label "${{ inputs.label }}"
+          --id "${{ inputs.runner-type }}-${{ matrix.worker }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          --job-url "${{ steps.job.outputs.job-url }}"
+          --work-dir "$RUNNER_TEMP/glbx-ci-worker"
+          --min-free 8GiB
+          --missing-session-ok

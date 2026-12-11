@@ -21,43 +21,45 @@ staging-preparation step; nothing in it is authoritative, non-regenerable state.
 ## The build pipeline
 
 `.github/workflows/build.yml` builds the whole artifact graph on GitHub-hosted
-runners: **one graph node per job**. Each job builds exactly its one node with
-recursion inhibited — every dependency must already be a cache hit — and then
-publishes that node to `ghcr.io/<owner>/<repo>/objstore`, the shared
-content-addressed cache that is the only channel between jobs. Graph edges become
-job `needs:`.
+runners with [glbx-ci](https://github.com/gardenlinux/glbx-ci), a distributed
+coordinator for glbx. Every target is still built exactly as before — one node
+at a time with recursion inhibited, every dependency already a cache hit, then
+published to `ghcr.io/<owner>/<repo>/objstore`, the shared content-addressed
+cache that is the only channel between machines — but targets are no longer
+jobs. A small, static set of jobs runs the build:
 
-The workflow is generated, not hand-written. The pipeline
+| Job | Does |
+| --- | --- |
+| `build-glbx`, `build-glbx-ci` | compile glbx (from `glbx-ref`, inside glbx's devcontainer) and the glbx-ci binaries (from `glbx-ci-ref`) for both arches, cached by commit |
+| `restore-inputs` | mirror the recorded inputs (source archives, tooling .debs) to the registry once |
+| `setup` | evaluates the graph for every arch against the registry (`glbx graph --check-built`), writes the plan, sizes one worker matrix per runner type, and creates the run's session on the rendezvous service |
+| `scheduler` | owns the run: assigns targets to workers as their dependencies complete, preferring workers whose local cache already holds the inputs; publishes the live view; writes the result |
+| `workers-<type>` | one matrix per runner type of `.github/glbx-ci.json`; each worker takes assignments one at a time: `glbx build`, publish, reproducibility rebuild (`--check-reproducible`), then the alias publish that makes the target visible |
+| `report` | turns the result into the run's status and step summary |
 
-    pkgs/ --(glbx graph)--> graph --(jq)--> build.yml
+Adding or removing packages never touches the workflow: the graph is evaluated
+at run time. Already-built targets are skipped by setup, and a failed target
+blocks only its dependents — everything else still builds.
 
-runs end to end in `.github/generate-workflow.sh` (requires `glbx`, its sandbox
-stub, and `jq`): glbx reads the sources and emits the deterministic graph, jq
-turns it into one job per node. Nothing in between is stored — `build.yml` is the
-only committed derived artefact. Regenerate with:
+`.github/glbx-ci.json` configures the substrate: the arches, hard worker labels
+(`labels`: the first matching key pattern wins; `debian-pkg-build:linux:*` needs
+a `large` runner), and the runner types (`runners`: arch, label, `runs_on`, and
+an optional `max` matrix size). Each runner type needs a matching
+`workers-<id>` job in `build.yml`. Setup sizes each matrix to the maximum number
+of targets of that type that could ever build concurrently (the graph's widest
+antichain), capped by `max` and the GitHub matrix limit; a type with nothing to
+build is skipped.
 
-    GLBX=path/to/glbx STUB=path/to/exec_env_stub .github/generate-workflow.sh
+The live view (graph, per-target state and logs) is served by the glbx-ci
+frontend; the run summary links to it. Two repository variables point at the
+services: `GLBX_CI_RDZV_URL` (rendezvous) and `GLBX_CI_UI_URL` (frontend). Jobs
+authenticate with their GitHub OIDC identity, so no secret is configured here.
 
-A run's first job (`build-glbx`) compiles glbx from a chosen ref
-(`glbx-ref` dispatch input, default `main`) and shares the binaries as run-scoped
-artifacts; it builds **inside glbx's own devcontainer** (`.devcontainer`, via
-rootless podman, mirroring glbx's own CI) so the build-time toolchain is the
-pinned, well-defined set the devcontainer ships rather than whatever the runner
-happens to have. Downstream jobs install those binaries onto `PATH`
-(`.github/actions/glbx-bin` drops them in `/usr/local/bin`) and run glbx directly
-on the host — no container layer — needing only an unprivileged-user-namespace
-sysctl for glbx's own sandbox. The run then **gates** on the graph: `check-graph`
-regenerates `build.yml` from the current sources and fails if it differs from the
-committed copy. So a stale committed workflow can never silently build the wrong
-thing — adding or removing a package means regenerating and committing `build.yml`.
-
-All build logic lives in hand-authored **reusable workflows**
-(`.github/workflows/{build-glbx,check-graph,restore-inputs,plan,build-node}.yml`);
-the generated `build.yml` is thin, one caller job per node that `uses:`
-`build-node.yml` and carries only the node's `needs:` edges and the already-built
-skip guard — the structural wiring `check-graph` validates. Editing the per-node
-build logic is a one-file edit; regeneration only re-runs when the graph *shape*
-changes.
+To re-run a build use **Re-run all jobs**; "Re-run failed jobs" is rejected (the
+old run's coordinator is gone). Downstream jobs install the binaries onto `PATH`
+(`.github/actions/glbx-bin`, `.github/actions/glbx-ci-bin`) and run glbx
+directly on the host, needing only an unprivileged-user-namespace sysctl for
+glbx's own sandbox.
 
 ## The update pipeline
 

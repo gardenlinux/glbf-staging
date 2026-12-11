@@ -3,8 +3,8 @@ name: build-glbx
 # Reusable: compile glbx and the sandbox stub from a glbx ref for every shipped
 # architecture and share each pair of binaries with the jobs that need them as
 # run-scoped artifacts (glbx-bin-amd64, glbx-bin-arm64). glbx is pure Go, so one
-# runner cross-compiles both arches via `make cross`; only the native per-node
-# image build runs on its own architecture (handled by the node runner map).
+# runner cross-compiles both arches via `make cross`; only the native per-target
+# build runs on its own architecture (a worker of that arch, see glbx-ci.json).
 #
 # The build happens inside glbx's own devcontainer (.devcontainer/Containerfile)
 # via rootless podman, mirroring how glbx's own CI builds it — so the build-time
@@ -80,13 +80,13 @@ jobs:
           -v "$GITHUB_WORKSPACE:/home/dev/workspace"
           -w /home/dev/workspace
           glbx-dev make cross
-      - name: Share the amd64 binaries with the node jobs
+      - name: Share the amd64 binaries with the downstream jobs
         uses: actions/upload-artifact@v6
         with:
           name: glbx-bin-amd64
           path: bin-amd64/
           retention-days: 1
-      - name: Share the arm64 binaries with the node jobs
+      - name: Share the arm64 binaries with the downstream jobs
         uses: actions/upload-artifact@v6
         with:
           name: glbx-bin-arm64

@@ -1,0 +1,58 @@
+name: build-glbx-ci
+
+# Reusable: compile the glbx-ci coordination binaries (glbx-ci-gha,
+# glbx-ci-scheduler, glbx-ci-worker, …) from a glbx-ci ref for every runner
+# architecture and share them as run-scoped artifacts (glbx-ci-bin-amd64,
+# glbx-ci-bin-arm64). glbx-ci is pure Go (standard library only, no cgo), so one
+# runner cross-compiles both arches. Like build-glbx.yml, the binaries are cached
+# keyed by the exact commit the ref resolves to.
+on:
+  workflow_call:
+    inputs:
+      glbx-ci-ref:
+        description: glbx-ci ref (branch, tag, or full SHA) to build the coordinator from
+        default: main
+        type: string
+
+jobs:
+  build-glbx-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out glbx-ci
+        uses: actions/checkout@v5
+        with:
+          repository: gardenlinux/glbx-ci
+          ref: ${{ inputs.glbx-ci-ref || 'main' }}
+      - name: Resolve the glbx-ci commit for the cache key
+        id: rev
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Restore cached glbx-ci binaries
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: dist
+          key: glbx-ci-build@${{ steps.rev.outputs.sha }}
+      - name: Set up Go
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Test and cross-compile
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          go vet ./...
+          go test ./...
+          make cross VERSION="${{ steps.rev.outputs.sha }}"
+      - name: Share the amd64 binaries
+        uses: actions/upload-artifact@v6
+        with:
+          name: glbx-ci-bin-amd64
+          path: dist/amd64/
+          retention-days: 1
+      - name: Share the arm64 binaries
+        uses: actions/upload-artifact@v6
+        with:
+          name: glbx-ci-bin-arm64
+          path: dist/arm64/
+          retention-days: 1
