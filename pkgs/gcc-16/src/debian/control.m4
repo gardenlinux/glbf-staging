@@ -96,8 +96,8 @@ Homepage: https://gdcproject.org/
 ', `dnl
 Homepage: https://gcc.gnu.org/
 ')dnl SRCNAME
-Vcs-Browser: https://salsa.debian.org/toolchain-team/gcc
-Vcs-Git: https://salsa.debian.org/toolchain-team/gcc.git
+Vcs-Browser: https://salsa.debian.org/toolchain-team/gcc/tree/gcc-16-debian
+Vcs-Git: https://salsa.debian.org/toolchain-team/gcc.git -b gcc-16-debian
 XS-Testsuite: autopkgtest
 Rules-Requires-Root: binary-targets
 
