@@ -1,0 +1,45 @@
+name: gs-apparmor-probe
+# Diagnostic only (no glbx, no real build). Reproduces the vim debian/rules ghostscript
+# call that fails in glbx-ci ("Could not open the file debian/tmplogo.ps") inside
+# namespaces set up like glbx, and collects AppArmor / kernel evidence.
+on:
+  push:
+    branches: [probe/gs-apparmor]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: probe ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # ubuntu-latest = what the glbx-ci amd64 workers use (vim failed there, kernel 7.0.0-*-azure)
+        runner: [ubuntu-latest, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run probe
+        run: bash probe/probe.sh 2>&1 | tee "$RUNNER_TEMP/probe-${{ matrix.runner }}.log"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## ${{ matrix.runner }}: $(uname -r)"
+            echo '```'
+            grep -E '^RESULT|gs process label|host gs label|restrict_unprivileged|apparmor=|DENIED|FETCH FAIL|MOUNT FAIL' "$RUNNER_TEMP/probe-${{ matrix.runner }}.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload full log
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: probe-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/probe-${{ matrix.runner }}.log
+            ${{ runner.temp }}/gsprobe/strace.log
+            ${{ runner.temp }}/gsprobe/strace-run.out
+          if-no-files-found: warn
