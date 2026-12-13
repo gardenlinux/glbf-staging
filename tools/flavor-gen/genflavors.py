@@ -163,6 +163,14 @@ def main():
             f.write("packages:\n")
             for sb in sorted(pair_arches):
                 f.write(f"  - {qualified(sb, pair_arches[sb])}\n")
+        # Shared per-instance-state cleanup (ssh host keys, machine-id, nvme/iscsi ids,
+        # install logs ...) for reproducible flavor rootfs. Containers have no shell to
+        # run conf.d scripts, so they get none.
+        link = f"{STAGING}/rootfs-{cn}.conf.d"
+        if os.path.islink(link):
+            os.unlink(link)
+        if not is_container:
+            os.symlink("rootfs-flavor.conf.d", link)
         print(f"  {cn}: " + ", ".join(f"{a} {len(v['have'])}/{len(v['pkgs'])}" for a, v in per_arch.items())
               + f" feature + {len(base)} base  -> rootfs-{cn}.yml")
     json.dump(coverage, open(COVERAGE, "w"), indent=1)
