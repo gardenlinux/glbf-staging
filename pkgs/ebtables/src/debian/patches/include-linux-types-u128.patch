@@ -1,0 +1,22 @@
+Description: bundled linux/types.h: define __s128/__u128
+ The bundled copy of <linux/types.h> shadows the system uapi header but
+ predates the 128-bit types. On arm64, <asm/sigcontext.h> (reached via
+ <signal.h>/<sys/wait.h>) uses __u128 since Linux 6.x uapi, so the build fails
+ with "unknown type name '__u128'". Mirror the upstream kernel definition.
+ No effect where __int128 is unavailable or unused.
+Forwarded: no
+
+--- a/include/linux/types.h
++++ b/include/linux/types.h
+@@ -7,6 +7,11 @@
+ 
+ #include <linux/posix_types.h>
+ 
++#ifdef __SIZEOF_INT128__
++typedef __signed__ __int128 __s128 __attribute__((aligned(16)));
++typedef unsigned __int128 __u128 __attribute__((aligned(16)));
++#endif
++
+ 
+ /*
+  * Below are truly Linux-specific types that should never collide with
