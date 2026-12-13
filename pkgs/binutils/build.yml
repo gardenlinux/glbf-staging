@@ -1,7 +1,8 @@
 pkg_type: debian
 # nocross/nogold/nomult/nohppa DEB_BUILD_OPTIONS drop the 40+ cross-arch binutils
-# stanzas, gold linker, multiarch, and hppa64 — we only need the native amd64
-# assembler/linker/objdump toolchain (binutils + binutils-x86-64-linux-gnu).
+# stanzas, gold linker, multiarch, and hppa64 — we only need the native
+# assembler/linker/objdump toolchain (binutils + binutils-<native triplet>:
+# binutils-x86-64-linux-gnu on amd64, binutils-aarch64-linux-gnu on arm64).
 build_profiles: [nocheck, nodoc]
 build_options: [nocheck, nodoc, nocross, nogold, nomult, nohppa]
 runtime_depends:
@@ -39,9 +40,22 @@ runtime_depends:
     - libzstd:libzstd1
     - jansson:libjansson4
     - glibc:libc6
+  binutils-aarch64-linux-gnu:
+    - binutils:binutils-common
+    - binutils:libbinutils
+    - binutils:libctf0
+    - binutils:libctf-nobfd0
+    - binutils:libsframe3
+    - binutils:libgprofng0
+    - gcc-16:libstdc++6
+    - zlib:zlib1g
+    - libzstd:libzstd1
+    - jansson:libjansson4
+    - glibc:libc6
   binutils:
     - binutils:binutils-common
     - binutils:libbinutils
-    - binutils:binutils-x86-64-linux-gnu
+    - binutils:binutils-x86-64-linux-gnu [amd64]
+    - binutils:binutils-aarch64-linux-gnu [arm64]
     - gcc-16:libstdc++6
     - glibc:libc6

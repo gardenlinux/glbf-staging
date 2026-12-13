@@ -1,9 +1,11 @@
 # Auto-generated: GL flavor baremetal-capi (target=baremetal, features=('capi',))
-# GL wants 76 feature pkgs; we ship 74, drop 2.
+# amd64: GL wants 76 feature pkgs; we ship 74, drop 2.
+# arm64: GL wants 74 feature pkgs; we ship 72, drop 2.
 # Plus the debootstrap base skeleton (18 essential pairs).
-# DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);
+# DISCLAIMER: metal flavor — GL asks linux-image-<arch> (metal kernel);
 # we substitute the versioned CLOUD kernel we build for all images.
-# Dropped (not yet built): garden-repo-manager, ignition-legacy
+# Dropped on amd64 (not yet built): garden-repo-manager, ignition-legacy
+# Dropped on arm64 (not yet built): garden-repo-manager, ignition-legacy
 packages:
   - adduser:adduser
   - apparmor:apparmor
@@ -42,7 +44,8 @@ packages:
   - ipvsadm:ipvsadm
   - kexec-tools:kexec-tools
   - less:less
-  - linux:linux-image-7.3+unreleased-cloud-%ARCH%
+  - linux:linux-image-7.3+unreleased-cloud-amd64 [amd64]
+  - linux:linux-image-7.3+unreleased-cloud-arm64 [arm64]
   - lsb-release-minimal:lsb-release
   - lvm2:lvm2
   - mawk:mawk
@@ -67,8 +70,8 @@ packages:
   - sos:sos
   - sshguard:sshguard
   - sudo:sudo
-  - syslinux:syslinux
-  - syslinux:syslinux-common
+  - syslinux:syslinux [amd64]
+  - syslinux:syslinux-common [amd64]
   - sysstat:sysstat
   - systemd-cron:systemd-cron
   - systemd:libnss-resolve

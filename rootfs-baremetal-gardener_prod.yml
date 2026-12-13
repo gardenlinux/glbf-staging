@@ -1,9 +1,11 @@
 # Auto-generated: GL flavor baremetal-gardener_prod (target=baremetal, features=('gardener', '_prod'))
-# GL wants 83 feature pkgs; we ship 81, drop 2.
+# amd64: GL wants 83 feature pkgs; we ship 81, drop 2.
+# arm64: GL wants 81 feature pkgs; we ship 79, drop 2.
 # Plus the debootstrap base skeleton (18 essential pairs).
-# DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);
+# DISCLAIMER: metal flavor — GL asks linux-image-<arch> (metal kernel);
 # we substitute the versioned CLOUD kernel we build for all images.
-# Dropped (not yet built): garden-repo-manager, python3-apt
+# Dropped on amd64 (not yet built): garden-repo-manager, python3-apt
+# Dropped on arm64 (not yet built): garden-repo-manager, python3-apt
 packages:
   - acl:acl
   - adduser:adduser
@@ -43,7 +45,8 @@ packages:
   - jq:jq
   - kexec-tools:kexec-tools
   - less:less
-  - linux:linux-image-7.3+unreleased-cloud-%ARCH%
+  - linux:linux-image-7.3+unreleased-cloud-amd64 [amd64]
+  - linux:linux-image-7.3+unreleased-cloud-arm64 [arm64]
   - logrotate:logrotate
   - lsb-release-minimal:lsb-release
   - lsscsi:lsscsi
@@ -74,8 +77,8 @@ packages:
   - sos:sos
   - sshguard:sshguard
   - sudo:sudo
-  - syslinux:syslinux
-  - syslinux:syslinux-common
+  - syslinux:syslinux [amd64]
+  - syslinux:syslinux-common [amd64]
   - sysstat:sysstat
   - systemd-cron:systemd-cron
   - systemd:libnss-resolve
