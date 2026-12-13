@@ -744,10 +744,16 @@ b/u-boot-sam460ex/u-boot.bin \
 	build-indep pre-install-indep install-indep binary-indep
 $(addprefix build-  , ${sysdata-components}): | b
 $(addprefix install-, ${sysdata-components}): | ${sysdataidir}
-# glbf: pkg.glbf.headless builds only the native x86 firmware (optionroms, qboot,
-# keymaps/misc, html); every other component needs a cross toolchain.
+# glbf: pkg.glbf.headless builds only the firmware the native compiler can
+# produce: on an x86 build machine the x86 optionroms and qboot plus keymaps/misc
+# and html, elsewhere just keymaps/misc and html (the x86 ROMs need an x86
+# compiler); every other component needs a cross toolchain.
 ifneq (,$(filter pkg.glbf.headless,$(DEB_BUILD_PROFILES)))
+ifneq (,$(filter amd64 i386,$(DEB_BUILD_ARCH)))
 sysdata-components := $(filter x86-optionrom qboot misc html,${sysdata-components})
+else
+sysdata-components := $(filter misc html,${sysdata-components})
+endif
 endif
 build-indep: $(addprefix build-, ${sysdata-components})
 pre-install-indep:
