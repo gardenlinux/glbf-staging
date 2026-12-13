@@ -368,7 +368,8 @@ packages:
   - binutils:libctf-nobfd0
   - binutils:libsframe3
   - binutils:libgprofng0
-  - binutils:binutils-x86-64-linux-gnu
+  - binutils:binutils-x86-64-linux-gnu [amd64]
+  - binutils:binutils-aarch64-linux-gnu [arm64]
   - binutils:binutils
 
   # dracut (initramfs generator — _legacy/metal/vhost) + linux-base (dracut dep).
@@ -441,11 +442,11 @@ packages:
 
   # syslinux bootloader (_iso/pxe flavors). bios-only build (efi32 target fails);
   # syslinux-efi dropped, mtools dep trimmed. Arch:all isolinux/syslinux-common/pxelinux.
-  - syslinux:syslinux-common
-  - syslinux:isolinux
-  - syslinux:pxelinux
-  - syslinux:syslinux
-  - syslinux:syslinux-utils
+  - syslinux:syslinux-common [amd64]
+  - syslinux:isolinux [amd64]
+  - syslinux:pxelinux [amd64]
+  - syslinux:syslinux [amd64]
+  - syslinux:syslinux-utils [amd64]
 
   # json-glib (JSON lib on GLib) — new runtime dep of swtpm state serialization.
   - json-glib:libjson-glib-1.0-common
@@ -511,15 +512,15 @@ packages:
   - pixman:libpixman-1-0
   - libslirp:libslirp0
   - device-tree-compiler:libfdt1
-  - seabios:seabios
-  - ipxe:ipxe-qemu-amd64
+  - seabios:seabios [amd64]
+  - ipxe:ipxe-qemu-amd64 [amd64]
   - qemu:qemu-system-data
   - qemu:qemu-system-common
-  - qemu:qemu-system-x86
-  - edk2:ovmf-generic
-  - edk2:ovmf-amdsev
-  - edk2:ovmf-inteltdx
-  - edk2:ovmf
+  - qemu:qemu-system-x86 [amd64]
+  - edk2:ovmf-generic [amd64]
+  - edk2:ovmf-amdsev [amd64]
+  - edk2:ovmf-inteltdx [amd64]
+  - edk2:ovmf [amd64]
 
   # dbus-user-session (per-user session bus; restored stanza trimmed by an earlier
   # session) + init-system-helpers (deb-systemd-helper; its hard dep).

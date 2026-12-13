@@ -1,18 +1,30 @@
 #!/usr/bin/env python3
 """Generate per-flavor rootfs-<cname>.yml files mirroring GL flavor package sets.
 
-For each distinct (target, featureset) amd64 build:true flavor in flavors.yaml:
-  - resolve features (glresolve), get GL pkg list
+For each distinct (target, featureset) build:true flavor in flavors.yaml, and for
+each of its architectures among ARCHES:
+  - resolve features (glresolve) for that arch, get GL pkg list
   - map each GL binary name -> source:binary we build (binmap.json)
-  - emit rootfs-<cname>.yml with the installable subset
-  - record coverage (have / dropped) per flavor into /tmp/flavor-coverage.json
+then emit rootfs-<cname>.yml with the installable subset: an entry shipped on
+every arch in ARCHES is written plain, one shipped on only some is written with
+a glbx architecture qualifier (`src:bin [amd64]`). A flavor GL builds on only
+some arches therefore has every entry qualified, and glbx does not create the
+variant on the others. Coverage (have / dropped, per arch) goes to
+flavor-coverage.json.
+
+Usage: GL_DIR=<gardenlinux checkout> genflavors.py   (run buildbinmap.py first)
 """
 import os, sys, json, subprocess, re
 
-GLDIR = "/home/admin/project-glbf-massive-pkg-extravaganza/gardenlinux"
-STAGING = "/home/admin/project-glbf-massive-pkg-extravaganza/glbf-staging"
-RESOLVE = "/tmp/glresolve.py"
-BINMAP = json.load(open("/tmp/binmap.json"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+GLDIR = os.environ.get("GL_DIR") or sys.exit("set GL_DIR to a gardenlinux checkout")
+STAGING = os.path.dirname(os.path.dirname(HERE))
+RESOLVE = os.path.join(HERE, "glresolve.py")
+BINMAP = json.load(open(os.path.join(HERE, "binmap.json")))
+COVERAGE = os.path.join(HERE, "flavor-coverage.json")
+
+# The architectures glbx builds every rootfs variant for.
+ARCHES = ["amd64", "arm64"]
 
 # Debootstrap-essential base skeleton. GL's `base` feature installs these via
 # debootstrap/bootstrap, NOT via pkg.include, so the resolver never emits them — but a
@@ -70,76 +82,91 @@ def cname(target, features):
         s += fl  # flag already has leading _
     return s
 
+def qualified(pair, arches):
+    """A rootfs entry for pair, qualified unless it ships on every arch."""
+    if set(arches) == set(ARCHES):
+        return pair
+    return f"{pair} [{' '.join(a for a in ARCHES if a in arches)}]"
+
 def main():
     targets = load_flavors(f"{GLDIR}/flavors.yaml")
     seen = {}
     for t in targets:
         for fl in t["flavors"]:
-            if not fl.get("build") or fl.get("arch") != "amd64":
+            if not fl.get("build") or fl.get("arch") not in ARCHES:
                 continue
-            key = (t["name"], tuple(fl["features"]))
-            if key in seen:
-                continue
-            seen[key] = True
-    print(f"distinct amd64 build flavors: {len(seen)}")
+            seen.setdefault((t["name"], tuple(fl["features"])), set()).add(fl["arch"])
+    print(f"distinct build flavors: {len(seen)}")
     coverage = {}
-    for (target, feats) in sorted(seen):
+    for (target, feats), flavor_arches in sorted(seen.items()):
         # `bare` targets have no feature dir (file-curated); skip entirely.
         if target == "bare":
             continue
         all_feats = [target] + list(feats)
         featarg = ",".join(all_feats)
-        # resolve pkgs
-        try:
-            out = subprocess.check_output(
-                ["python3", RESOLVE, f"{GLDIR}/features", featarg, "amd64", "pkgs"],
-                stderr=subprocess.STDOUT, text=True)
-        except subprocess.CalledProcessError as e:
-            print(f"  RESOLVE FAIL {target} {feats}: {e.output.strip().splitlines()[-1]}")
-            continue
-        pkgs = [p for p in out.splitlines() if p.strip()]
-        have, missing = [], []
-        for p in pkgs:
-            if p in BINMAP:
-                have.append(BINMAP[p])  # full source:binary pair
-            else:
-                missing.append(p)
         cn = cname(target, feats)
-        # kernel cheat: metal flavors ask for linux-image-amd64 but we substitute our
-        # cloud kernel (we build only the versioned cloud image for every flavor).
-        metal_cheat = "linux-image-amd64" in pkgs
-        # coverage is measured over GL-feature pkgs only (have/missing); the base
-        # skeleton is bootstrap-implicit and counted separately.
-        coverage[cn] = {"target": target, "features": list(feats),
-                        "total": len(pkgs), "have": sorted(set(have)),
-                        "missing": sorted(missing), "metal_kernel_cheat": metal_cheat}
-        # Final shipped set = debootstrap base skeleton + resolved GL-feature pairs.
         # Container (OCI) targets have NO debootstrap base — just the feature pkgs.
         is_container = (target == "container")
         base = [] if is_container else BASE_SKELETON
-        shipped = sorted(set(base) | set(have))
+        per_arch = {}  # arch -> {"pkgs", "have", "missing"}
+        for arch in [a for a in ARCHES if a in flavor_arches]:
+            try:
+                out = subprocess.check_output(
+                    ["python3", "-I", RESOLVE, f"{GLDIR}/features", featarg, arch, "pkgs"],
+                    stderr=subprocess.STDOUT, text=True)
+            except subprocess.CalledProcessError as e:
+                print(f"  RESOLVE FAIL {target} {feats} {arch}: {e.output.strip().splitlines()[-1]}")
+                continue
+            pkgs = [p for p in out.splitlines() if p.strip()]
+            have, missing = [], []
+            for p in pkgs:
+                if p in BINMAP:
+                    have.append(BINMAP[p])  # full source:binary pair
+                else:
+                    missing.append(p)
+            per_arch[arch] = {"pkgs": pkgs, "have": set(have), "missing": sorted(missing)}
+        if not per_arch:
+            continue
+        # kernel cheat: metal flavors ask for linux-image-<arch> but we substitute our
+        # cloud kernel (we build only the versioned cloud image for every flavor).
+        metal_cheat = any(f"linux-image-{a}" in v["pkgs"] for a, v in per_arch.items())
+        # coverage is measured over GL-feature pkgs only (have/missing); the base
+        # skeleton is bootstrap-implicit and counted separately.
+        coverage[cn] = {"target": target, "features": list(feats), "arches": {
+            a: {"total": len(v["pkgs"]), "have": sorted(v["have"]),
+                "missing": v["missing"], "metal_kernel_cheat": f"linux-image-{a}" in v["pkgs"]}
+            for a, v in per_arch.items()}}
+        # Final shipped set per arch = debootstrap base skeleton + resolved pairs.
+        shipped = {a: set(base) | v["have"] for a, v in per_arch.items()}
+        pair_arches = {}
+        for a, pairs in shipped.items():
+            for sb in pairs:
+                pair_arches.setdefault(sb, set()).add(a)
         # Skip empty manifests (e.g. bare `container` with 0 feature pkgs) — glbx
         # rejects empty rootfs-*.yml and it would break every build.
-        if not shipped:
+        if not pair_arches:
             print(f"  {cn}: 0 pkgs — skipped (no manifest)")
             continue
         # write rootfs file
         fn = f"{STAGING}/rootfs-{cn}.yml"
         with open(fn, "w") as f:
             f.write(f"# Auto-generated: GL flavor {cn} (target={target}, features={feats})\n")
-            f.write(f"# GL wants {len(pkgs)} feature pkgs; we ship {len(set(have))}, drop {len(missing)}.\n")
+            for a, v in per_arch.items():
+                f.write(f"# {a}: GL wants {len(v['pkgs'])} feature pkgs; we ship {len(v['have'])}, drop {len(v['missing'])}.\n")
             if base:
                 f.write(f"# Plus the debootstrap base skeleton ({len(base)} essential pairs).\n")
             if metal_cheat:
-                f.write("# DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);\n")
+                f.write("# DISCLAIMER: metal flavor — GL asks linux-image-<arch> (metal kernel);\n")
                 f.write("# we substitute the versioned CLOUD kernel we build for all images.\n")
-            f.write(f"# Dropped (not yet built): {', '.join(missing)}\n")
+            for a, v in per_arch.items():
+                f.write(f"# Dropped on {a} (not yet built): {', '.join(v['missing'])}\n")
             f.write("packages:\n")
-            for sb in shipped:
-                f.write(f"  - {sb}\n")
-        print(f"  {cn}: {len(set(have))}/{len(pkgs)} feature + {len(base)} base  -> rootfs-{cn}.yml")
-    json.dump(coverage, open("/tmp/flavor-coverage.json","w"), indent=1)
-    print("coverage -> /tmp/flavor-coverage.json")
+            for sb in sorted(pair_arches):
+                f.write(f"  - {qualified(sb, pair_arches[sb])}\n")
+        print(f"  {cn}: " + ", ".join(f"{a} {len(v['have'])}/{len(v['pkgs'])}" for a, v in per_arch.items())
+              + f" feature + {len(base)} base  -> rootfs-{cn}.yml")
+    json.dump(coverage, open(COVERAGE, "w"), indent=1)
+    print(f"coverage -> {COVERAGE}")
 
 if __name__ == "__main__":
     main()

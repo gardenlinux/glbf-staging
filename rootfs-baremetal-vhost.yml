@@ -1,9 +1,11 @@
 # Auto-generated: GL flavor baremetal-vhost (target=baremetal, features=('vhost',))
-# GL wants 79 feature pkgs; we ship 78, drop 1.
+# amd64: GL wants 79 feature pkgs; we ship 78, drop 1.
+# arm64: GL wants 77 feature pkgs; we ship 74, drop 3.
 # Plus the debootstrap base skeleton (18 essential pairs).
-# DISCLAIMER: metal flavor — GL asks linux-image-amd64 (metal kernel);
+# DISCLAIMER: metal flavor — GL asks linux-image-<arch> (metal kernel);
 # we substitute the versioned CLOUD kernel we build for all images.
-# Dropped (not yet built): garden-repo-manager
+# Dropped on amd64 (not yet built): garden-repo-manager
+# Dropped on arm64 (not yet built): garden-repo-manager, qemu-efi-aarch64, qemu-system-arm
 packages:
   - adduser:adduser
   - audit:auditd
@@ -19,7 +21,7 @@ packages:
   - dosfstools:dosfstools
   - dpkg:dpkg
   - dracut:dracut
-  - edk2:ovmf
+  - edk2:ovmf [amd64]
   - efibootmgr:efibootmgr
   - efitools:efitools
   - ethtool:ethtool
@@ -41,7 +43,8 @@ packages:
   - libvirt:libvirt-clients
   - libvirt:libvirt-daemon-system
   - libvirt:libvirt0
-  - linux:linux-image-7.3+unreleased-cloud-%ARCH%
+  - linux:linux-image-7.3+unreleased-cloud-amd64 [amd64]
+  - linux:linux-image-7.3+unreleased-cloud-arm64 [arm64]
   - lsb-release-minimal:lsb-release
   - lvm2:lvm2
   - mawk:mawk
@@ -59,7 +62,7 @@ packages:
   - procps:procps
   - python-systemd:python3-systemd
   - qemu:qemu-block-extra
-  - qemu:qemu-system-x86
+  - qemu:qemu-system-x86 [amd64]
   - qemu:qemu-utils
   - quota:quota
   - refpolicy:selinux-policy-default
@@ -72,8 +75,8 @@ packages:
   - sshguard:sshguard
   - sudo:sudo
   - swtpm:swtpm
-  - syslinux:syslinux
-  - syslinux:syslinux-common
+  - syslinux:syslinux [amd64]
+  - syslinux:syslinux-common [amd64]
   - sysstat:sysstat
   - systemd-cron:systemd-cron
   - systemd:libnss-resolve

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build /tmp/binmap.json: GL binary-package name -> source:binary we install-prove.
+"""Build binmap.json: GL binary-package name -> source:binary we install-prove.
 
 Source of truth = the install-PROVEN (built AND installed into a rootfs we build)
 source:binary pairs across our non-flavor rootfs manifests. GL feature pkg lists use
@@ -11,7 +11,9 @@ cloud kernel we actually build for every image).
 """
 import re, json, glob, os
 
-STAGING = "/home/admin/project-glbf-massive-pkg-extravaganza/glbf-staging"
+HERE = os.path.dirname(os.path.abspath(__file__))
+STAGING = os.path.dirname(os.path.dirname(HERE))
+BINMAP = os.path.join(HERE, "binmap.json")
 
 # Non-flavor, install-proven manifests. rootfs-extra is the broad test bed; base/deps/
 # min/initrd are the real image skeleton. Flavor files (generated) are NOT proof.
@@ -25,7 +27,10 @@ def proven_pairs():
         if not os.path.exists(p):
             continue
         for ln in open(p):
-            m = re.match(r'^\s*-\s+([\w.+-]+):([\w.+%-]+)\s*$', ln)
+            # An optional trailing glbx architecture qualifier ([amd64]) is
+            # ignored: GL feature names are concrete per arch already, so an
+            # arch-specific binary simply maps under its own name.
+            m = re.match(r'^\s*-\s+([\w.+-]+):([\w.+-]+)\s*(\[[^]]*\])?\s*$', ln)
             if m:
                 pairs.add((m.group(1), m.group(2)))
     return pairs
@@ -35,7 +40,7 @@ def main():
     binmap = {}
     for src, binr in pairs:
         # GL keys by binary name; skip the versioned kernel binary (handled via cheat)
-        if "%ARCH%" in binr or "+unreleased" in binr:
+        if "+unreleased" in binr:
             continue
         binmap[binr] = f"{src}:{binr}"
 
@@ -59,19 +64,20 @@ def main():
     binmap["systemd-timesyncd"] = "systemd:systemd-timesyncd"
 
     # --- kernel-meta cheat: GL image metas -> the versioned cloud kernel we build ---
-    # We build ONE kernel (linux:linux-image-7.3+unreleased-cloud-%ARCH%) and install it
-    # in every image via rootfs-base. The Debian metas below are wrappers glbx's
+    # We build ONE kernel per arch (linux:linux-image-7.3+unreleased-cloud-<arch>) and
+    # install it in every image via rootfs-base. The Debian metas below are wrappers glbx's
     # debian-kernel pkg_type does not emit; we satisfy the feature by substituting our
     # cloud kernel for ALL flavors (incl. metal). Flavors relying on a metal meta carry a
     # "cloud kernel substituted for metal" disclaimer (emitted by genflavors).
-    KERNEL = "linux:linux-image-7.3+unreleased-cloud-%ARCH%"
-    kernel_metas = ["linux-image-cloud-amd64", "linux-image-amd64",
-                    "linux-image-cloud-$arch", "linux-image-$arch"]
-    for km in kernel_metas:
-        binmap[km] = KERNEL
+    # GL names are resolved per arch ($arch already expanded), so each arch's metas
+    # map to that arch's kernel.
+    for arch in ["amd64", "arm64"]:
+        kernel = f"linux:linux-image-7.3+unreleased-cloud-{arch}"
+        for km in [f"linux-image-cloud-{arch}", f"linux-image-{arch}"]:
+            binmap[km] = kernel
 
-    json.dump(binmap, open("/tmp/binmap.json", "w"), indent=1, sort_keys=True)
-    print(f"binmap: {len(binmap)} keys -> /tmp/binmap.json")
+    json.dump(binmap, open(BINMAP, "w"), indent=1, sort_keys=True)
+    print(f"binmap: {len(binmap)} keys -> {BINMAP}")
     # report the newly relevant ones
     for k in ["ignition","google-guest-agent","google-compute-engine-oslogin","tgt",
               "sg3-utils","libsgutils2-1.48","libconfig-general-perl","sosreport",

@@ -1,7 +1,11 @@
 # Flavor rootfs manifest generator
 
-Generates `rootfs-<cname>.yml` for each distinct amd64 `build:true` flavor in GL
-`flavors.yaml`, mirroring the feature-resolved package set.
+Generates `rootfs-<cname>.yml` for each distinct `build:true` flavor in GL
+`flavors.yaml`, mirroring the feature-resolved package set on each of glbx's
+architectures (amd64, arm64). Entries shipped on only some architectures get a
+glbx architecture qualifier (`syslinux:syslinux [amd64]`); a flavor GL builds on
+only some architectures (e.g. `ali`) has every entry qualified, so glbx does not
+create it on the others.
 
 ## Pipeline
 
@@ -14,8 +18,8 @@ Generates `rootfs-<cname>.yml` for each distinct amd64 `build:true` flavor in GL
    `source:binary` pair we install-prove. Derived from the install-PROVEN manifests
    (rootfs-extra/base/deps/min/initrd — NOT the generated flavor files), plus explicit
    GL-name aliases (rng-tools→rng-tools5, sosreport→sos, systemd-timesyncd) and the
-   kernel-meta cheat (both `linux-image-cloud-amd64` and `linux-image-amd64` → the one
-   versioned cloud kernel we build).
+   kernel-meta cheat (`linux-image-cloud-<arch>` and `linux-image-<arch>` → the one
+   versioned cloud kernel we build for that arch).
 
 3. **`genflavors.py`** — resolves each flavor, maps GL names via binmap, prepends the
    debootstrap-essential BASE_SKELETON (base-files … systemd; GL installs these via
@@ -28,18 +32,18 @@ Generates `rootfs-<cname>.yml` for each distinct amd64 `build:true` flavor in GL
 ## Regenerate
 
 ```
-python3 -I /tmp/buildbinmap.py     # or tools/flavor-gen/buildbinmap.py (fix paths)
-python3 -I /tmp/genflavors.py
+python3 -I tools/flavor-gen/buildbinmap.py
+GL_DIR=<gardenlinux checkout> python3 -I tools/flavor-gen/genflavors.py
 ```
 
-Scripts currently hardcode absolute paths (`/home/admin/...`, `/tmp/binmap.json`).
-Kept as-is for reproducibility of this session's output; parameterize before reuse
-elsewhere.
+Paths are relative to this repo; `binmap.json` and `flavor-coverage.json` are
+written next to the scripts. Last regenerated against gardenlinux `bd5da2ec`.
 
 ## Caveats
 
-- **Kernel cheat**: one versioned cloud kernel for every flavor. The 12 metal flavors
-  ask for `linux-image-amd64` (metal) and get the cloud kernel + a DISCLAIMER header.
+- **Kernel cheat**: one versioned cloud kernel per arch for every flavor. The 12 metal
+  flavors ask for `linux-image-<arch>` (metal) and get the cloud kernel + a DISCLAIMER
+  header.
 - **Coverage** is measured over GL-feature packages only (base skeleton excluded).
 - Flavor manifests are proven buildable (gcp/metal/fips rootfs builds green); the
   `source:binary` pairs come only from install-proven non-flavor manifests.
