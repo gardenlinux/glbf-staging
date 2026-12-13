@@ -77,8 +77,13 @@ jobs:
       matrix:
         worker: ${{ fromJSON(inputs.matrix) }}
     steps:
-      - name: Allow unprivileged user namespaces
-        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Allow unprivileged user namespaces and unload AppArmor profiles
+        # aa-teardown unloads every AppArmor profile; the runner's profiles
+        # otherwise break some builds inside the sandbox (e.g. vim's docs
+        # build failing in gs).
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo aa-teardown
       - name: Check out the config repo
         uses: actions/checkout@v5
       - uses: ./.github/actions/glbx-bin
