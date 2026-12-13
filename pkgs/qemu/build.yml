@@ -11,6 +11,10 @@ pkg_type: debian
 # the other qemu-system-<arch> binaries are built but not shipped.
 build_profiles: [nocheck, nodoc, pkg.qemu.omit-user, pkg.qemu.omit-system-xen, pkg.glbf.headless]
 build_options: [nocheck, nodoc]
+# scripts/decodetree.py (bundled TopologicalSorter) emits field extracts in set/hash
+# order -> the generated decode() of every non-x86 TCG target varies per build.
+extra_build_env:
+  - "PYTHONHASHSEED=0"
 runtime_depends:
   qemu-guest-agent:
     - glib2.0:libglib2.0-0t64
