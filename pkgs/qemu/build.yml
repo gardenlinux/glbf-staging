@@ -59,6 +59,33 @@ runtime_depends:
     - pixman:libpixman-1-0
     - systemd:libudev1
     - glibc:libc6
+  # qemu-system-arm: the native emulator (Provides qemu-kvm) for libvirt on arm64.
+  # Its hard deps on seabios/ipxe-qemu only feed QEMU's romfile presence check; on
+  # arm64 qemu-rom-stubs supplies zero-filled stand-ins (see its build.yml).
+  qemu-system-arm:
+    - qemu:qemu-system-common
+    - qemu:qemu-system-data
+    - seabios:seabios [amd64]
+    - ipxe:ipxe-qemu-amd64 [amd64]
+    - qemu-rom-stubs:qemu-rom-stubs [!amd64]
+    - glib2.0:libglib2.0-0t64
+    - pixman:libpixman-1-0
+    - libslirp:libslirp0
+    - device-tree-compiler:libfdt1
+    - libseccomp:libseccomp2
+    - numactl:libnuma1
+    - liburing:liburing2
+    - libaio:libaio1t64
+    - fuse3:libfuse3-4
+    - cyrus-sasl2:libsasl2-2
+    - systemd:libudev1
+    - gnutls28:libgnutls30t64
+    - nettle:libnettle8t64
+    - nettle:libhogweed6t64
+    - gmp:libgmp10
+    - libzstd:libzstd1
+    - zlib:zlib1g
+    - glibc:libc6
   qemu-system-x86:
     - qemu:qemu-system-common
     - qemu:qemu-system-data

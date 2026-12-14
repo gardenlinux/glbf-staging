@@ -1,0 +1,14 @@
+pkg_type: debian
+# qemu-rom-stubs: zero-filled stand-ins for the seabios and ipxe-qemu option ROMs, for
+# qemu-system-arm on arm64 only. Debian's qemu-system-arm hard-depends on both because
+# QEMU refuses to instantiate a PCI device whose default romfile is missing
+# (virtio-vga -> vgabios-virtio.bin, NICs -> efi-*.rom/pxe-*.rom), yet the ROM code is
+# x86 (i386 PXE / x86_64 EFI / x86 VGA BIOS) and never runs in an arm guest (edk2
+# brings its own drivers). Debian satisfies this with its amd64-built arch:all
+# packages; here they would need an x86 cross build on arm64 to produce dead bytes.
+# Same paths and sizes as seabios 1.17.0 / ipxe-qemu 2.0.0, contents all zero.
+# Native glbf package (not imported); Provides seabios + ipxe-qemu.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  qemu-rom-stubs: []
