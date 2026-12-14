@@ -41,7 +41,10 @@ on:
           for a normal cache-honoring build)
         default: ""
         type: string
+  # Pushes build only on main; other branches build through their PR (or a
+  # manual dispatch).
   push:
+    branches: [main]
   # A pull_request build runs against the PR's merge ref, so the gate reflects the
   # merged state rather than the branch tip. A branch pushed by the automatic
   # GITHUB_TOKEN does not trigger this (bot-opened PR events need approval), so an
