@@ -1,3 +1,36 @@
+python-zstandard (0.25.0-2) unstable; urgency=medium
+
+  * Team upload.
+
+  [ Boyuan Yang ]
+  * debian/patches/:
+    + 0002-cffi-Move-CFFI-logic-from-global-scope-into-get_ffi-.patch,
+      0003-cffi-Support-system-zstd.patch,
+      0004-Use-a-separate-switch-for-system-zstd-with-cffi.patch:
+      Add patches from upstream PR #249 to build the CFFI backend against
+      the system libzstd.
+    + 0005-cffi-Pass-system-zstd-headers-to-the-cdef-parser-in-.patch:
+      Parse the system zstd headers in a fixed order.
+    + 0006-c-ext-reject-empty-inputs-before-multi-frame-decompr.patch:
+      Backport upstream fix for a crash on empty multi-frame input.
+    + 0007-c-ext-fix-signature-of-BufferWithSegmentsCollection_.patch:
+      Backport upstream fix for the tp_init signature.
+  * debian/rules: Link the CFFI backend against the system libzstd
+    instead of the bundled zstd 1.5.7 copy, which is affected by
+    CVE-2026-124851.
+  * debian/rules: Run the tests with both the C and the CFFI backend.
+  * debian/rules: Generate the dependency on a compatible
+    python3-cffi-backend.
+  * debian/rules: Build the documentation against the built module so
+    that the API reference is no longer empty.
+  * debian/control: Bump Standards-Version to 4.7.4.
+
+  [ Julien Cristau ]
+  * Relax libzstd1 dependency, removing the upper bound.  Upstream removed
+    theirs in 0.25.0 (closes: #1156237, #1156229).
+
+ -- Julien Cristau <jcristau@debian.org>  Thu, 03 Dec 2026 14:47:26 +0100
+
 python-zstandard (0.25.0-1) unstable; urgency=medium
 
   * New upstream release.

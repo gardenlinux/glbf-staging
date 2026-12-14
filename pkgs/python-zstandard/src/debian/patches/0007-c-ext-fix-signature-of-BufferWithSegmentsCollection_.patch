@@ -1,0 +1,24 @@
+From: Zebreus <zebreus@zebre.us>
+Date: Mon, 22 Sep 2025 14:02:17 +0200
+Subject: c-ext: fix signature of BufferWithSegmentsCollection_init
+
+Closes #282.
+
+Applied-Upstream: https://github.com/indygreg/python-zstandard/commit/e4a74d119adb2e7ccde6c85b67da019edb13d0f8
+---
+ c-ext/bufferutil.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/c-ext/bufferutil.c b/c-ext/bufferutil.c
+index b08c63a..a796963 100644
+--- a/c-ext/bufferutil.c
++++ b/c-ext/bufferutil.c
+@@ -382,7 +382,7 @@ BufferWithSegmentsCollection_dealloc(ZstdBufferWithSegmentsCollection *self) {
+ 
+ static int
+ BufferWithSegmentsCollection_init(ZstdBufferWithSegmentsCollection *self,
+-                                  PyObject *args) {
++                                  PyObject *args, PyObject *kwargs) {
+     Py_ssize_t size;
+     Py_ssize_t i;
+     Py_ssize_t offset = 0;
