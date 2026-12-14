@@ -1,11 +1,11 @@
 # Auto-generated: GL flavor baremetal_autoinstall_iso (target=baremetal, features=('_iso', '_autoinstall'))
 # amd64: GL wants 71 feature pkgs; we ship 69, drop 1.
-# arm64: GL wants 69 feature pkgs; we ship 67, drop 1.
+# arm64: GL wants 69 feature pkgs; we ship 66, drop 2.
 # Plus the debootstrap base skeleton (18 essential pairs).
 # DISCLAIMER: metal flavor — GL asks linux-image-<arch> (metal kernel);
 # we substitute the versioned CLOUD kernel we build for all images.
 # Dropped on amd64 (not yet built): garden-repo-manager
-# Dropped on arm64 (not yet built): garden-repo-manager
+# Dropped on arm64 (not yet built): garden-repo-manager, isolinux
 packages:
   - adduser:adduser
   - audit:auditd
@@ -64,7 +64,7 @@ packages:
   - sos:sos
   - sshguard:sshguard
   - sudo:sudo
-  - syslinux:isolinux
+  - syslinux:isolinux [amd64]
   - syslinux:syslinux [amd64]
   - syslinux:syslinux-common [amd64]
   - sysstat:sysstat

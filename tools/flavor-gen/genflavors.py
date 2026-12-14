@@ -82,6 +82,25 @@ def cname(target, features):
         s += fl  # flag already has leading _
     return s
 
+def source_builds_on(src, arch, _cache={}):
+    """Whether our source package src can be built on arch, from its debian/control.
+    A source whose arch-specific binaries all exclude arch (e.g. syslinux: amd64 i386
+    x32) cannot be built there, so not even its Architecture: all binaries (isolinux)
+    exist on that arch, although GL's per-arch feature resolution may list them.
+    Sources with only Architecture: all binaries build anywhere."""
+    if src not in _cache:
+        archs = set()
+        ctl = os.path.join(STAGING, "pkgs", src, "src", "debian", "control")
+        if os.path.exists(ctl):
+            for line in open(ctl):
+                if line.startswith("Architecture:"):
+                    archs |= set(line.split(":", 1)[1].split())
+        _cache[src] = archs - {"all"}
+    archs = _cache[src]
+    if not archs:
+        return True
+    return bool(archs & {"any", "linux-any", arch, f"any-{arch}", f"linux-{arch}"})
+
 def qualified(pair, arches):
     """A rootfs entry for pair, qualified unless it ships on every arch."""
     if set(arches) == set(ARCHES):
@@ -120,7 +139,7 @@ def main():
             pkgs = [p for p in out.splitlines() if p.strip()]
             have, missing = [], []
             for p in pkgs:
-                if p in BINMAP:
+                if p in BINMAP and source_builds_on(BINMAP[p].split(":")[0], arch):
                     have.append(BINMAP[p])  # full source:binary pair
                 else:
                     missing.append(p)
