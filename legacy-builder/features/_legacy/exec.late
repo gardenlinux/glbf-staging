@@ -6,7 +6,9 @@ update-kernel-cmdline
 
 mkdir -p /efi/Default
 
-initrd_include="$(mktemp -d)"
+# fixed path: dracut records its command line (incl. --include) in the initrd
+initrd_include=/tmp/initrd.include
+mkdir "$initrd_include"
 IFS=',' read -r -a features <<<"$BUILDER_FEATURES"
 for feature in "${features[@]}"; do
 	if [ -e "/builder/features/$feature/initrd.include" ]; then
