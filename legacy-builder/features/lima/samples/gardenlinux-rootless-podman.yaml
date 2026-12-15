@@ -1,0 +1,24 @@
+minimumLimaVersion: 2.0.0
+
+base:
+- _images/gardenlinux-2150.yaml
+
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux -o pipefail
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get -y install crun iptables podman slirp4netns uidmap dbus-user-session systemd-container passt
+
+    chmod go+r /etc/nsswitch.conf
+    sed -Ei 's/^#cgroup_manager = "systemd"/cgroup_manager = "cgroupfs"/' /usr/share/containers/containers.conf
+    chmod --recursive go+r /usr/share/containers/
+
+- mode: user
+  script: |
+    #!/bin/bash
+    set -eux -o pipefail
+    mkdir -p "$HOME"/.config/containers
+    echo 'unqualified-search-registries=["docker.io", "quay.io"]' > "$HOME"/.config/containers/registries.conf
