@@ -23,12 +23,26 @@ func fail(format string, a ...any) {
 
 func main() {
 	dir := flag.String("d", "", "directory tree to populate the filesystem from")
+	label := flag.String("n", "", "volume label (up to 11 characters)")
+	serialHex := flag.String("i", "", "volume serial number, 8 hex digits (default 0)")
 	flag.Parse()
 
 	if flag.NArg() != 1 {
-		fail("usage: mkfat32 [-d <dir>] <img>")
+		fail("usage: mkfat32 [-n <label>] [-i <serial>] [-d <dir>] <img>")
 	}
 	img := flag.Arg(0)
+
+	var serial uint32
+	if *serialHex != "" {
+		n, err := strconv.ParseUint(*serialHex, 16, 32)
+		if err != nil || len(*serialHex) > 8 {
+			fail("invalid volume serial %q: want up to 8 hex digits", *serialHex)
+		}
+		serial = uint32(n)
+	}
+	if len(*label) > 11 {
+		fail("volume label %q is longer than 11 characters", *label)
+	}
 
 	epoch := int64(0)
 	if v := os.Getenv("MKFAT32_FAKE_TIME"); v != "" {
@@ -49,11 +63,11 @@ func main() {
 	if err != nil {
 		fail("open %s: %v", img, err)
 	}
-	defer d.Close()
 
 	fs, err := d.CreateFilesystem(disk.FilesystemSpec{
 		Partition:    0,
 		FSType:       filesystem.TypeFat32,
+		VolumeLabel:  *label,
 		Reproducible: true,
 	})
 	if err != nil {
@@ -65,6 +79,32 @@ func main() {
 			fail("populate: %v", err)
 		}
 	}
+	if err := d.Close(); err != nil {
+		fail("close %s: %v", img, err)
+	}
+	if serial != 0 {
+		if err := setSerial(img, serial); err != nil {
+			fail("set volume serial: %v", err)
+		}
+	}
+}
+
+// setSerial writes the volume serial number (little-endian, offset 0x43 of
+// the FAT32 boot sector) into the primary and the backup boot sector
+// (sector 6), which the reproducible format leaves zero.
+func setSerial(img string, serial uint32) error {
+	f, err := os.OpenFile(img, os.O_RDWR, 0)
+	if err != nil {
+		return err
+	}
+	b := []byte{byte(serial), byte(serial >> 8), byte(serial >> 16), byte(serial >> 24)}
+	for _, off := range []int64{0x43, 6*512 + 0x43} {
+		if _, err := f.WriteAt(b, off); err != nil {
+			f.Close()
+			return err
+		}
+	}
+	return f.Close()
 }
 
 func populate(fs filesystem.FileSystem, src string) error {
