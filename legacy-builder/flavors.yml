@@ -5,6 +5,9 @@
 # network at build time, which a from-source build does not allow:
 # baremetal-capi (khost installs from a third-party apt repository) and
 # container-pythonDev (pythonDev pip-installs pyelftools from PyPI).
+# baremetal_autoinstall_iso is amd64 only: _iso needs the x86 isolinux boot
+# files, which come from an arch-independent package whose source only builds
+# on x86 (Debian builds it once on amd64; glbx builds every arch on its own).
 - ali-gardener_prod-amd64
 - aws-gardener_fips_prod-amd64
 - aws-gardener_fips_prod-arm64
@@ -43,7 +46,6 @@
 - baremetal-vhost-amd64
 - baremetal-vhost-arm64
 - baremetal_autoinstall_iso-amd64
-- baremetal_autoinstall_iso-arm64
 - baremetal_autoinstall_pxe-amd64
 - baremetal_autoinstall_pxe-arm64
 - baremetal_pxe-amd64
