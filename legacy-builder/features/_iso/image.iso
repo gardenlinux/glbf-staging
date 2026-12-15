@@ -81,7 +81,9 @@ LINUX /boot/images/vmlinuz $cmdline
 INITRD /boot/images/initrd
 EOF
 
-# TODO: make this reproducible
+# xorriso records file and directory times from disk; pin them (volume times
+# follow SOURCE_DATE_EPOCH)
+find CD_root -exec touch -h -d "@$BUILDER_TIMESTAMP" {} +
 xorriso -as mkisofs \
  -volid "GardenlinuxISO" \
  -o "${output}" \
