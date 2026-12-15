@@ -40,13 +40,14 @@ override_dh_auto_install:
 execute_after_dh_auto_install:
 	# remove unused files
 	rm -f debian/tmp/usr/lib/*/*.la
-	# glbf/GL fips: hmaccalc/fipshmac not built -> drop their libexec payload
+	# the libexec payload is recreated as hmaccalc's links (debian/hmaccalc.links)
 	rm -rf debian/tmp/usr/libexec/libkcapi
 
 # Garden Linux FIPS delta (mirrors gardenlinux/package-libkcapi): build kcapi-hasher
 # and ship the HMAC of the stripped library as libkcapi1-hmac, plus kcapi-hasher's own
-# .hmac for its FIPS self-check. GL's hmaccalc/fipshmac packages (FIPS sha*sum
-# replacing coreutils' paths) are not built here.
+# .hmac for its FIPS self-check. hmaccalc ships sha512hmac and the libexec
+# *hmac links; GL's variant also replaces coreutils' sha*sum/md5sum paths, which
+# stay coreutils' here.
 LIBDIR = usr/lib/$(DEB_HOST_MULTIARCH)
 execute_after_dh_strip:
 	mkdir -p debian/libkcapi1-hmac/$(LIBDIR)

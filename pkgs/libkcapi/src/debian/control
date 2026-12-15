@@ -93,3 +93,14 @@ Depends: libkcapi1 (= ${binary:Version}), ${misc:Depends}
 Description: Linux Kernel Crypto API User Space Interface Library - FIPS HMAC files
  HMAC-SHA512 checksums of the stripped libkcapi shared library, used for the
  FIPS 140-3 integrity self-test (Garden Linux _fips).
+
+Package: hmaccalc
+Section: utils
+Architecture: linux-any
+Multi-Arch: foreign
+Depends: kcapi-tools (= ${binary:Version}), ${misc:Depends}
+Description: Linux Kernel Crypto API HMAC tools (sha512hmac and friends)
+ The hmaccalc tools compute and verify hash-based message authentication code
+ (HMAC) values for the contents of files, e.g. the kernel's .hmac for the
+ FIPS 140-3 integrity self-test (Garden Linux _fips). They are kcapi-hasher
+ invoked under their own names.
