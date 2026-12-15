@@ -12,9 +12,8 @@ elaborate; this is a deliberately minimal stand-in.
   `sources.yml` (the upstream source archives, by hash and URL), and `src/` (the
   imported, patched source tree).
 - `rootfs-<label>.yml` — one rootfs variant's shipped package set (`min`,
-  `base`, `initrd`, `extra`, …, plus the generated Garden Linux flavor variants,
-  see `tools/flavor-gen/`), with optional setup scripts in
-  `rootfs-<label>.conf.d/`.
+  `base`, `initrd`), with optional setup scripts in `rootfs-<label>.conf.d/`.
+  Garden Linux flavors are built from `legacy-builder/` instead.
 - `rootfs-deps.yml` — the resolved image-configuration-tooling lock (the reserved
   label `deps`).
 - `images.yml`, `images.d/` — the image specs, the image types' assembly scripts
