@@ -11,8 +11,22 @@ elaborate; this is a deliberately minimal stand-in.
   dependency declarations), `build-deps.yml` (the resolved build-tooling lock),
   `sources.yml` (the upstream source archives, by hash and URL), and `src/` (the
   imported, patched source tree).
-- `rootfs.yml` — the image's shipped package set.
-- `rootfs-deps.yml` — the resolved image-configuration-tooling lock.
+- `rootfs-<label>.yml` — one rootfs variant's shipped package set (`min`,
+  `base`, `initrd`, `extra`, …, plus the generated Garden Linux flavor variants,
+  see `tools/flavor-gen/`), with optional setup scripts in
+  `rootfs-<label>.conf.d/`.
+- `rootfs-deps.yml` — the resolved image-configuration-tooling lock (the reserved
+  label `deps`).
+- `images.yml`, `images.d/` — the image specs, the image types' assembly scripts
+  and tooling locks, and the image-assembly tooling packages
+  (`images.d/tooling/`).
+- `legacy-builder/` — Garden Linux builder features built by glbx's
+  legacy-builder compat mode: a mirror of the gardenlinux `features/`, the
+  package map, dev signing keys, helpers and tooling locks. Its own
+  `README.md` describes it; e.g.
+  `glbx build --target legacy-builder-disk:kvm-gardener_prod:amd64`.
+- `run-vm.sh` — boots a built disk (`image:disk:<arch>` or
+  `legacy-builder-disk:<cname>:<arch>`) in qemu.
 - `.github/` — the build pipeline (see below).
 
 Everything here is regenerable from glbx and the upstream archive via glbx's
