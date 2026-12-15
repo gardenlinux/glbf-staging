@@ -11,10 +11,23 @@ pushd "$dir"
 
 qemu-img convert -o subformat=streamOptimized -o adapter_type=lsilogic -f raw -O vmdk "$input" "$artifact_base_name.vmdk"
 
-# qemu-img writes a random content id (CID) into the vmdk descriptor; pin it
+# qemu-img writes a random content id (CID) into the vmdk descriptor (unpadded
+# hex, so its length varies); pin it and NUL-pad the descriptor area
 cid="$(echo "gardenlinux:$BUILDER_VERSION:vmdk:cid" | /builder/image.d/uuid_hash | tr -d '-' | cut -c -8)"
-cid_offset="$(head -c 65536 "$artifact_base_name.vmdk" | grep -abo 'CID=[0-9a-f]\{8\}' | cut -d: -f1 | sed -n 1p)"
-printf 'CID=%s' "$cid" | dd of="$artifact_base_name.vmdk" bs=1 seek="$cid_offset" conv=notrunc status=none
+python3 - "$artifact_base_name.vmdk" "$cid" <<'PY'
+import re, struct, sys
+path, cid = sys.argv[1], sys.argv[2]
+with open(path, "r+b") as f:
+    header = f.read(512)
+    assert header[:4] == b"KDMV", "not a vmdk sparse extent"
+    offset, size = struct.unpack_from("<QQ", header, 28)
+    f.seek(offset * 512)
+    area = f.read(size * 512)
+    text, count = re.subn(rb"(?m)^CID=[0-9a-f]+$", b"CID=" + cid.encode(), area.split(b"\0", 1)[0])
+    assert count == 1 and len(text) <= len(area), "unexpected vmdk descriptor"
+    f.seek(offset * 512)
+    f.write(text.ljust(len(area), b"\0"))
+PY
 /builder/features/vmware/make-ova --vmdk "$artifact_base_name.vmdk" --guest-id debian10_64Guest --template /builder/features/vmware/vmware.ovf.template
 
 tar -tf "$artifact_base_name.ova"
