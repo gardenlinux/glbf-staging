@@ -1,0 +1,74 @@
+# glbx legacy-builder compat mode configuration (see glbx doc: legacy-builder).
+
+# The builder's bootstrap: mmdebstrap --variant required --include
+# ca-certificates, i.e. the Priority: required + Essential set, in Garden
+# Linux package names. Mapped like pkg.include names and installed as dpkg
+# pass 1, before exec.early.
+bootstrap:
+  - base-files
+  - base-passwd
+  - bash
+  - bsdutils
+  - coreutils
+  - dash
+  - debconf
+  - debianutils
+  - diffutils
+  - dpkg
+  - findutils
+  - grep
+  - gzip
+  - hostname
+  - init-system-helpers
+  - libc-bin
+  - libpam-modules
+  - libpam-modules-bin
+  - libpam-runtime
+  - login
+  - login.defs
+  - mawk
+  - mount
+  - ncurses-base
+  - ncurses-bin
+  - passwd
+  - perl-base
+  - sed
+  - sysvinit-utils
+  - tar
+  - tzdata
+  - util-linux
+  - zlib1g
+  - apt
+  - gpgv
+  - ca-certificates
+
+packages:
+  # Garden Linux name -> the local binary standing in for it ("bin" or
+  # "src:bin").
+  alias:
+    rng-tools: rng-tools5
+    dnsutils: bind9-dnsutils
+    dracut-live: dracut-core
+    sosreport: sos
+    # One versioned cloud kernel per arch stands in for every kernel meta.
+    linux-image-cloud-amd64: linux:linux-image-7.3+unreleased-cloud-amd64
+    linux-image-amd64: linux:linux-image-7.3+unreleased-cloud-amd64
+    linux-image-cloud-arm64: linux:linux-image-7.3+unreleased-cloud-arm64
+    linux-image-arm64: linux:linux-image-7.3+unreleased-cloud-arm64
+  # Garden Linux names deliberately not installed: "<name> [arch] # reason".
+  skip:
+    - "apt # no apt in glbx images: packages come from the graph"
+    - "python3-apt # apt bindings; no apt"
+    - "garden-repo-manager # manages apt sources; no apt"
+    - "ignition-legacy # not built (ignition is)"
+    - "gzip # not built locally (the configure tooling supplies it while scripts run)"
+
+# Out-of-container signing keys the disk phase serves (build.yml schema,
+# paths relative to legacy-builder/). The private keys (cert/*.key) are
+# never staged; only the cert hash folds into the disk identity.
+signing:
+  - key_name: secureboot-db
+    private_key_file: cert/secureboot.db.key
+    cert_file: cert/secureboot.db.crt
+
+tempfs_size: 4G

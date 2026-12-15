@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# makedisk <rootfs> <img>: assemble a GPT disk image from partition files.
+#
+# stdin: one partition per line, tab separated:
+#   <part_uuid> <type> <size MiB> <syslinux 0|1> <file> <label>
+# Partitions are laid out in input order; each file is placed at its
+# partition's offset with mv_data (which consumes the file). <type> is any
+# sfdisk type (linux, swap, uefi, a GUID, ...). If any partition is marked
+# syslinux, it gets the LegacyBIOSBootable attribute and the protective MBR
+# boot code is taken from <rootfs>/usr/lib/SYSLINUX/gptmbr.bin.
+#
+# The disk GUID is $DISK_UUID if set, else uuid_hash of
+# "gardenlinux:$BUILDER_VERSION:disk_uuid".
+set -Eeufo pipefail
+exec 1>&2
+
+rootfs="$1"
+img="$2"
+helpers="$(dirname "$(realpath "$0")")"
+
+if [ -e "$img" ]; then
+	echo "$img already exists"
+	exit 1
+fi
+
+table="$(cat)"
+[ -n "$table" ]
+
+total=2 # MiB of GPT overhead (primary and backup tables, alignment)
+mbr=0
+while IFS=$'\t' read -r part_uuid type size syslinux file label; do
+	total=$((total + size))
+	[ "$syslinux" != 1 ] || mbr=1
+done <<< "$table"
+
+truncate -s "${total}MiB" "$img"
+
+disk_uuid="${DISK_UUID:-$(echo "gardenlinux:${BUILDER_VERSION:-}:disk_uuid" | "$helpers/uuid_hash")}"
+
+{
+	echo "label: gpt"
+	echo "label-id: $disk_uuid"
+	while IFS=$'\t' read -r part_uuid type size syslinux file label; do
+		line="uuid=$part_uuid;type=$type;size=${size}MiB"
+		[ -z "$label" ] || line+=";name=$label"
+		[ "$syslinux" != 1 ] || line+=";attrs=LegacyBIOSBootable"
+		echo "$line"
+	done <<< "$table"
+} | sfdisk --no-reread --no-tell-kernel "$img"
+
+if [ "$mbr" = 1 ]; then
+	dd if="$rootfs/usr/lib/SYSLINUX/gptmbr.bin" of="$img" bs=440 count=1 conv=notrunc
+fi
+
+dump="$(sfdisk -d "$img")"
+sector_size="$(sed -n 's/^sector-size: *\([0-9]*\)$/\1/p' <<< "$dump")"
+sector_size="${sector_size:-512}"
+
+while IFS=$'\t' read -r part_uuid type size syslinux file label; do
+	entry="$(grep -iF "uuid=$part_uuid" <<< "$dump")"
+	start="$(sed -n 's/.*start= *\([0-9]*\).*/\1/p' <<< "$entry")"
+	sectors="$(sed -n 's/.*size= *\([0-9]*\).*/\1/p' <<< "$entry")"
+	mv_data --input "$file" --output "$img" --output-offset "$((sector_size * start))" --length "$((sector_size * sectors))"
+	rm -f "$file"
+done <<< "$table"
