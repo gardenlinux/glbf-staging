@@ -10,6 +10,11 @@ dir="$(mktemp -d)"
 pushd "$dir"
 
 qemu-img convert -o subformat=streamOptimized -o adapter_type=lsilogic -f raw -O vmdk "$input" "$artifact_base_name.vmdk"
+
+# qemu-img writes a random content id (CID) into the vmdk descriptor; pin it
+cid="$(echo "gardenlinux:$BUILDER_VERSION:vmdk:cid" | /builder/image.d/uuid_hash | tr -d '-' | cut -c -8)"
+cid_offset="$(head -c 65536 "$artifact_base_name.vmdk" | grep -abo 'CID=[0-9a-f]\{8\}' | cut -d: -f1 | sed -n 1p)"
+printf 'CID=%s' "$cid" | dd of="$artifact_base_name.vmdk" bs=1 seek="$cid_offset" conv=notrunc status=none
 /builder/features/vmware/make-ova --vmdk "$artifact_base_name.vmdk" --guest-id debian10_64Guest --template /builder/features/vmware/vmware.ovf.template
 
 tar -tf "$artifact_base_name.ova"

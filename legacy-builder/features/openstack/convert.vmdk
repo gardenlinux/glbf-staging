@@ -3,3 +3,8 @@
 set -eufo pipefail
 
 qemu-img convert -o subformat=streamOptimized -f raw -O vmdk "$1" "$2"
+
+# qemu-img writes a random content id (CID) into the vmdk descriptor; pin it
+cid="$(echo "gardenlinux:$BUILDER_VERSION:vmdk:cid" | /builder/image.d/uuid_hash | tr -d '-' | cut -c -8)"
+cid_offset="$(head -c 65536 "$2" | grep -abo 'CID=[0-9a-f]\{8\}' | cut -d: -f1 | sed -n 1p)"
+printf 'CID=%s' "$cid" | dd of="$2" bs=1 seek="$cid_offset" conv=notrunc status=none

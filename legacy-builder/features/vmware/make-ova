@@ -101,10 +101,19 @@ class OVAImageBuild:
             with open(mfFullFilename, "w") as file:
                 file.write(mf)
 
-            with tarfile.open(ovaFullFilename, "w") as tar:
-                tar.add(ovfFullFilename, arcname=ovfFilename)
-                tar.add(vmdkFullFilename, arcname=vmdkFilename)
-                tar.add(mfFullFilename, arcname=mfFilename)
+            def normalize(tarinfo):
+                # reproducible members: fixed owner and mode, build timestamp
+                tarinfo.uid = tarinfo.gid = 0
+                tarinfo.uname = tarinfo.gname = "root"
+                tarinfo.mode = 0o644
+                if "BUILDER_TIMESTAMP" in os.environ:
+                    tarinfo.mtime = int(os.environ["BUILDER_TIMESTAMP"])
+                return tarinfo
+
+            with tarfile.open(ovaFullFilename, "w", format=tarfile.USTAR_FORMAT) as tar:
+                tar.add(ovfFullFilename, arcname=ovfFilename, filter=normalize)
+                tar.add(vmdkFullFilename, arcname=vmdkFilename, filter=normalize)
+                tar.add(mfFullFilename, arcname=mfFilename, filter=normalize)
 
     @classmethod
     def _argparse_register(cls, parser):
