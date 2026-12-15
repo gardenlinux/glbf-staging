@@ -12,7 +12,7 @@ mkdir -p blobs/sha256
 
 rootfs_sha256="$(sha256sum < "$input" | head -c 64)"
 
-gzip < "$input" > layer
+gzip -n < "$input" > layer
 layer_sha256="$(sha256sum < layer | head -c 64)"
 layer_size="$(stat -c '%s' layer)"
 mv layer "blobs/sha256/$layer_sha256"
@@ -91,7 +91,7 @@ cat > oci-layout << EOF
 }
 EOF
 
-tar c blobs index.json oci-layout > "$output"
+tar --create --sort=name --mtime="@$BUILDER_TIMESTAMP" --owner=0 --group=0 --numeric-owner blobs index.json oci-layout > "$output"
 
 popd > /dev/null
 rm -rf "$dir"
