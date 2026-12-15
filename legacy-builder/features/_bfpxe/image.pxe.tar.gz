@@ -17,7 +17,8 @@ tar --extract --xattrs --xattrs-include '*' --directory "$chroot_dir" < "$input"
 cp "$chroot_dir/boot/"vmlinuz* vmlinuz
 cp "$chroot_dir/boot/"initrd* initrd
 
-mksquashfs "$chroot_dir" root.squashfs -noappend -comp xz -mkfs-time "$BUILDER_TIMESTAMP" -all-time "$BUILDER_TIMESTAMP"
+# mksquashfs refuses explicit times while SOURCE_DATE_EPOCH is set
+env -u SOURCE_DATE_EPOCH mksquashfs "$chroot_dir" root.squashfs -noappend -comp xz -mkfs-time "$BUILDER_TIMESTAMP" -all-time "$BUILDER_TIMESTAMP"
 
 sha256sum root.squashfs | head -c 64 > root.squashfs.sha256sum
 echo root.squashfs.sha256sum | cpio -H newc -o | xz --check=crc32 >> initrd
