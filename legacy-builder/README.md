@@ -30,6 +30,22 @@ glbx legacy resolve kvm-gardener_prod      # features, packages, image plan, sta
 Any cname the builder accepts is a valid target; a cname with a platform
 count other than one needs `GLBX_LEGACY_ALLOW_FRANKENSTEIN=1`.
 
+A plain `glbx build` also builds every `flavors.yml` disk of the host
+architecture. Each flavor costs roughly 1–3 GiB of store (azure ~6 GiB, its
+VHD is not sparse); `glbx cache gc --dry-run` / `glbx cache gc` reclaims
+outputs no longer in the current graph.
+
+## Booting and testing
+
+```
+./run-vm.sh legacy-builder-disk:kvm-gardener_prod:amd64            # UEFI
+BIOS=1 ./run-vm.sh legacy-builder-disk:kvm-gardener_prod:amd64     # syslinux
+./run-vm.sh legacy-builder-disk:kvm-gardener_prod_trustedboot:amd64  # secure boot + swtpm
+```
+
+Garden Linux's chroot tests run against a decompressed rootfs output
+(`<cname>-<arch>-untagged-local.tar.gz`) with its `tests/util/run_chroot.sh`.
+
 ## Re-syncing the mirror
 
 ```
