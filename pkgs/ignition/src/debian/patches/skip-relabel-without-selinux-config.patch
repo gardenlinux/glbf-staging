@@ -1,0 +1,25 @@
+Description: skip SELinux relabeling on targets without an SELinux config
+ Ignition is built with relabeling enabled, which fails the files stage with
+ "failed to open /etc/selinux/config" on systems that do not use SELinux.
+ Treat a missing /etc/selinux/config as "nothing to relabel".
+Forwarded: not-needed
+---
+--- a/internal/exec/util/selinux.go
++++ b/internal/exec/util/selinux.go
+@@ -67,6 +67,16 @@
+ 
+ // RelabelFiles relabels all the files matching the globby patterns given.
+ func (ut Util) RelabelFiles(patterns []string) error {
++	// A target without an SELinux configuration has no policy to label
++	// against (SELinux is not in use there): nothing to relabel.
++	configPath, err := ut.JoinPath(selinuxConfig)
++	if err != nil {
++		return err
++	}
++	if _, err := os.Stat(configPath); os.IsNotExist(err) {
++		return nil
++	}
++
+ 	policy, err := ut.getSelinuxPolicy()
+ 	if err != nil {
+ 		return err
