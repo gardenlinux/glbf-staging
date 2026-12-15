@@ -32,7 +32,9 @@ echo
 echo "building initrd with embedded root disk"
 
 erofs_cpio="$(mktemp)"
-(cd "$erofs_cpio_dir" && echo root.img | cpio -o -H newc) > "$erofs_cpio"
+# pin the archived mtime and inode data, so the cpio (and so the UKI) is reproducible
+touch -d "@$BUILDER_TIMESTAMP" "$erofs"
+(cd "$erofs_cpio_dir" && echo root.img | cpio -o -H newc --reproducible) > "$erofs_cpio"
 rm -rf "$erofs_cpio_dir"
 
 mount --rbind /proc "$rootfs/proc"
