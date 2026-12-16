@@ -19,6 +19,127 @@ diff -Naur --no-dereference a/init/rc.apparmor.functions b/init/rc.apparmor.func
  	   [ "$(systemd-detect-virt --container)" = "wsl" ]; then
  		return 0
  	fi
+diff -Naur --no-dereference a/libraries/libapparmor/doc/aa_features.pod b/libraries/libapparmor/doc/aa_features.pod
+--- a/libraries/libapparmor/doc/aa_features.pod
++++ b/libraries/libapparmor/doc/aa_features.pod
+@@ -40,6 +40,8 @@
+ 
+ aa_features_is_equal - equality test for two aa_features objects
+ 
++aa_features_check - check if an aa_features object matches one from a path
++
+ aa_features_supports - provides aa_features object support status
+ 
+ aa_features_id - provides unique identifier for an aa_features object
+@@ -70,6 +72,8 @@
+ 
+ B<bool aa_features_is_equal(aa_features *features1, aa_features *features2);>
+ 
++B<int aa_features_check(int dirfd, const char *path, aa_features *features);>
++
+ B<bool aa_features_supports(aa_features *features, const char *str);>
+ 
+ B<char *aa_features_id(aa_features *features);>
+@@ -123,6 +127,9 @@
+ libapparmor and may be changed in ways that do not break backward
+ compatibility.
+ 
++aa_features_check() can be used to check whether a I<features> object matches
++the features defined by the given directory file descriptor and path.
++
+ The aa_features_supports() function can be used to query the I<features> object
+ to determine if a feature is supported. The I<str> argument should be equal to
+ the path, relative to the "apparmor/features/" directory of securityfs, of the
+diff -Naur --no-dereference a/libraries/libapparmor/doc/aa_policy_cache.pod b/libraries/libapparmor/doc/aa_policy_cache.pod
+--- a/libraries/libapparmor/doc/aa_policy_cache.pod
++++ b/libraries/libapparmor/doc/aa_policy_cache.pod
+@@ -26,6 +26,8 @@
+ 
+ aa_policy_cache_new - create a new aa_policy_cache object from a path
+ 
++aa_policy_cache_add_ro_dir - add a read-only cache directory to an aa_policy_cache object
++
+ aa_policy_cache_ref - increments the ref count of an aa_policy_cache object
+ 
+ aa_policy_cache_unref - decrements the ref count and frees the aa_policy_cache object when 0
+diff -Naur --no-dereference a/libraries/libapparmor/src/features.c b/libraries/libapparmor/src/features.c
+--- a/libraries/libapparmor/src/features.c
++++ b/libraries/libapparmor/src/features.c
+@@ -677,8 +677,19 @@
+  */
+ bool aa_features_is_equal(const aa_features *features1, const aa_features *features2)
+ {
+-	return features1 && features2 &&
+-	       strcmp(features1->string, features2->string) == 0;
++	size_t len1, len2;
++
++	if (!features1 || !features2)
++		return false;
++
++	len1 = strnlen(features1->string, STRING_SIZE);
++	len2 = strnlen(features2->string, STRING_SIZE);
++
++	/* Treat unterminated feature buffers as invalid/non-equal. */
++	if (len1 == STRING_SIZE || len2 == STRING_SIZE)
++		return false;
++
++	return len1 == len2 && memcmp(features1->string, features2->string, len1) == 0;
+ }
+ 
+ /**
+diff -Naur --no-dereference a/libraries/libapparmor/src/tst_features.c b/libraries/libapparmor/src/tst_features.c
+--- a/libraries/libapparmor/src/tst_features.c
++++ b/libraries/libapparmor/src/tst_features.c
+@@ -274,6 +274,39 @@
+ 	return rc;
+ }
+ 
++static int test_features_is_equal_unterminated(void)
++{
++	aa_features *features1 = NULL, *features2 = NULL;
++	const char *features_str = "policy {versions {v7 {yes\n}\n}\n}";
++	int rc = 0;
++
++	errno = 0;
++	MY_TEST(aa_features_new_from_string(&features1, features_str,
++					     strlen(features_str)) == 0,
++		"could not create first features object");
++	MY_TEST(features1 != NULL, "first features object is NULL");
++
++	errno = 0;
++	MY_TEST(aa_features_new_from_string(&features2, features_str,
++					     strlen(features_str)) == 0,
++		"could not create second features object");
++	MY_TEST(features2 != NULL, "second features object is NULL");
++
++	if (features1 && features2) {
++		MY_TEST(aa_features_is_equal(features1, features2),
++			"equal feature strings should compare equal");
++
++		memset(features1->string, 'x', STRING_SIZE);
++		MY_TEST(!aa_features_is_equal(features1, features2),
++			"unterminated feature string should compare non-equal");
++	}
++
++	aa_features_unref(features1);
++	aa_features_unref(features2);
++
++	return rc;
++}
++
+ int main(void)
+ {
+ 	int retval, rc = 0;
+@@ -294,5 +327,9 @@
+ 	if (retval)
+ 		rc = retval;
+ 
++	retval = test_features_is_equal_unterminated();
++	if (retval)
++		rc = retval;
++
+ 	return rc;
+ }
 diff -Naur --no-dereference a/libraries/libapparmor/swig/SWIG/libapparmor.i b/libraries/libapparmor/swig/SWIG/libapparmor.i
 --- a/libraries/libapparmor/swig/SWIG/libapparmor.i
 +++ b/libraries/libapparmor/swig/SWIG/libapparmor.i
@@ -47,6 +168,194 @@ diff -Naur --no-dereference a/libraries/libapparmor/swig/python/Makefile.am b/li
  
  clean-local:
  	if test -x "$(PYTHON)"; then $(PYTHON) setup.py clean; fi
+diff -Naur --no-dereference a/parser/apparmor.d.pod b/parser/apparmor.d.pod
+--- a/parser/apparmor.d.pod
++++ b/parser/apparmor.d.pod
+@@ -2145,7 +2145,7 @@
+          path=/com/example/path
+          interface=com.example.Interface
+          member=ExampleMethod
+-         peer=(name=(com.example.ExampleName1|com.example.ExampleName2)),
++         peer=(name="{com.example.ExampleName1,com.example.ExampleName2}"),
+ 
+     # Allow receive access for all unconfined peers
+     dbus receive peer=(label=unconfined),
+diff -Naur --no-dereference a/parser/libapparmor_re/aare_rules.h b/parser/libapparmor_re/aare_rules.h
+--- a/parser/libapparmor_re/aare_rules.h
++++ b/parser/libapparmor_re/aare_rules.h
+@@ -43,17 +43,15 @@
+ 
+ 	bool operator<(UniquePerm const &rhs)const
+ 	{
+-		if (priority < rhs.priority)
++		if (priority != rhs.priority)
+ 			return priority < rhs.priority;
+-		if (mode >= rhs.mode) {
+-			if (exact_match == rhs.exact_match) {
+-				if (perms == rhs.perms)
+-					return audit < rhs.audit;
+-				return perms < rhs.perms;
+-			}
++		if (mode != rhs.mode)
++			return mode < rhs.mode;
++		if (exact_match != rhs.exact_match)
+ 			return exact_match;
+-		}
+-		return true;  // mode < rhs.mode
++		if (perms != rhs.perms)
++			return perms < rhs.perms;
++		return audit < rhs.audit;
+ 	}
+ };
+ 
+diff -Naur --no-dereference a/parser/libapparmor_re/hfa.cc b/parser/libapparmor_re/hfa.cc
+--- a/parser/libapparmor_re/hfa.cc
++++ b/parser/libapparmor_re/hfa.cc
+@@ -1588,6 +1588,17 @@
+ 		perms.allow &= ~amask;
+ 		perms.audit &= ~amask;
+ 		perms.prompt &= ~amask;
++		/* TODO: this is a hack that needs to be dropped once
++		 * we support perms dependent on follow on perms. The
++		 * cont_match will become dependent on another perm being
++		 * dependent, and resolved post deny.
++		 *
++		 * The continue-match bit is structural, not a grantable
++		 * permission: a deny rule must not clear it from the allow
++		 * set, or conditional rules sharing the same DFA prefix
++		 * would become unreachable.
++		 */
++		perms.allow |= match->perms & amask & AA_COMPAT_CONT_MATCH;
+ 	} else if (match->is_type(NODE_TYPE_EXACTMATCHFLAG)) {
+ 		/* exact match only asserts dominance on the XTYPE */
+ 		if (opts.dump & DUMP_DFA_PERMS)
+diff -Naur --no-dereference a/parser/libapparmor_re/hfa.h b/parser/libapparmor_re/hfa.h
+--- a/parser/libapparmor_re/hfa.h
++++ b/parser/libapparmor_re/hfa.h
+@@ -34,6 +34,7 @@
+ #include <stdint.h>
+ 
+ #include "expr-tree.h"
++#include "../perms.h"
+ extern int prompt_compat_mode;
+ 
+ #define DiffEncodeFlag 1
+@@ -108,6 +109,12 @@
+ 		if (deny) {
+ 			allow &= ~deny;
+ 			prompt &= ~deny;
++			/* The continue-match bit is structural: it marks states
++			 * with more specific permissions deeper in the DFA. A
++			 * deny rule must never clear it, or conditional rules
++			 * sharing the same prefix would become unreachable.
++			 */
++			allow |= deny & AA_COMPAT_CONT_MATCH;
+ 			/* don't change audit or quiet based on clearing
+ 			 * deny at this stage. This was made unique in
+ 			 * accept_perms, and the info about whether
+diff -Naur --no-dereference a/parser/network.cc b/parser/network.cc
+--- a/parser/network.cc
++++ b/parser/network.cc
+@@ -858,6 +858,7 @@
+ {
+ 	std::string buf;
+ 	perm32_t cond_perms;
++	rule_mode_t cond_rule_mode;
+ 	std::list<std::ostringstream> ip_streams;
+ 
+ 	for (auto &oss : streams) {
+@@ -894,8 +895,11 @@
+ 	}
+ 
+ 	cond_perms = map_perms(perms);
+-	if ((!is_cmd && (entry.label_match || is_peer)) || is_iface)
++	cond_rule_mode = rule_mode;
++	if ((!is_cmd && (entry.label_match || is_peer)) || is_iface) {
+ 		cond_perms = AA_COMPAT_CONT_MATCH;
++		cond_rule_mode = RULE_UNSPECIFIED;
++	}
+ 
+ 	for (auto &oss : streams) {
+ 		oss << "\\x00"; /* null transition */
+@@ -903,7 +907,7 @@
+ 		buf = oss.str();
+ 		/* AA_CONT_MATCH mapping (cond_perms) only applies to perms, not audit */
+ 		if (!prof.policy.rules->add_rule(buf.c_str(), priority,
+-						 rule_mode, cond_perms,
++						 cond_rule_mode, cond_perms,
+ 						 dedup_perms_rule_t::audit == AUDIT_FORCE ? map_perms(perms) : 0,
+ 						 parseopts))
+ 			return false;
+@@ -928,20 +932,28 @@
+ 
+ 			buf = oss.str();
+ 
+-			perm32_t ifperms = (entry.label_match || is_peer) ? cond_perms : map_perms(perms);
++			perm32_t if_perms = cond_perms;
++			rule_mode_t if_rule_mode = cond_rule_mode;
++			if (!entry.label_match && !is_peer) {
++				if_perms = map_perms(perms);
++				if_rule_mode = rule_mode;
++			}
+ 			if (perms & AA_MAY_SEND)
+-				ifperms |= AA_SET_LABEL;
++				if_perms |= AA_SET_LABEL;
+ 			if (!prof.policy.rules->add_rule(buf.c_str(), priority,
+-							 rule_mode, ifperms,
++							 if_rule_mode, if_perms,
+ 							 dedup_perms_rule_t::audit == AUDIT_FORCE ? map_perms(perms) : 0,
+ 							 parseopts))
+ 				return false;
+ 		}
+ 		
+ 		if (entry.label_match || is_peer) {
+-			perm32_t lperms = cond_perms;
+-			if (!is_peer)
+-				lperms = map_perms(perms);
++			perm32_t l_perms = cond_perms;
++			rule_mode_t l_rule_mode = cond_rule_mode;
++			if (!is_peer) {
++				l_perms = map_perms(perms);
++				l_rule_mode = rule_mode;
++			}
+ 
+ 			oss << gen_default_cond(entry.label_match, "label");
+ 			buf = oss.str();
+@@ -962,7 +974,7 @@
+ 
+ 			buf = oss.str();
+ 			if (!prof.policy.rules->add_rule(buf.c_str(), priority,
+-							 rule_mode, lperms,
++							 l_rule_mode, l_perms,
+ 							 dedup_perms_rule_t::audit == AUDIT_FORCE ? map_perms(perms) : 0,
+ 							 parseopts))
+ 				return false;
+@@ -1016,7 +1028,7 @@
+ 
+ 	/* mandatory cont_match at this point */
+ 	if (!prof.policy.rules->add_rule(buf.c_str(), priority,
+-					 rule_mode, AA_COMPAT_CONT_MATCH, 0,
++					 RULE_UNSPECIFIED, AA_COMPAT_CONT_MATCH, 0,
+ 					 parseopts))
+ 		return false;
+ 
+@@ -1126,9 +1138,13 @@
+ 		unsigned int type = perm.second.first;
+ 		unsigned int protocol = perm.second.second;
+ 
+-		if (!gen_net_rule(prof, netclass, family, type, protocol,
+-				  false))
+-			goto fail;
++		/* if deny network rule with iface specified, dont
++		   generate equivalent deny v8/v9 net rules */
++		if (!(skb && rule_mode == RULE_DENY && (peer.iface || local.iface))) {
++			if (!gen_net_rule(prof, netclass, family, type, protocol,
++					  false))
++				goto fail;
++		}
+ 
+ 		if (skb && !gen_net_rule(prof, AA_CLASS_NETV9_SKB, family,
+ 					 type, protocol, skb))
 diff -Naur --no-dereference a/parser/parser.conf b/parser/parser.conf
 --- a/parser/parser.conf
 +++ b/parser/parser.conf
@@ -58,6 +367,191 @@ diff -Naur --no-dereference a/parser/parser.conf b/parser/parser.conf
 +## Pin feature set (avoid regressions when policy is lagging behind
 +## the kernel)
 +policy-features=/usr/share/apparmor-features/features
+diff -Naur --no-dereference a/parser/parser_main.c b/parser/parser_main.c
+--- a/parser/parser_main.c
++++ b/parser/parser_main.c
+@@ -1088,11 +1088,11 @@
+ 							policy_features,
+ 							"io_uring");
+ 	features_supports_flag_interruptible = features_intersect(kernel_features,
+-						policy_features,
+-						"policy/profile/interruptible");
++								  policy_features,
++								  "domain/interruptible");
+ 	features_supports_flag_signal = features_intersect(kernel_features,
+ 							   policy_features,
+-				      "policy/profile/kill.signal");
++							   "domain/kill.signal");
+ 	features_supports_flag_error = features_intersect(kernel_features,
+ 							  policy_features,
+ 							  "policy/profile/error");
+diff -Naur --no-dereference a/parser/parser_yacc.y b/parser/parser_yacc.y
+--- a/parser/parser_yacc.y
++++ b/parser/parser_yacc.y
+@@ -813,7 +813,7 @@
+ 		if (!$3)
+ 			yyerror(_("Assert: `change_profile' returned NULL."));
+ 		if ($2.owner != OWNER_UNSPECIFIED)
+-			yyerror(_("owner conditional not allowed on unix rules"));
++			yyerror(_("owner conditional not allowed on change_profile rules"));
+ 		if (($2.rule_mode == RULE_DENY) && $2.audit == AUDIT_FORCE) {
+ 			$3->rule_mode = RULE_DENY;
+ 		} else if ($2.rule_mode == RULE_DENY) {
+@@ -919,11 +919,12 @@
+ 			case RLIMIT_SIGPENDING:
+ #ifdef RLIMIT_RTPRIO
+ 			case RLIMIT_RTPRIO:
++#endif
+ 				if (!end || $6 == end || $7 || tmp < 0)
+ 					yyerror("RLIMIT '%s' invalid value %s %s\n", $4, $6, $7 ? $7 : "");
+ 				value = tmp;
+ 				break;
+-#endif
++
+ #ifdef RLIMIT_NICE
+ 			case RLIMIT_NICE:
+ 				if (!end || $6 == end || $7)
+diff -Naur --no-dereference a/parser/profile.h b/parser/profile.h
+--- a/parser/profile.h
++++ b/parser/profile.h
+@@ -285,6 +285,7 @@
+ 				profile_mode_table[mode],
+ 				profile_mode_table[rhs.mode]);
+ 		mode = merge_profile_mode(mode, rhs.mode);
++		flags |= rhs.flags;
+ 		audit = audit || rhs.audit;
+ 		path = path | rhs.path;
+ 		if ((path & (PATH_CHROOT_REL | PATH_NS_REL)) ==
+diff -Naur --no-dereference a/parser/tst/equality.sh b/parser/tst/equality.sh
+--- a/parser/tst/equality.sh
++++ b/parser/tst/equality.sh
+@@ -1337,6 +1337,21 @@
+ 
+ }
+ 
++test_profile_flag_ordering()
++{
++	# Test that combining profile flag keywords in one list does not silently drop any,
++	# regardless of order. Profile flags (like interruptible) must be properly merged
++	# when they appear after path flags (like chroot_relative).
++	verify_binary_equality "flag ordering: chroot_relative + interruptible" \
++			"/t flags=(chroot_relative, interruptible) { /f r, }" \
++			"/t flags=(interruptible, chroot_relative) { /f r, }"
++
++	verify_binary_equality "flag ordering: mediate_deleted + interruptible" \
++			"/t flags=(mediate_deleted, interruptible) { /f r, }" \
++			"/t flags=(interruptible, mediate_deleted) { /f r, }"
++
++}
++
+ test_block_configurations()
+ {
+ 	######## all rules #######
+@@ -1524,6 +1539,7 @@
+ 					/t @{ROOT}@{BAR}/@{FOO} { }"
+ 
+ 	test_parser_variables
++	test_profile_flag_ordering
+ 
+ 	test_block_configurations
+ 
+diff -Naur --no-dereference a/parser/tst/simple_tests/profile/flags/flags_ok70.sd b/parser/tst/simple_tests/profile/flags/flags_ok70.sd
+--- a/parser/tst/simple_tests/profile/flags/flags_ok70.sd
++++ b/parser/tst/simple_tests/profile/flags/flags_ok70.sd
+@@ -0,0 +1,17 @@
++#
++#=DESCRIPTION validate combining profile and path flags in one list preserves all bits regardless of order.
++#=EXRESULT PASS
++# vim:ft=apparmor
++# Last Modified: Mon Sep 07 19:36:25 2026
++#
++/does/not/exist flags=(chroot_relative, interruptible) {
++  /usr/X11R6/lib/lib*so* r,
++  /does/not/exist r,
++}
++
++/does/not/exist1 flags=(interruptible, chroot_relative) {
++  #include <includes/base>
++
++  /usr/X11R6/lib/lib*so* r,
++  /does/not/exist r,
++}
+diff -Naur --no-dereference a/profiles/apparmor/profiles/extras/firefox b/profiles/apparmor/profiles/extras/firefox
+--- a/profiles/apparmor/profiles/extras/firefox
++++ b/profiles/apparmor/profiles/extras/firefox
+@@ -67,6 +67,12 @@
+   @{PROC}/@{pid}/net/ipv6_route r,
+   @{PROC}/@{pid}/net/dev r,
+   @{PROC}/@{pid}/net/wireless r,
++
++  # Allow communication with the PC/SC Smart Card Daemon (pcscd), needed for
++  # smartcard-based authentication (e.g. the Spanish DNIe) via PKCS#11 modules
++  @{run}/pcscd/pcscd.comm rw,
++  @{run}/pcscd/ r,
++
+   dbus (send)
+        bus=system
+        path=/org/freedesktop/NetworkManager
+@@ -459,10 +465,10 @@
+   # Extensions
+   # /usr/share/.../extensions/... is already covered by '/usr/.../** r', above.
+   # Allow 'x' for downloaded extensions, but inherit policy for safety
+-  owner @{HOME}/.mozilla/**/extensions/** mixr,
++  owner @{HOME}/.{,config/}mozilla/**/extensions/** mixr,
+ 
+   # Widevine CDM plugin (LP: #1777070)
+-  owner @{HOME}/.mozilla/firefox/*/gmp-widevinecdm/*/libwidevinecdm.so m,
++  owner @{HOME}/.{,config/}mozilla/firefox/*/gmp-widevinecdm/*/libwidevinecdm.so m,
+ 
+   deny @{MOZ_LIBDIR}/update.test w,
+   deny /usr/lib/mozilla/extensions/**/ w,
+diff -Naur --no-dereference a/profiles/apparmor/profiles/extras/postfix-qmgr b/profiles/apparmor/profiles/extras/postfix-qmgr
+--- a/profiles/apparmor/profiles/extras/postfix-qmgr
++++ b/profiles/apparmor/profiles/extras/postfix-qmgr
+@@ -20,6 +20,8 @@
+   include <abstractions/postfix-common>
+ 
+   @{att}/systemd/journal/dev-log w,
++  @{att}@{run}/systemd/userdb/io.systemd.DynamicUser rw,
++  @{att}@{run}/systemd/userdb/io.systemd.Machine rw,
+ 
+   @{exec_path} mrix,
+ 
+diff -Naur --no-dereference a/profiles/apparmor/profiles/extras/postfix-scache b/profiles/apparmor/profiles/extras/postfix-scache
+--- a/profiles/apparmor/profiles/extras/postfix-scache
++++ b/profiles/apparmor/profiles/extras/postfix-scache
+@@ -3,6 +3,7 @@
+ #
+ #    Copyright (C) 2002-2005 Novell/SUSE
+ #    Copyright (C) 2018 Canonical, Ltd.
++#    Copyright (C) 2026 Christian Boltz
+ #
+ #    This program is free software; you can redistribute it and/or
+ #    modify it under the terms of version 2 of the GNU General Public
+@@ -15,15 +16,21 @@
+ 
+ include <tunables/global>
+ 
+-profile postfix-scache /usr/lib{,exec}/postfix/{bin/,sbin/,}scache flags=(attach_disconnected.path=/att/postfix-scache/) {
++@{att}=/att/postfix-scache/
++profile postfix-scache /usr/lib{,exec}/postfix/{bin/,sbin/,}scache flags=(attach_disconnected.path=@{att}) {
+   include <abstractions/base>
+   include <abstractions/nameservice>
+   include <abstractions/postfix-common>
+ 
+-  owner /att/postfix-scache/var/spool/postfix/private/dovecot-lmtp rw,
++  owner @{att}/var/spool/postfix/private/dovecot-lmtp rw,
++  owner /var/spool/postfix/private/scache rw,
+ 
+   @{exec_path} mrix,
+ 
++  @{att}@{run}/systemd/userdb/io.systemd.DynamicUser rw,
++  @{att}@{run}/systemd/userdb/io.systemd.Machine rw,
++  @{att}/systemd/journal/dev-log w,
++
+   # Site-specific additions and overrides. See local/README for details.
+   include if exists <local/postfix-scache>
+ }
 diff -Naur --no-dereference a/profiles/apparmor/profiles/extras/usr.sbin.lighttpd b/profiles/apparmor/profiles/extras/usr.sbin.lighttpd
 --- a/profiles/apparmor/profiles/extras/usr.sbin.lighttpd
 +++ b/profiles/apparmor/profiles/extras/usr.sbin.lighttpd
@@ -80,6 +574,18 @@ diff -Naur --no-dereference a/profiles/apparmor.d/abstractions/base b/profiles/a
    /usr/share/locale-bundle/**    r,
    /usr/share/locale-langpack/**  r,
    /usr/share/locale/             r,
+diff -Naur --no-dereference a/profiles/apparmor.d/abstractions/kerberosclient b/profiles/apparmor.d/abstractions/kerberosclient
+--- a/profiles/apparmor.d/abstractions/kerberosclient
++++ b/profiles/apparmor.d/abstractions/kerberosclient
+@@ -28,7 +28,7 @@
+   /usr/lib/@{multiarch}/krb5/plugins/authdata/* mr,
+ 
+   /etc/{,krb5/}krb5.keytab    rk,
+-  /etc/{,krb5/}krb5.conf      r,
++  @{etc_ro}/{,krb5/}krb5.conf      r,
+   /etc/{,krb5/}krb5.conf.d/   r,
+   /etc/{,krb5/}krb5.conf.d/*  r,
+ 
 diff -Naur --no-dereference a/profiles/apparmor.d/abstractions/ubuntu-browsers.d/java b/profiles/apparmor.d/abstractions/ubuntu-browsers.d/java
 --- a/profiles/apparmor.d/abstractions/ubuntu-browsers.d/java
 +++ b/profiles/apparmor.d/abstractions/ubuntu-browsers.d/java
@@ -99,6 +605,29 @@ diff -Naur --no-dereference a/profiles/apparmor.d/abstractions/ubuntu-browsers.d
  
      @{PROC}/@{pid}/ r,
      @{PROC}/@{pid}/fd/ r,
+diff -Naur --no-dereference a/profiles/apparmor.d/curl b/profiles/apparmor.d/curl
+--- a/profiles/apparmor.d/curl
++++ b/profiles/apparmor.d/curl
+@@ -29,7 +29,7 @@
+ 
+   # allow reading other configuration files/certs from $HOME
+   # (see --config, --cacert options)
+-  # allow writing output to $HOME, /tmp (see -o option)
++  # allow reading from and writing output to $HOME and /tmp (see --form-upload and -o options, /tmp is handled via abstractions/user-tmp)
+   owner file rw @{HOME}/**,
+ 
+   # allows UDP (for DNS), TCP (for http, https, etc), abstract Unix sockets, IPv4, IPv6
+diff -Naur --no-dereference a/profiles/apparmor.d/free b/profiles/apparmor.d/free
+--- a/profiles/apparmor.d/free
++++ b/profiles/apparmor.d/free
+@@ -13,6 +13,7 @@
+ 
+ profile free /usr/bin/free {
+   include <abstractions/base>
++  include <abstractions/consoles>
+ 
+   /usr/bin/free mr,
+ 
 diff -Naur --no-dereference a/profiles/apparmor.d/glycin.bwrap b/profiles/apparmor.d/glycin.bwrap
 --- a/profiles/apparmor.d/glycin.bwrap
 +++ b/profiles/apparmor.d/glycin.bwrap
@@ -128,6 +657,286 @@ diff -Naur --no-dereference a/profiles/apparmor.d/glycin.bwrap b/profiles/apparm
    owner @{PROC}/@{pid}/fd/ r,
          @{att}@{PROC}/sys/user/max_user_namespaces rw,
    owner @{att}@{PROC}/@{pid}/cgroup r,
+diff -Naur --no-dereference a/profiles/apparmor.d/hostname b/profiles/apparmor.d/hostname
+--- a/profiles/apparmor.d/hostname
++++ b/profiles/apparmor.d/hostname
+@@ -12,10 +12,11 @@
+ 
+ include <tunables/global>
+ 
++@{att}=/att/hostname
+ @{bin}={/usr,}/bin
+ @{exec}={hostname,domainname,ypdomainname,nisdomainname,dnsdomainname}
+ 
+-profile hostname @{bin}/@{exec} {
++profile hostname @{bin}/@{exec} flags=(attach_disconnected.path=@{att}) {
+   include <abstractions/base>
+   include <abstractions/nameservice-strict>
+ 
+@@ -28,6 +29,8 @@
+   network inet dgram,
+   network inet6 dgram,
+ 
++  @{att}@{run}/nscd/socket rw,
++
+   file r /etc/hostname,
+   file r /etc/defaultdomain,
+ 
+diff -Naur --no-dereference a/profiles/apparmor.d/locale b/profiles/apparmor.d/locale
+--- a/profiles/apparmor.d/locale
++++ b/profiles/apparmor.d/locale
+@@ -17,6 +17,7 @@
+ 
+ profile locale /usr/bin/locale {
+   include <abstractions/base>
++  include <abstractions/consoles>
+ 
+   file r /usr/share/i18n/charmaps/,
+   file r /usr/share/i18n/charmaps/*,
+diff -Naur --no-dereference a/profiles/apparmor.d/lsof b/profiles/apparmor.d/lsof
+--- a/profiles/apparmor.d/lsof
++++ b/profiles/apparmor.d/lsof
+@@ -17,6 +17,7 @@
+ 
+ profile lsof /usr/bin/lsof flags=(attach_disconnected.path=/att/lsof/) {
+   include <abstractions/base>
++  include <abstractions/consoles>
+   include <abstractions/nameservice>
+ 
+   /usr/bin/lsof mr,
+diff -Naur --no-dereference a/profiles/apparmor.d/nslookup b/profiles/apparmor.d/nslookup
+--- a/profiles/apparmor.d/nslookup
++++ b/profiles/apparmor.d/nslookup
+@@ -16,6 +16,7 @@
+ 
+ profile nslookup /usr/bin/nslookup {
+   include <abstractions/base>
++  include <abstractions/consoles>
+   include <abstractions/nameservice-strict>
+   include <abstractions/terminfo>
+ 
+@@ -30,6 +31,7 @@
+ 
+   # Read access is requested to the following locations during bare `nslookup`
+   /usr/bin/nslookup mr,
++  /proc/sys/net/ipv4/ip_local_port_range r,
+   /proc/version_signature r,
+   /sys/kernel/mm/transparent_hugepage/enabled r,
+ 
+diff -Naur --no-dereference a/profiles/apparmor.d/samba-rpcd b/profiles/apparmor.d/samba-rpcd
+--- a/profiles/apparmor.d/samba-rpcd
++++ b/profiles/apparmor.d/samba-rpcd
+@@ -23,6 +23,7 @@
+   @{run}/samba/ncalrpc/np/lsarpc wr,
+   @{run}/samba/ncalrpc/np/mdssvc wr,
+   @{run}/samba/ncalrpc/np/winreg wr,
++  @{run}/samba/ncalrpc/np/samr wr,
+ 
+   # Site-specific additions and overrides. See local/README for details.
+   include if exists <local/samba-rpcd>
+diff -Naur --no-dereference a/profiles/apparmor.d/sbin.syslogd b/profiles/apparmor.d/sbin.syslogd
+--- a/profiles/apparmor.d/sbin.syslogd
++++ b/profiles/apparmor.d/sbin.syslogd
+@@ -42,6 +42,7 @@
+   /var/log/**                   rw,
+   @{run}/syslog.pid           krwl,
+   @{run}/syslogd.pid          krwl,
++  @{run}/syslogd.cache        mrw,
+   @{run}/utmp                 rw,
+   /var/spool/compaq/nic/messages_fifo rw,
+ 
+diff -Naur --no-dereference a/profiles/apparmor.d/ssh-keyscan b/profiles/apparmor.d/ssh-keyscan
+--- a/profiles/apparmor.d/ssh-keyscan
++++ b/profiles/apparmor.d/ssh-keyscan
+@@ -13,6 +13,7 @@
+ 
+ profile ssh-keyscan /usr/bin/ssh-keyscan {
+   include <abstractions/base>
++  include <abstractions/consoles>
+   include <abstractions/nameservice-strict>
+   
+   network inet dgram,
+diff -Naur --no-dereference a/profiles/apparmor.d/transmission b/profiles/apparmor.d/transmission
+--- a/profiles/apparmor.d/transmission
++++ b/profiles/apparmor.d/transmission
+@@ -36,6 +36,7 @@
+   owner /var/lib/transmission{-daemon,}/.config/ rw,
+   owner /var/lib/transmission{-daemon,}/.config/transmission-daemon/ rw,
+   owner /var/lib/transmission{-daemon,}/.config/transmission-daemon/** rw,
++  owner /var/lib/transmission{-daemon,}/.config/transmission-daemon/lock rwk,
+   owner /var/lib/transmission{-daemon,}/downloads/** rw,
+   owner /var/lib/transmission{-daemon,}/info/**      rw,
+ 
+diff -Naur --no-dereference a/profiles/apparmor.d/tunables/system b/profiles/apparmor.d/tunables/system
+--- a/profiles/apparmor.d/tunables/system
++++ b/profiles/apparmor.d/tunables/system
+@@ -35,7 +35,7 @@
+ @{u8}=[0-9]{[0-9],} 1[0-9][0-9] 2[0-4][0-9] 25[0-5]
+ 
+ # Unsigned integer over 16 bits (0...65,535 5 digits)
+-@{u16}={@{d},[1-9]@{d},[1-9][@{d}@{d},[1-9]@{d}@{d}@{d},[1-6]@{d}@{d}@{d}@{d}}
++@{u16}={@{d},[1-9]@{d},[1-9]@{d}@{d},[1-9]@{d}@{d}@{d},[1-6]@{d}@{d}@{d}@{d}}
+ 
+ # Unsigned integer over 32 bits (0...4,294,967,295 10 digits)
+ @{u32}={@{d},[1-9]@{d},[1-9]@{d}@{d},[1-9]@{d}@{d}@{d},[1-9]@{d}@{d}@{d}@{d},[1-9]@{d}@{d}@{d}@{d}@{d},[1-9]@{d}@{d}@{d}@{d}@{d}@{d},[1-9]@{d}@{d}@{d}@{d}@{d}@{d}@{d},[1-9]@{d}@{d}@{d}@{d}@{d}@{d}@{d}@{d},[1-4]@{d}@{d}@{d}@{d}@{d}@{d}@{d}@{d}@{d}}
+diff -Naur --no-dereference a/profiles/apparmor.d/unix-chkpwd b/profiles/apparmor.d/unix-chkpwd
+--- a/profiles/apparmor.d/unix-chkpwd
++++ b/profiles/apparmor.d/unix-chkpwd
+@@ -40,6 +40,7 @@
+ 
+   # disconnected paths - their non-disconnected counterpart is allowed via abstractions
+   /att/unix-chkpwd/run/authd.sock rw,
++  /att/unix-chkpwd/run/nslcd/socket rw,
+   /att/unix-chkpwd/run/systemd/journal/dev-log w,
+   /att/unix-chkpwd/run/systemd/userdb/io.systemd.DynamicUser rw,
+   /att/unix-chkpwd/run/systemd/userdb/org.gnome.DisplayManager rw,
+diff -Naur --no-dereference a/profiles/apparmor.d/zgrep b/profiles/apparmor.d/zgrep
+--- a/profiles/apparmor.d/zgrep
++++ b/profiles/apparmor.d/zgrep
+@@ -14,6 +14,7 @@
+ 
+ profile zgrep /usr/bin/{x,}zgrep {
+   include <abstractions/base>
++  include <abstractions/consoles>
+   include <abstractions/bash>
+ 
+   /dev/tty rw,
+@@ -44,6 +45,7 @@
+ 
+   profile helper {
+     include <abstractions/base>
++    include <abstractions/consoles>
+ 
+     capability dac_override,
+     capability dac_read_search,
+diff -Naur --no-dereference a/tests/regression/apparmor/Makefile b/tests/regression/apparmor/Makefile
+--- a/tests/regression/apparmor/Makefile
++++ b/tests/regression/apparmor/Makefile
+@@ -315,6 +315,7 @@
+       file_unbindable_mount \
+       fork \
+       i18n \
++      kill_signal \
+       link \
+       link_subset \
+       linkat_tmpfile \
+diff -Naur --no-dereference a/tests/regression/apparmor/e2e.sh b/tests/regression/apparmor/e2e.sh
+--- a/tests/regression/apparmor/e2e.sh
++++ b/tests/regression/apparmor/e2e.sh
+@@ -37,7 +37,7 @@
+     echo "profile $prof {}" | genprofile image=$prof --stdin
+ 
+     # Check for the zstd magic number and decompress the cache if needed
+-    if [ $(hexdump -s 8 -n 4 --format "\"%x\"" $cache_dir/profile) = "fd2fb528" ]; then
++    if [ "$(hexdump -s 8 -n 4 -e '4/1 "%02x"' "$cache_dir/profile")" = "28b52ffd" ]; then
+         # Skip past our own custom header
+         cache_md5=$(cat $cache_dir/profile | tail -c +9 | zstdcat | md5sum | awk '{ print $1 }')
+     else
+diff -Naur --no-dereference a/tests/regression/apparmor/kill_signal.sh b/tests/regression/apparmor/kill_signal.sh
+--- a/tests/regression/apparmor/kill_signal.sh
++++ b/tests/regression/apparmor/kill_signal.sh
+@@ -0,0 +1,67 @@
++#! /bin/bash
++#	Copyright (C) 2026 Canonical, Ltd
++#
++#	This program is free software; you can redistribute it and/or
++#	modify it under the terms of the GNU General Public License as
++#	published by the Free Software Foundation, version 2 of the
++#	License.
++
++#=NAME kill_signal
++#=DESCRIPTION
++# Verifies that the kill.signal profile flag changes the signal that is
++# delivered to a task confined by a profile in kill mode when it is denied
++# access. Without kill.signal the task should receive SIGKILL.
++#=END
++
++pwd=`dirname $0`
++pwd=`cd $pwd ; /bin/pwd`
++
++bin=$pwd
++
++. "$bin/prologue.inc"
++
++requires_kernel_features domain/kill.signal
++
++settest open
++
++file=$tmpdir/file
++okperm=rw
++badperm=r
++
++# Avoid writing core files for the core-dumping signals (eg. SIGABRT)
++ulimit -c 0
++
++sigkill=`kill -l KILL`
++sigabrt=`kill -l ABRT`
++sigusr1=`kill -l USR1`
++sigterm=`kill -l TERM`
++
++touch $file
++
++# Sanity checks: allowed access in kill mode must not signal the task
++genprofile flag:kill $file:$okperm
++runchecktest "KILL_SIGNAL kill mode, allowed" pass $file
++
++genprofile flag:kill flag:kill.signal=abrt $file:$okperm
++runchecktest "KILL_SIGNAL kill.signal=abrt, allowed" pass $file
++
++# Default kill mode delivers SIGKILL
++genprofile flag:kill $file:$badperm
++runchecktest "KILL_SIGNAL kill mode, denied (default SIGKILL)" signal${sigkill} $file
++
++# kill.signal must override the default signal
++genprofile flag:kill flag:kill.signal=kill $file:$badperm
++runchecktest "KILL_SIGNAL kill.signal=kill, denied" signal${sigkill} $file
++
++genprofile flag:kill flag:kill.signal=abrt $file:$badperm
++runchecktest "KILL_SIGNAL kill.signal=abrt, denied" signal${sigabrt} $file
++
++genprofile flag:kill flag:kill.signal=usr1 $file:$badperm
++runchecktest "KILL_SIGNAL kill.signal=usr1, denied" signal${sigusr1} $file
++
++genprofile flag:kill flag:kill.signal=term $file:$badperm
++runchecktest "KILL_SIGNAL kill.signal=term, denied" signal${sigterm} $file
++
++# Flag order in the profile must not matter
++genprofile flag:kill.signal=abrt flag:kill $file:$badperm
++runchecktest "KILL_SIGNAL kill.signal=abrt (reversed flag order), denied" signal${sigabrt} $file
+diff -Naur --no-dereference a/tests/regression/apparmor/net_inet_tcp_fastopen.sh b/tests/regression/apparmor/net_inet_tcp_fastopen.sh
+--- a/tests/regression/apparmor/net_inet_tcp_fastopen.sh
++++ b/tests/regression/apparmor/net_inet_tcp_fastopen.sh
+@@ -83,8 +83,8 @@
+ gen_send_no_connect()
+ {
+ 	genprofile \
+-	  "network;(send,receive,accept,listen,bind);ip=127.0.0.1;port=$port" \
+-	  "network;(send,receive,accept,listen,bind);ip=::1;port=$port" \
++	  "network;(create,send,receive,accept,listen,bind);ip=127.0.0.1;port=$port" \
++	  "network;(create,send,receive,accept,listen,bind);ip=::1;port=$port" \
+ 	  "network;(send,receive);peer=(ip=127.0.0.1)" \
+ 	  "network;(send,receive);peer=(ip=::1)" \
+ 	  "network;(setopt,getopt);ip=0.0.0.0;port=0" \
+@@ -120,7 +120,7 @@
+ 
+ # ---- positive control: when connect IS allowed, both succeed (no false deny) ----
+ genprofile \
+-  "network;(connect,send,receive,accept,listen,bind);ip=127.0.0.1;port=$port" \
++  "network;(create,connect,send,receive,accept,listen,bind);ip=127.0.0.1;port=$port" \
+   "network;(connect,send,receive);peer=(ip=127.0.0.1)" \
+   "network;(setopt,getopt);ip=0.0.0.0;port=0"
+ # Here the binary's "denied" assertion is FALSE (op allowed), so it prints
+diff -Naur --no-dereference a/tests/regression/apparmor/task.yaml b/tests/regression/apparmor/task.yaml
+--- a/tests/regression/apparmor/task.yaml
++++ b/tests/regression/apparmor/task.yaml
+@@ -34,6 +34,7 @@
+     TEST/i18n: 1
+     TEST/introspect: 1
+     TEST/io_uring: 1
++    TEST/kill_signal: 1
+     TEST/link: 1
+     TEST/link_subset: 1
+     TEST/linkat_tmpfile: 1
 diff -Naur --no-dereference a/utils/Makefile b/utils/Makefile
 --- a/utils/Makefile
 +++ b/utils/Makefile
@@ -140,6 +949,113 @@ diff -Naur --no-dereference a/utils/Makefile b/utils/Makefile
  
  .PHONY: clean
  ifndef VERBOSE
+diff -Naur --no-dereference a/utils/aa-notify.desktop b/utils/aa-notify.desktop
+--- a/utils/aa-notify.desktop
++++ b/utils/aa-notify.desktop
+@@ -3,7 +3,7 @@
+ Name=AppArmor Notify
+ Comment=Receive on screen notifications of AppArmor denials
+ TryExec=/usr/bin/aa-notify
+-Exec=/usr/bin/aa-notify --poll --merge-notifictions --since-days 1 --wait 5
++Exec=/usr/bin/aa-notify --poll --merge-notifications --since-days 1 --wait 5
+ StartupNotify=false
+ NoDisplay=true
+ X-Ubuntu-Gettext-Domain=aa-notify
+diff -Naur --no-dereference a/utils/apparmor/logparser.py b/utils/apparmor/logparser.py
+--- a/utils/apparmor/logparser.py
++++ b/utils/apparmor/logparser.py
+@@ -480,6 +480,8 @@
+                 return 'net'
+             elif event['denied_mask'] or event['operation'] == 'file_lock':
+                 return 'file'
++            elif event['denied_mask'] == '':  # lp1545776
++                return 'unknown'
+             else:
+                 raise AppArmorException('unknown file or network event type')
+ 
+diff -Naur --no-dereference a/utils/apparmor/profile_storage.py b/utils/apparmor/profile_storage.py
+--- a/utils/apparmor/profile_storage.py
++++ b/utils/apparmor/profile_storage.py
+@@ -179,6 +179,7 @@
+         write_order = [
+             'abi',
+             'inc_ie',
++            'all',
+             'rlimit',
+             'capability',
+             'cond_block',
+diff -Naur --no-dereference a/utils/apparmor/rule/__init__.py b/utils/apparmor/rule/__init__.py
+--- a/utils/apparmor/rule/__init__.py
++++ b/utils/apparmor/rule/__init__.py
+@@ -637,13 +637,25 @@
+     return (priority, audit, deny, allow_keyword, comment)
+ 
+ 
+-def quote_if_needed(data):
+-    """quote data if it contains whitespace"""
++def quote_if_needed(data, inside_parenthesis=False):
++    """quote data if it contains whitespace or (if inside parenthesis) more special characters"""
++    if inside_parenthesis:
++        return quote_for_parenthesis(data)
++
+     if ' ' in data:
+         data = '"' + data + '"'
+     return data
+ 
+ 
++def quote_for_parenthesis(data):
++    """quote data if it contains whitespace or other characters that are special/ambiguous inside parenthesis"""
++    for char in [' ', '{', '}', '(', ')']:
++        if char in data:
++            return '"' + data + '"'
++
++    return data
++
++
+ def check_dict_keys(d, possible_keys, type_all):
+     """Check that all keys in dictionary are among possible keys"""
+     if d == type_all or d == {}:
+@@ -673,7 +685,7 @@
+ def print_dict_values(d, type_all, prefix=None):
+     if d == type_all:
+         return ''
+-    to_print = ' '.join(f'{k}={quote_if_needed(str(v))}' for k, v in d.items())
++    to_print = ' '.join(f'{k}={quote_if_needed(str(v), bool(prefix))}' for k, v in d.items())
+     if prefix:
+         return f' {prefix}=({to_print})'
+     else:
+diff -Naur --no-dereference a/utils/apparmor/rule/dbus.py b/utils/apparmor/rule/dbus.py
+--- a/utils/apparmor/rule/dbus.py
++++ b/utils/apparmor/rule/dbus.py
+@@ -190,24 +190,21 @@
+         interface   = self._get_aare_rule_part('interface', self.interface, self.all_interfaces)  # noqa: E221
+         member      = self._get_aare_rule_part('member',    self.member,    self.all_members)  # noqa: E221
+ 
+-        peername    = self._get_aare_rule_part('name',      self.peername,  self.all_peernames)  # noqa: E221
+-        peerlabel   = self._get_aare_rule_part('label',     self.peerlabel, self.all_peerlabels)  # noqa: E221
++        peername    = self._get_aare_rule_part('name',      self.peername,  self.all_peernames,     True)  # noqa: E221
++        peerlabel   = self._get_aare_rule_part('label',     self.peerlabel, self.all_peerlabels,    True)  # noqa: E221
+         peer = peername + peerlabel
+         if peer:
+             peer = ' peer=(%s)' % peer.strip()
+ 
+         return ('%s%sdbus%s%s%s%s%s%s%s,%s' % (space, self.modifiers_str(), access, bus, path, name, interface, member, peer, self.comment))
+ 
+-    def _get_aare_rule_part(self, prefix, value, all_values):
++    def _get_aare_rule_part(self, prefix, value, all_values, inside_parenthesis=False):
+         """helper function to write a rule part
+            value is expected to be a AARE"""
+         if all_values:
+             return ''
+         elif value:
+-            if re.match("(?<!@){", value.regex):  # apparmor_parser doesn't properly handle unquoted {} AARE
+-                return ' %(prefix)s="%(value)s"' % {'prefix': prefix, 'value': value.regex}
+-            else:
+-                return ' %(prefix)s=%(value)s' % {'prefix': prefix, 'value': quote_if_needed(value.regex)}
++            return ' %(prefix)s=%(value)s' % {'prefix': prefix, 'value': quote_if_needed(value.regex, inside_parenthesis)}
+         else:
+             raise AppArmorBug('Empty %(prefix_name)s in %(rule_name)s rule' % {'prefix_name': prefix, 'rule_name': self.rule_name})
+ 
 diff -Naur --no-dereference a/utils/notify.conf b/utils/notify.conf
 --- a/utils/notify.conf
 +++ b/utils/notify.conf
@@ -152,3 +1068,157 @@ diff -Naur --no-dereference a/utils/notify.conf b/utils/notify.conf
  
  # OPTIONAL - custom notification filtering
  # filter.profile=""
+diff -Naur --no-dereference a/utils/test/test-dbus.py b/utils/test/test-dbus.py
+--- a/utils/test/test-dbus.py
++++ b/utils/test/test-dbus.py
+@@ -424,10 +424,13 @@
+         ('dbus receive,',                                                    'dbus receive,'),
+         ('dbus eavesdrop,',                                                  'dbus eavesdrop,'),
+         ('dbus bind bus = foo name = bar,',                                  'dbus bind bus=foo name=bar,'),
++        ('dbus bind bus = foo name = {foo,bar},',                            'dbus bind bus=foo name={foo,bar},'),
+         ('dbus send peer=(  label = /foo ) ,',                               'dbus send peer=(label=/foo),'),
+         ('dbus (receive) member=baz,',                                       'dbus receive member=baz,'),
+         ('dbus send path = /foo,',                                           'dbus send path=/foo,'),
+         ('dbus receive peer=(label=foo),',                                   'dbus receive peer=(label=foo),'),
++        ('dbus receive peer=(label={foo,bar}),',                             'dbus receive peer=(label="{foo,bar}"),'),  # quotes needed inside parenthesis
++        ('dbus receive peer=(label="{foo,bar}"),',                           'dbus receive peer=(label="{foo,bar}"),'),  # quotes needed inside parenthesis
+         ('dbus (send receive) peer=(name=/usr/bin/bar),',                    'dbus (receive send) peer=(name=/usr/bin/bar),'),
+         ('dbus (,  receive  ,,, send  ,) interface=/sbin/baz,',              'dbus (receive send) interface=/sbin/baz,'),  # XXX leading and trailing ',' inside (...) causes error
+         ('  priority=123 deny dbus         send      interface = ( foo ),',  'priority=123 deny dbus send interface=foo,'),
+diff -Naur --no-dereference a/utils/test/test-file.py b/utils/test/test-file.py
+--- a/utils/test/test-file.py
++++ b/utils/test/test-file.py
+@@ -113,7 +113,7 @@
+     tests = (
+         #                                    exception          matches regex
+         ('/foo x,',                         (AppArmorException, True)),  # should be *x
+-        ('/foo raw,',                       (AppArmorException, True)),  # r and a conflict
++        ('/foo raw,',                       (AppArmorException, True)),  # w and a conflict
+         ('deny /foo ix,',                   (AppArmorException, True)),  # endy only allows x, but not *x
+         ('deny /foo Px,',                   (AppArmorException, True)),  # deny only allows x, but not *x
+         ('deny /foo Pi,',                   (AppArmorException, True)),  # missing 'x', and P not allowed
+@@ -273,7 +273,7 @@
+ 
+ 
+         # misc
+-        (      ('/foo',       'rwa',              'ix',       '/bar', False,  False,        False),        AppArmorException),  # 'r' and 'a' conflict  # noqa: E201
++        (      ('/foo',       'rwa',              'ix',       '/bar', False,  False,        False),        AppArmorException),  # 'w' and 'a' conflict  # noqa: E201
+         (      ('/foo',       None,               'rw',       '/bar', False,  False,        False),        AppArmorBug),        # file perms in exec perms parameter  # noqa: E201
+         (      ('/foo',       'ix',               None,       '/bar', False,  False,        False),        AppArmorBug),        # exec perms in file perms parameter  # noqa: E201
+         (      ('foo',        'rw',               'ix',       '/bar', False,  False,        False),        AppArmorException),  # path doesn't start with /  # noqa: E201
+diff -Naur --no-dereference a/utils/test/test-libapparmor-test_multi.py b/utils/test/test-libapparmor-test_multi.py
+--- a/utils/test/test-libapparmor-test_multi.py
++++ b/utils/test/test-libapparmor-test_multi.py
+@@ -26,7 +26,9 @@
+ 
+     def _run_test(self, params, expected):
+         # tests[][expected] is a dummy, replace it with the real values
+-        if params.split('/')[-1] in log_to_skip:
++        testname = params.split('/')[-1]
++
++        if testname in log_to_skip:
+             return
+ 
+         expected = self._parse_libapparmor_test_multi(params)
+@@ -72,9 +74,9 @@
+                     pass  # XXX 'exec' + network? really?
+                 elif parsed_items['operation'] == 'ptrace' and label == 'name2' and params.endswith('/ptrace_garbage_lp1689667_1'):
+                     pass  # libapparmor would better qualify this case as invalid event
+-                elif not parsed_items.get(label, None):
++                elif not parsed_items.get(label, None) and not (testname in log_with_empty_fields and parsed_items[label] == ''):
+                     raise Exception('parsed_items[{}] not set'.format(label))
+-                elif not expected.get(label, None):
++                elif not expected.get(label, None) and not (testname in log_with_empty_fields and expected[label] == ''):
+                     raise Exception('expected[{}] not set'.format(label))
+                 else:
+                     self.assertEqual(str(parsed_items[label]), expected[label], label + ' differs')
+@@ -166,6 +168,7 @@
+ 
+ # tests that cause an empty log
+ log_to_profile_known_empty_log = [
++    'file_empty_denied_mask-lp1545776',  # file event with empty denied mask
+     'file_without_filename',  # file event without filename
+     'ptrace_garbage_lp1689667_1',  # no denied= in log
+     'ptrace_no_denied_mask',  # no denied= in log
+@@ -173,6 +176,11 @@
+     'testcase_unix_no_denied_issue541',  # no denied_mask in log
+ ]
+ 
++# tests that have empty (but non-None) fields
++log_with_empty_fields = [
++    'file_empty_denied_mask-lp1545776',  # file event with empty denied mask
++]
++
+ 
+ class TestLogToProfile(AATest):
+     """Check if the libraries/libapparmor/testsuite/test_multi tests result in the expected profile"""
+diff -Naur --no-dereference a/utils/test/test-network.py b/utils/test/test-network.py
+--- a/utils/test/test-network.py
++++ b/utils/test/test-network.py
+@@ -312,7 +312,10 @@
+         (' priority=+123    allow network         tcp      ,# foo bar',       'priority=123 allow network tcp, # foo bar'),
+         ('   network interface=eth0,',                                       'network interface=eth0,'),
+         ('   network label="foo bar",',                                      'network label="foo bar",'),
++        ('   network label={foo,bar},',                                      'network label={foo,bar},'),  # no quotes needed
+         ('   network peer=(label=bar),',                                     'network peer=(label=bar),'),
++        ('   network peer=(label={foo,bar}),',                               'network peer=(label="{foo,bar}"),'),  # quotes needed inside parenthesis
++        ('   network peer=(label="{foo,bar}"),',                             'network peer=(label="{foo,bar}"),'),  # quotes needed inside parenthesis
+ 
+     )
+ 
+diff -Naur --no-dereference a/utils/test/test-profile-storage.py b/utils/test/test-profile-storage.py
+--- a/utils/test/test-profile-storage.py
++++ b/utils/test/test-profile-storage.py
+@@ -13,7 +13,9 @@
+ 
+ from apparmor.common import AppArmorBug, AppArmorException
+ from apparmor.profile_storage import ProfileStorage, add_or_remove_flag, split_flags, var_transform
++from apparmor.rule.all import AllRule
+ from apparmor.rule.capability import CapabilityRule
++from apparmor.rule.file import FileRule
+ from apparmor.rule.include import IncludeRule
+ from common_test import AATest, setup_all_loops
+ 
+@@ -39,6 +41,17 @@
+             self.storage['foo'] = 'bar'
+ 
+ 
++class AaTest_get_rules_clean(AATest):
++    def test_all_rule_is_written(self):
++        # 'all' was missing from the write order, which made every tool that
++        # rewrites a profile drop the rule
++        prof_storage = ProfileStorage('/foo', '', 'test')
++        prof_storage['all'].add(AllRule())
++        prof_storage['file'].add(FileRule.create_instance('/bar r,'))
++
++        self.assertEqual(prof_storage.get_rules_clean(1), ['  all,', '', '  /bar r,', ''])
++
++
+ class AaTest_get_header(AATest):
+     tests = (
+         # name       embedded_hat  depth  flags       attachment  xattrs          prof.keyw.  comment  expected
+diff -Naur --no-dereference a/utils/test/test-unix.py b/utils/test/test-unix.py
+--- a/utils/test/test-unix.py
++++ b/utils/test/test-unix.py
+@@ -40,6 +40,7 @@
+         ('unix peer=(addr=@/tmp/foo-??????),',              UnixRule(UnixRule.ALL,      UnixRule.ALL,                     UnixRule.ALL,                 {'addr': '@/tmp/foo-??????'},   False, False, False, '')),
+         ('unix peer=(addr="@/tmp/f o-??????"),',            UnixRule(UnixRule.ALL,      UnixRule.ALL,                     UnixRule.ALL,                 {'addr': '@/tmp/f o-??????'},   False, False, False, '')),
+         ('unix peer=(addr=@/tmp/foo-*),',                   UnixRule(UnixRule.ALL,      UnixRule.ALL,                     UnixRule.ALL,                 {'addr': '@/tmp/foo-*'},        False, False, False, '')),
++        ('unix peer=(addr="@/tmp/{foo,bar}-*"),',           UnixRule(UnixRule.ALL,      UnixRule.ALL,                     UnixRule.ALL,                 {'addr': '@/tmp/{foo,bar}-*'},  False, False, False, '')),
+         ('unix (accept, rw) protocol=AA type=BB opt=AA label=bb peer=(addr=a label=bb),',
+                                                             UnixRule(('accept', 'rw'),  {'type': 'BB', 'protocol': 'AA'}, {'opt': 'AA', 'label': 'bb'}, {'addr': 'a', 'label': 'bb'},   False, False, False, '')),  # noqa: E127
+         ('unix peer=( label=la, addr="@/h"),',              UnixRule(UnixRule.ALL,      UnixRule.ALL,                     UnixRule.ALL,                {'addr': '@/h', 'label': 'la'},  False, False, False, '')),
+@@ -185,6 +186,13 @@
+         ('     audit  unix                                                                                                                   ,    # foo  ', 'audit unix, # foo'),
+         ('     audit deny unix                                                   label  =  foo                                               ,           ', 'audit deny unix label=foo,'),
+         ('     audit allow unix                                                  peer  =  (addr  =  a)                                       ,    # foo  ', 'audit allow unix peer=(addr=a), # foo'),
++        ('     audit allow unix                                                            addr  = "@/tmp/{foo,bar}-*"                       ,    # foo  ', 'audit allow unix addr=@/tmp/{foo,bar}-*, # foo'),           # no quotes needed (only inside parenthesis)
++        ('     audit allow unix                                                            addr  = "@/tmp/foo(bar"                           ,    # foo  ', 'audit allow unix addr=@/tmp/foo(bar, # foo'),               # no quotes needed (only inside parenthesis)
++        ('     audit allow unix                                                            addr  = "@/tmp/foo bar"                           ,    # foo  ', 'audit allow unix addr="@/tmp/foo bar", # foo'),             # quotes needed (space)
++        ('     audit allow unix                                                  peer  =  (addr  =  @/tmp/{foo,bar}-* )                      ,    # foo  ', 'audit allow unix peer=(addr="@/tmp/{foo,bar}-*"), # foo'),  # quotes needed inside parenthesis
++        ('     audit allow unix                                                  peer  =  (addr  = "@/tmp/{foo,bar}-*")                      ,    # foo  ', 'audit allow unix peer=(addr="@/tmp/{foo,bar}-*"), # foo'),  # quotes needed inside parenthesis
++        ('     audit allow unix                                                  peer  =  (addr  = "@/tmp/foo(bar")                          ,    # foo  ', 'audit allow unix peer=(addr="@/tmp/foo(bar"), # foo'),      # quotes needed inside parenthesis
++        ('     audit allow unix                                                  peer  =  (addr  = "@/tmp/foo bar")                          ,    # foo  ', 'audit allow unix peer=(addr="@/tmp/foo bar"), # foo'),      # quotes needed (space)
+         ('     deny unix                                                   type  =  foo                                                      ,           ', 'deny unix type=foo,'),
+         ('     allow unix                                                              peer  =  (label=bb)                                   ,    # foo  ', 'allow unix peer=(label=bb), # foo'),
+         ('     unix                                                                                                                          ,    # foo  ', 'unix, # foo'),
