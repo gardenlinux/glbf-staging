@@ -55,6 +55,9 @@ override_dh_auto_build:
 
 override_dh_auto_test:
 ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	# Temporary workaround for quilt not creating empty files; can
+	# be removed once 5.0.3 is imported.
+	touch libraries/libapparmor/testsuite/test_multi/file_empty_denied_mask-lp1545776.err
 	dh_auto_test -Dlibraries/libapparmor -- V=1
 	# Doesn't make sense to run utils tests without Python version
 	#dh_auto_test -Dutils -- V=1
@@ -64,6 +67,7 @@ ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	# and we need to specify a different libapparmor CPython module for each
 	# Also set APPARMOR_NOTIFY to use our Python version
 	set -e; for py in $(shell py3versions -s) ; do \
+		touch libraries/libapparmor.$$py/testsuite/test_multi/file_empty_denied_mask-lp1545776.err; \
 		PYTHON=/usr/bin/$$py dh_auto_test \
 			-D libraries/libapparmor.$$py -- PYTHON=/usr/bin/$$py; \
 		LIBAPPARMOR_BASEDIR=../../libraries/libapparmor.$$py\
