@@ -1,0 +1,25 @@
+From e804872b6df07be7f020dfd303579c4e22b10875 Mon Sep 17 00:00:00 2001
+From: Roy Marples <roy@marples.name>
+Date: Mon, 30 Nov 2026 14:34:22 +0000
+Subject: [PATCH] privsep: Guard against duplicate daemonisations
+Forwarded: not-needed
+
+Fixes #767
+---
+ src/privsep.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/privsep.c b/src/privsep.c
+index f35502e0..d3df614c 100644
+--- a/src/privsep.c
++++ b/src/privsep.c
+@@ -1043,6 +1043,9 @@ ps_daemonised(struct dhcpcd_ctx *ctx)
+ 	struct ps_process *psp;
+ 	ssize_t err = 0;
+ 
++	if (ctx->options & DHCPCD_DAEMONISED)
++		return 0;
++
+ 	dhcpcd_daemonised(ctx);
+ 
+ 	/* Echo the message to all processes */
