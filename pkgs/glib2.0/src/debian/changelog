@@ -1,3 +1,25 @@
+glib2.0 (2.90.2-1) unstable; urgency=medium
+
+  [ Simon McVittie ]
+  * d/watch: Watch for stable (even-numbered) releases
+  * New upstream stable release, including:
+    - Denial-of-service fixes in GDBus (CVE-2026-140124, CVE-2026-140063)
+    - Fix a deadlock affecting geoclue (Closes: #1154580)
+  * d/p/glocalfileoutputstream-preserve-errno-when-following-syml.patch:
+    Add patch from 2.91.0 fixing permissions error reporting.
+    This is a bug fix in its own right, but also lets the patch for
+    #1147411 apply more cleanly.
+  * d/p/glocalfileoutputstream-simplify-handle_overwrite_open.patch:
+    Add patch proposed upstream to fix a time-of-check/time-of-use issue
+    when overwriting files in an attacker-writeable directory such as /tmp
+    (CVE-2026-86469, Closes: #1147411)
+
+  [ Jeremy Bícha ]
+  * Salsa-CI: Remove reprotest override
+  * Salsa-CI: Opt into the cross build test
+
+ -- Simon McVittie <smcv@debian.org>  Wed, 02 Dec 2026 17:28:09 +0000
+
 glib2.0 (2.90.1-2) unstable; urgency=medium
 
   * Re-upload with all orig tarballs, no source changes
