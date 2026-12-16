@@ -2,8 +2,15 @@ name: delete-branch-on-close
 
 # Delete an update bot's staging branch when its PR is closed, whether merged or
 # not, so re-running the same update is not blocked by the leftover branch.
+#
+# pull_request_target, not pull_request: pull_request needs the PR's synthetic
+# merge commit and does not fire for PRs that conflict with their base (e.g.
+# update drafts left with conflict markers). This job never checks out or runs
+# PR code, and PR-controlled strings only reach the shell through env vars.
+# Like every pull_request_target workflow, the copy on the default branch is
+# the one that runs.
 on:
-  pull_request:
+  pull_request_target:
     types: [closed]
 
 # The branch is deleted with the update App's token; GITHUB_TOKEN only needs to read.
@@ -13,8 +20,11 @@ permissions:
 jobs:
   delete-branch:
     # Cheap pre-filter; the authoritative gates (bot authorship by numeric id,
-    # branch convention) run in the step.
-    if: startsWith(github.event.pull_request.head.ref, 'update-staging/')
+    # branch convention) run in the step. Only same-repo heads: a fork's
+    # branch of the same name must never delete ours.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'update-staging/')
     runs-on: ubuntu-latest
     env:
       HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
