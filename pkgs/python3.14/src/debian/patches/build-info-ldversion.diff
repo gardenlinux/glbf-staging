@@ -29,19 +29,14 @@ Co-authored-by: Filipe Laíns <lains@riseup.net>
  create mode 100644 Misc/NEWS.d/next/Build/2025-12-09-14-23-51.gh-issue-131372.2TAEyz.rst
 
 Origin: https://github.com/python/cpython/commit/c0d0f4b72a4ae5b1fc5c89ebcd20a9e59d82b914
-diff --git a/Misc/NEWS.d/next/Build/2025-12-09-14-23-51.gh-issue-131372.2TAEyz.rst b/Misc/NEWS.d/next/Build/2025-12-09-14-23-51.gh-issue-131372.2TAEyz.rst
-new file mode 100644
-index 00000000000..fd53e8c2813
 --- /dev/null
 +++ b/Misc/NEWS.d/next/Build/2025-12-09-14-23-51.gh-issue-131372.2TAEyz.rst
 @@ -0,0 +1,2 @@
 +Add ``LDVERSION`` and ``EXE`` to the ``base_interpreter`` value of
 +``build-details.json``.
-diff --git a/Tools/build/generate-build-details.py b/Tools/build/generate-build-details.py
-index ed9ab2844d2..8272635bc62 100644
 --- a/Tools/build/generate-build-details.py
 +++ b/Tools/build/generate-build-details.py
-@@ -48,7 +48,9 @@ def generate_data(schema_version: str) -> collections.defaultdict[str, Any]:
+@@ -125,7 +125,9 @@ def generate_data(schema_version: str) -
      #data['base_interpreter'] = sys._base_executable
      data['base_interpreter'] = os.path.join(
          sysconfig.get_path('scripts'),
@@ -52,6 +47,3 @@ index ed9ab2844d2..8272635bc62 100644
      )
      data['platform'] = sysconfig.get_platform()
  
--- 
-2.53.0
-

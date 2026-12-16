@@ -5,7 +5,7 @@ Bug-Debian: https://bugs.debian.org/1121810
 Bug-Upstream: https://github.com/python/steering-council/issues/341
 --- a/Makefile.pre.in
 +++ b/Makefile.pre.in
-@@ -806,11 +806,11 @@
+@@ -808,11 +808,11 @@ list-targets:
  
  .PHONY: build_all
  build_all:	check-clean-src check-app-store-compliance $(BUILDPYTHON) platform sharedmods \
@@ -19,7 +19,7 @@ Bug-Upstream: https://github.com/python/steering-council/issues/341
  
  .PHONY: build_emscripten
  build_emscripten: build_wasm web_example web_example_pyrepl_jspi
-@@ -1021,8 +1021,8 @@
+@@ -1023,8 +1023,8 @@ pybuilddir.txt: $(PYTHON_FOR_BUILD_DEPS)
  		exit 1 ; \
  	fi
  
@@ -30,7 +30,7 @@ Bug-Upstream: https://github.com/python/steering-council/issues/341
  
  # Build static library
  $(LIBRARY): $(LIBRARY_OBJS)
-@@ -2829,7 +2829,7 @@
+@@ -2832,7 +2832,7 @@ libinstall:	all $(srcdir)/Modules/xxmodu
  	done
  	$(INSTALL_DATA) `cat pybuilddir.txt`/_sysconfigdata_$(ABIFLAGS)_$(MACHDEP)_$(MULTIARCH).py $(DESTDIR)$(LIBDEST); \
  	$(INSTALL_DATA) `cat pybuilddir.txt`/_sysconfig_vars_$(ABIFLAGS)_$(MACHDEP)_$(MULTIARCH).json $(DESTDIR)$(LIBDEST); \
@@ -41,7 +41,7 @@ Bug-Upstream: https://github.com/python/steering-council/issues/341
  	@ # installed library code. The patch has been previously validated against
 --- a/Lib/test/test_build_details.py
 +++ b/Lib/test/test_build_details.py
-@@ -131,7 +131,7 @@
+@@ -132,7 +132,7 @@ class CPythonBuildDetailsTests(unittest.
                  dirname = os.path.join(projectdir, f.read())
          else:
              dirname = sysconfig.get_path('stdlib')

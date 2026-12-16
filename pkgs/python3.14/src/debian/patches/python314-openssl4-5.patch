@@ -15,7 +15,7 @@ Co-authored-by: Charlie Lin <tuug@gmx.us>
 
 --- a/Lib/test/test_poplib.py
 +++ b/Lib/test/test_poplib.py
-@@ -184,7 +184,8 @@
+@@ -184,7 +184,8 @@ class DummyPOP3Handler(asynchat.async_ch
                  elif err.args[0] == ssl.SSL_ERROR_EOF:
                      return self.handle_close()
                  # TODO: SSLError does not expose alert information
@@ -25,7 +25,7 @@ Co-authored-by: Charlie Lin <tuug@gmx.us>
                        "SSLV3_ALERT_CERTIFICATE_UNKNOWN" in err.args[1]):
                      return self.handle_close()
                  raise
-@@ -415,6 +416,7 @@
+@@ -415,6 +416,7 @@ class TestPOP3Class(TestCase):
          self.assertEqual(ctx.check_hostname, True)
          with self.assertRaises(ssl.CertificateError):
              resp = self.client.stls(context=ctx)
@@ -39,11 +39,11 @@ Co-authored-by: Charlie Lin <tuug@gmx.us>
 +Add OpenSSL 4.0.0 support to test configurations.
 --- a/Tools/ssl/multissltests.py
 +++ b/Tools/ssl/multissltests.py
-@@ -54,6 +54,7 @@
+@@ -42,6 +42,7 @@ OPENSSL_OLD_VERSIONS = [
+     "3.3.7",
      "3.4.8",
-     "3.5.9",
      "3.6.5",
 +    "4.0.0",
-     # See make_ssl_data.py for notes on adding a new version.
  ]
  
+ OPENSSL_RECENT_VERSIONS = [
