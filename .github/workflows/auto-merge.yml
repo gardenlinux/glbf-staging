@@ -35,7 +35,7 @@ jobs:
     steps:
       - name: Mint a GitHub App installation token
         id: app-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.GLBF_UPDATE_APP_ID }}
           private-key: ${{ secrets.GLBF_UPDATE_APP_KEY }}
@@ -44,7 +44,7 @@ jobs:
       # approving its own PR, and approving with GITHUB_TOKEN is disabled.
       - name: Mint the approval App installation token
         id: approve-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.GL_APPROVAL_APP_ID }}
           private-key: ${{ secrets.GL_APPROVAL_APP_KEY }}
