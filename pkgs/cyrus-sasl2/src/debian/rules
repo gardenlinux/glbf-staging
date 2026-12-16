@@ -31,9 +31,6 @@ endif
 # package maintainers to append LDFLAGS
 export DEB_LDFLAGS_MAINT_APPEND = -Wl,-z,defs
 
-# Save Berkeley DB used for building the package
-BDB_VERSION ?= $(shell LC_ALL=C dpkg-query -l 'libdb[45].[0-9]-dev' | grep ^ii | sed -e 's|.*\s\libdb\([45]\.[0-9]\)-dev\s.*|\1|')
-
 # SQL support may be turned off during the build, but is on by default.
 ifeq (,$(findstring no-sql,$(DEB_BUILD_OPTIONS))$(findstring pkg.cyrus-sasl2.nosql,$(DEB_BUILD_PROFILES)))
 	CONFIGURE_SQL=--enable-sql
@@ -93,6 +90,8 @@ CONFIGURE_COMMON_OPTIONS= \
 	--with-pam=/usr \
 	--with-saslauthd=/var/run/saslauthd \
 	$(CONFIGURE_LDAP) \
+	--with-dblib=lmdb \
+	--with-dbpath=/var/lib/sasl2/sasldb2 \
 	--with-configdir=/etc/sasl2:/etc/sasl:/usr/lib/$(DEB_HOST_MULTIARCH)/sasl2:/usr/lib/sasl2 \
 	--with-plugindir=/usr/lib/$(DEB_HOST_MULTIARCH)/sasl2 \
 	--sysconfdir=/etc \
@@ -192,7 +191,6 @@ override_dh_auto_install-arch:
 
 	# Note the version of Berkeley DB used to build this package
 	mkdir -p $(TMP_MIT)/usr/lib/sasl2
-	echo $(BDB_VERSION) > $(TMP_MIT)/usr/lib/sasl2/berkeley_db.txt
 
 	# Alter the default location and names of files to fit Debian
 	# policy and better integrate with the Debian system.
@@ -201,7 +199,6 @@ override_dh_auto_install-arch:
 		$(TMP_MIT)/usr/share/man/man8/saslpluginviewer.8
 	install -m 644 saslauthd/saslauthd.mdoc \
 		$(TMP_MIT)/usr/share/man/man8/saslauthd.8
-	mv $(TMP_MIT)/usr/sbin/dbconverter-2 $(TMP_MIT)/usr/sbin/sasldbconverter2
 
 	# Install sample-{client,server} with Debianized names
 	install -m 755 -D sample/sample-client \

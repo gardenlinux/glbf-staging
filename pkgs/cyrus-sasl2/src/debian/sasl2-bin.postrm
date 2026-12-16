@@ -13,7 +13,9 @@
 set -e
 
 FALLBACK_RUN_DIR=/var/run/saslauthd
-SASLDB_FILE=/etc/sasldb2
+SASLDB_DIR=/var/lib/sasl2
+SASLDB_FILE=/var/lib/sasl2/sasldb2
+OLD_SASLDB_FILE=/etc/sasldb2
 
 # Debconf hook. We don't rely on debconf being present at this time.
 if [ -e /usr/share/debconf/confmodule ];then
@@ -35,7 +37,7 @@ case "$1" in
 			dpkg-statoverride --remove $FALLBACK_RUN_DIR || true
 		fi
 
-		# Purge /etc/sasldb2? If Debconf is not installed, it will
+		# Purge /var/lib/sasl2/sasldb2? If Debconf is not installed, it will
 		# not be touched.
 		if [ "$DEBCONFEXISTS" = "true" ]; then
 			db_title "Cyrus SASL" || true
@@ -45,7 +47,19 @@ case "$1" in
 			db_get cyrus-sasl2/purge-sasldb2
 
 			if [ "$RET" = "true" ]; then
-				rm -f $SASLDB_FILE
+				rm -f $SASLDB_FILE "${SASLDB_FILE}-lock"
+				rm -f $OLD_SASLDB_FILE "${OLD_SASLDB_FILE}-lock"
+				# Remove the statoverride for the sasldb file
+				if dpkg-statoverride --list $SASLDB_FILE >/dev/null 2>&1; then
+					dpkg-statoverride --remove $SASLDB_FILE || true
+				fi
+				if dpkg-statoverride --list $OLD_SASLDB_FILE >/dev/null 2>&1; then
+					dpkg-statoverride --remove $OLD_SASLDB_FILE || true
+				fi
+				if dpkg-statoverride --list $SASLDB_DIR >/dev/null 2>&1; then
+					dpkg-statoverride --remove $SASLDB_DIR || true
+				fi
+				rmdir --ignore-fail-on-non-empty $SASLDB_DIR || true
 			fi
 		fi
 		if [ ! -e $SASLDB_FILE ]; then
