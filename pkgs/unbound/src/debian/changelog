@@ -1,3 +1,38 @@
+unbound (1.26.3-1) unstable; urgency=medium
+
+  * new upstream security release (Closes: #1156920):
+   - CVE-2026-133557 (CRITICAL): Possible arbitrary code execution
+     via the DNS-over-QUIC acknowledgment callback
+   - CVE-2026-133569 (CRITICAL): Possible arbitrary code execution
+     when jostling a DNS-over-QUIC stream
+   - CVE-2026-129515 (HIGH): Crash on empty CNAME RRset
+     on ANY and RRSIG queries
+   - CVE-2026-131913 (HIGH): CONNECTION_CLOSE with empty reason
+     crashes the DNS-over-QUIC logging
+     path at verbosity 3 and above
+   - CVE-2026-129554 (MEDIUM): Possible heap use-after-free
+     when a client query over a stream transport is jostled out
+   - CVE-2026-133572 (MEDIUM): Leak of uninitialized heap memory
+     on the cleartext error path of DNSCrypt processing
+   - CVE-2026-134904 (MEDIUM): Possible crash when combining
+     fast_reload, respip and tags
+   - CVE-2026-134909 (MEDIUM): Race condition on TCP outbound traffic
+     could lead to denial of service
+   - CVE-2026-134918 (MEDIUM): Possible crash when combining fast_reload
+     and logically malformed configuration
+   - CVE-2026-137154 (MEDIUM): Possible denial of service
+     with tcp-connection-limit
+   - CVE-2026-134912 (LOW): Case-sensitive comparison for DNS64 PTR query
+     can partially deny synthesis
+  * d/changelog: fix typo in previous entry
+  * enable DNS-over-QUIC (DoQ), with libngtcp2 deps (Closes: #1156372)
+    Please note: DoQ-related vulnerabilities listed above, namely:
+     CVE-2026-133557 (CRIT), CVE-2026-133569 (CRIT), CVE-2026-131913 (HIGH)
+    are not affecting debian because DNS over QUICK is not enabled until
+    this very release
+
+ -- Michael Tokarev <mjt@tls.msk.ru>  Wed, 09 Dec 2026 19:32:43 +0300
+
 unbound (1.26.2-1) unstable; urgency=medium
 
   * d/control: drop now-redundant Priority: optional
@@ -6,8 +41,8 @@ unbound (1.26.2-1) unstable; urgency=medium
   * d/control: Standards-Version: 4.7.4 (no changes)
   * new upstream security/bugfix release:
    - CVE-2026-97206 - severity: HIGH
-     DoQ path-migration can lead to use-after-free o
-     n multi-threaded deployments.
+     DoQ path-migration can lead to use-after-free
+     on multi-threaded deployments.
    - CVE-2026-50106 - severity: MEDIUM
      Possible insecure NXDOMAIN for non-existing records under a
      configured island trust anchor underneath an insecure parent.
