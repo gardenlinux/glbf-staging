@@ -1,0 +1,14 @@
+minimumLimaVersion: 2.0.0
+
+base:
+- _images/gardenlinux-2150.yaml
+
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux -o pipefail
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get -y install containerd
+    systemctl enable --now containerd

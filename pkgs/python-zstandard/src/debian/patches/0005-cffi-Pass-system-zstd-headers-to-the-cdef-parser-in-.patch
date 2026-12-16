@@ -1,0 +1,39 @@
+From: Boyuan Yang <byang@debian.org>
+Date: Fri, 27 Nov 2026 17:15:56 -0500
+Subject: cffi: Pass system zstd headers to the cdef parser in a fixed order
+
+get_ffi(system_zstd=True) collects zstd_errors.h, zstd.h and zdict.h
+from the preprocessor output into a set, so the order in which they
+are fed to the CFFI cdef parser depends on string hash randomization,
+and some orders fail to parse. Across PYTHONHASHSEED 0-9 the build
+failed 8 times out of 10; with the fixed order zstd_errors.h, zstd.h,
+zdict.h it succeeded 10 times out of 10.
+
+Forwarded: no
+---
+ make_cffi.py | 11 ++++++++---
+ 1 file changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/make_cffi.py b/make_cffi.py
+index bed9161..408195f 100644
+--- a/make_cffi.py
++++ b/make_cffi.py
+@@ -188,10 +188,15 @@ def get_ffi(system_zstd = False):
+             compiler.preprocess(os.path.join(temp_dir, "input.h"),
+                                 os.path.join(temp_dir, "output.h"))
+             with open(os.path.join(temp_dir, "output.h"), "r") as f:
+-                headers = list({
+-                    m.group(1) for m in map(include_re.match, f)
++                discovered_headers = {
++                    os.path.basename(m.group(1)): m.group(1)
++                    for m in map(include_re.match, f)
+                     if m is not None
+-                })
++                }
++                headers = [
++                    discovered_headers[name]
++                    for name in ("zstd_errors.h", "zstd.h", "zdict.h")
++                ]
+ 
+     # musl 1.1 doesn't define qsort_r. We need to force using the C90
+     # variant.

@@ -1,0 +1,69 @@
+Tests:
+ regress,
+Restrictions:
+ allow-stderr,
+ isolation-container,
+ needs-sudo,
+Depends:
+ devscripts,
+ dropbear,
+ haveged,
+ openssh-client,
+ openssh-server,
+ openssh-tests,
+ openssl,
+ passwd,
+ procps,
+ putty-tools,
+ pwgen,
+ python3-twisted,
+ sudo,
+ sysvinit-utils,
+
+Tests:
+ socket-activation,
+Restrictions:
+ allow-stderr,
+ isolation-container,
+ needs-sudo,
+Depends:
+ openssh-client,
+ openssh-server,
+ passwd,
+
+Tests:
+ xinetd,
+Restrictions:
+ allow-stderr,
+ isolation-container,
+ needs-sudo,
+Depends:
+ netcat-openbsd,
+ openssh-client,
+ openssh-server,
+ passwd,
+ xinetd,
+
+Tests:
+ password-auth-no-pam,
+Restrictions:
+ allow-stderr,
+ isolation-container,
+ needs-root,
+Depends:
+ openssh-client,
+ openssh-server,
+ passwd,
+ sshpass,
+
+# Regression test for Debian #1148080 / LP: #2169738
+Tests:
+ purge-keeps-config-with-counterpart,
+Restrictions:
+ allow-stderr,
+ breaks-testbed,
+ isolation-container,
+ needs-root,
+Depends:
+ openssh-client,
+ openssh-server,

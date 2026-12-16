@@ -1,0 +1,17 @@
+Description:
+ O_PATH is a Linux extension. The corresponding extension on GNU/Hurd is O_NORW.
+Author: Mattias Ellert <mattias.ellert@physics.uu.se>
+
+--- a/library/readproc.c
++++ b/library/readproc.c
+@@ -65,6 +65,10 @@
+ #define O_PATH O_NORW
+ #endif
+ 
++#ifndef O_PATH
++#define O_PATH O_NORW
++#endif
++
+ #ifdef FALSE_THREADS
+ #define IS_THREAD(q) ( q->tid != q->tgid )
+ #endif

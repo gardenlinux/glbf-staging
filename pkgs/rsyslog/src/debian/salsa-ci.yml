@@ -1,0 +1,15 @@
+---
+include:
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
+
+# orphan-sysvinit-scripts uses dpkg-divert for /usr/lib/rsyslog/rsyslog-rotate,
+# so a Breaks/Replaces is not necessary or actually a good idea. Thus disable
+# this test.
+variables:
+  SALSA_CI_DISABLE_MISSING_BREAKS: 1
+
+# ruilding the package twice including running the test suite can take more than
+# the default timeout of 1h
+reprotest:
+  timeout: 3h
+  extends: .test-reprotest

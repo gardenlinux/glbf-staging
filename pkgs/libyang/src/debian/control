@@ -1,0 +1,70 @@
+Source: libyang
+Section: libs
+Priority: optional
+Maintainer: Daniel Baumann <daniel@debian.org>
+Build-Depends:
+ debhelper-compat (= 14),
+ cmake,
+ doxygen <!nodoc>,
+ graphviz <!nodoc>,
+ libcmocka-dev <!nocheck>,
+ libpcre2-dev,
+ libxxhash-dev,
+ pkgconf,
+ tcl-expect <!nocheck>,
+ tclsh <!nocheck>,
+Standards-Version: 4.7.4
+Homepage: https://github.com/CESNET/libyang
+Vcs-Browser: https://forgejo.debian.net/cesnet/libyang
+Vcs-Git: https://forgejo.debian.net/cesnet/libyang
+
+Package: libyang-dev
+Section: libdevel
+Architecture: any
+Depends:
+ libpcre2-dev,
+ libxxhash-dev,
+ libyang5 (= ${binary:Version}),
+Breaks:
+ libyang3-dev,
+Replaces:
+ libyang3-dev,
+Description: parser toolkit for IETF YANG data modeling language (development)
+ YANG is a data modeling language for the definition of data sent over network
+ management protocols (RFC 6020/7950). It can be used to model both
+ configuration data as well as state data of network elements and is primarily
+ used by larger network equipment like routers and switches.
+ .
+ This package contains the development files.
+
+Package: libyang-tools
+Section: devel
+Architecture: any
+Multi-Arch: foreign
+Breaks:
+ libyang3-tools,
+Replaces:
+ libyang3-tools,
+Description: parser toolkit for IETF YANG data modeling language (tools)
+ YANG is a data modeling language for the definition of data sent over network
+ management protocols (RFC 6020/7950). It can be used to model both
+ configuration data as well as state data of network elements and is primarily
+ used by larger network equipment like routers and switches.
+ .
+ This package contains additional tools.
+
+Package: libyang5
+Section: libs
+Architecture: any
+Multi-Arch: same
+Breaks:
+ libyang3,
+Replaces:
+ libyang3,
+Description: parser toolkit for IETF YANG data modeling language (library)
+ YANG is a data modeling language for the definition of data sent over network
+ management protocols (RFC 6020/7950). It can be used to model both
+ configuration data as well as state data of network elements and is primarily
+ used by larger network equipment like routers and switches.
+ .
+ This package contains the shared library.

@@ -1,0 +1,10 @@
+pkg_type: debian
+# Ships libtalloc2 (cifs-utils) and the client libs sssd needs (tdb/tevent/ldb/
+# wbclient/samba-libs/smbclient). Server/winbind/python
+# packages are built but not shipped.
+# avahi is --disable'd in debian/rules (avahi not imported; samba-libs would link it).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libtalloc2: [glibc:libc6]
+  libwbclient0: [libbsd:libbsd0, glibc:libc6]

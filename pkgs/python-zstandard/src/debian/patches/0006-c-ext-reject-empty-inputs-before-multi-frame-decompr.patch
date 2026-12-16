@@ -1,0 +1,57 @@
+From: mika <211269698+mikamikasuki@users.noreply.github.com>
+Date: Fri, 2 Oct 2026 05:25:41 -0700
+Subject: c-ext: reject empty inputs before multi-frame decompression
+
+Empty inputs could result in a division by 0 and a crash. We now detect
+this condition and raise a ValueError instead.
+
+Closes #348. Fixes #335.
+
+Applied-Upstream: https://github.com/indygreg/python-zstandard/commit/4bcfce324847b413d158922acdd4e393000d101e
+---
+ c-ext/decompressor.c                                  |  5 +++++
+ tests/test_decompressor_multi_decompress_to_buffer.py | 15 +++++++++++++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/c-ext/decompressor.c b/c-ext/decompressor.c
+index 97e6374..8defed1 100644
+--- a/c-ext/decompressor.c
++++ b/c-ext/decompressor.c
+@@ -1684,6 +1684,11 @@ Decompressor_multi_decompress_to_buffer(ZstdDecompressor *self, PyObject *args,
+         goto finally;
+     }
+ 
++    if (0 == frameCount) {
++        PyErr_SetString(PyExc_ValueError, "no source elements found");
++        goto finally;
++    }
++
+     /* We now have an array with info about our inputs and outputs. Feed it into
+        our generic decompression function. */
+     frameSources.frames = framePointers;
+diff --git a/tests/test_decompressor_multi_decompress_to_buffer.py b/tests/test_decompressor_multi_decompress_to_buffer.py
+index eed85fe..df25ff7 100644
+--- a/tests/test_decompressor_multi_decompress_to_buffer.py
++++ b/tests/test_decompressor_multi_decompress_to_buffer.py
+@@ -33,6 +33,21 @@ class TestDecompressor_multi_decompress_to_buffer(unittest.TestCase):
+         ):
+             dctx.multi_decompress_to_buffer([b"foobarbaz"])
+ 
++    def test_empty_input(self):
++        dctx = zstd.ZstdDecompressor()
++        frames = [[], zstd.BufferWithSegments(b"", b"")]
++
++        for frame in frames:
++            for threads in (0, 2, -1):
++                for kwargs in ({}, {"decompressed_sizes": b""}):
++                    with self.subTest(
++                        frames=frame, threads=threads, kwargs=kwargs
++                    ):
++                        with self.assertRaises(ValueError):
++                            dctx.multi_decompress_to_buffer(
++                                frame, threads=threads, **kwargs
++                            )
++
+     def test_list_input(self):
+         cctx = zstd.ZstdCompressor()
+ 

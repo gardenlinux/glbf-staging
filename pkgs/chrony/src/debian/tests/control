@@ -1,0 +1,62 @@
+Tests:
+ upstream-simulation-test-suite,
+Depends:
+ build-essential,
+ ca-certificates,
+ wget,
+ @builddeps@,
+Restrictions:
+ build-needed,
+ isolation-container,
+ needs-internet,
+ needs-root,
+ skippable,
+
+Features:
+ test-name=run_system_tests,
+Test-Command: debian/tests/upstream-system-tests
+Depends:
+ @builddeps@,
+Restrictions:
+ build-needed,
+ isolation-container,
+ needs-root,
+
+Features:
+ test-name=run_destructive_system_tests,
+Test-Command: debian/tests/upstream-system-tests -d 1[0-9][0-9]-*
+Depends:
+ ethtool,
+ @,
+ @builddeps@,
+Restrictions:
+ build-needed,
+ isolation-machine,
+ needs-root,
+
+Tests:
+ fragmented-configuration,
+Restrictions:
+ isolation-container,
+ needs-root,
+
+Tests:
+ dynamically-add-source,
+Depends:
+ dpkg-dev,
+ @,
+Restrictions:
+ isolation-container,
+ needs-root,
+ skippable,
+
+Tests:
+ ntp-server-and-nts-auth,
+Depends:
+ dpkg-dev,
+ gnutls-bin,
+ @,
+Restrictions:
+ isolation-container,
+ needs-root,
+ skippable,

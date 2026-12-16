@@ -1,0 +1,13 @@
+#!/bin/bash
+
+set -e
+
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+IMAGE="${AUTOPKGTEST_TMP}/test.img"
+
+dd if=/dev/zero "of=${IMAGE}" bs=1M count=10
+mkfs.vfat "${IMAGE}"
+syslinux "${IMAGE}"
+expect -c "set timeout 5
+spawn qemu-system-x86_64 -m 256 -drive \"format=raw,file=${IMAGE}\" -nographic
+expect \"boot:\""

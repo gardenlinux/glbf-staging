@@ -1,0 +1,8 @@
+# Internal libraries, not used by anyone else.
+# That's also the reason why we've never shipped it separately as a library
+# Unless some consumer comes up, there's no need to ship it as a separate pacakge
+# And thus, these lintian overrides
+libmultipath0: no-symbols-control-file usr/lib/libmpathutil.so.0
+libmultipath0: no-symbols-control-file usr/lib/libmultipath.so.0
+# explicitly done to disallow linking to this internal library
+libmultipath0: lacks-unversioned-link-to-shared-library example: usr/lib/libmpathutil.so [usr/lib/libmpathutil.so.0]

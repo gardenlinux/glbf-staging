@@ -1,0 +1,15 @@
+#!/bin/sh
+
+set -e
+
+#DEBHELPER#
+
+case "$1" in
+    upgrade|failed-upgrade)
+        ;;
+    *)
+	rm -f /var/lib/nfs/sm/*      \
+	      /var/lib/nfs/sm.bak/*  \
+	      /var/lib/nfs/state
+	;;
+esac

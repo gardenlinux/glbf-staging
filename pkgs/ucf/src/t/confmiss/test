@@ -1,0 +1,9 @@
+#!/bin/sh
+
+set -e
+
+# Test UCF_FORCE_CONFFMISS 
+
+${UCF_TEST_BINDIR}ucf input.conf /tmp/input.conf 2>&1
+rm $DPKG_ROOT/tmp/input.conf
+UCF_FORCE_CONFFMISS=1 ${UCF_TEST_BINDIR}ucf input.conf /tmp/input.conf 2>&1

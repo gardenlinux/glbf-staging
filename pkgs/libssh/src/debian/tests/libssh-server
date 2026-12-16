@@ -1,0 +1,62 @@
+#!/bin/sh
+set -eu
+
+PORT=1234
+
+check_out() {
+    if [ "$OUT" != "$(cat /etc/os-release)" ]; then
+        echo "ssh command output does not match /etc/os-release:" >&2
+        echo "$OUT" >&2
+        exit 1
+    fi
+}
+
+waitpid() {
+    while kill -n 0 $1 2>/dev/null; do
+        sleep 0.1
+    done
+}
+
+if [ -n "${DEB_HOST_GNU_TYPE:-}" ]; then
+    CROSS_COMPILE="$DEB_HOST_GNU_TYPE-"
+else
+    CROSS_COMPILE=
+fi
+
+# change to debian/tests so that mock-sshd can find its keys
+cd $(dirname $(realpath $0))
+SSHD="$AUTOPKGTEST_TMP/mock-sshd"
+
+# build server
+${CROSS_COMPILE}gcc -O0 -g -o "$SSHD" mock-sshd.c $(${CROSS_COMPILE}pkg-config --cflags --libs glib-2.0 libssh) -lutil
+
+echo "====== password authentication ======"
+
+# run server
+SERVER_PID=$($SSHD --user=joe --password=$(./mock-ssh-askpass) --port $PORT -v)
+
+OUT=$(DISPLAY= SSH_ASKPASS=`pwd`/mock-ssh-askpass SSH_ASKPASS_REQUIRE=force setsid ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -p $PORT joe@localhost cat /etc/os-release)
+
+waitpid $SERVER_PID
+check_out
+
+echo "====== pubkey authentication ======"
+
+# run server
+SERVER_PID=$($SSHD --user=joe --port $PORT -v)
+
+chmod 600 test_rsa
+OUT=$(ssh -i test_rsa -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -p $PORT joe@localhost cat /etc/os-release)
+
+waitpid $SERVER_PID
+check_out
+
+echo "====== multi-step keyboard-interactive authentication ======"
+
+# run server with multi-step enabled
+SERVER_PID=$($SSHD --user=joe --password=$(./mock-ssh-askpass) --port $PORT --multi-step -v)
+
+OUT=$(DISPLAY= SSH_ASKPASS=`pwd`/mock-ssh-askpass-multistep SSH_ASKPASS_REQUIRE=force setsid ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o PreferredAuthentications=keyboard-interactive -p $PORT joe@localhost cat /etc/os-release)
+
+waitpid $SERVER_PID
+check_out

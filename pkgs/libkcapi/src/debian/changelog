@@ -1,0 +1,175 @@
+libkcapi (1.5.1-2) unstable; urgency=medium
+
+  * Adding CVEs numbers to 1.5.1-1 changelog entry.
+  * Fixing build-failures due to binary-arch and binary-indep mangling
+    (Closes: #1148470).
+
+ -- Daniel Baumann <daniel@debian.org>  Sun, 20 Sep 2026 03:06:45 +0200
+
+libkcapi (1.5.1-1) unstable; urgency=medium
+
+  * Merging upstream version 1.5.1 (Closes: #1143974):
+    - fixes iv reuse in libkcapi one-shot symmetric cipher chunking causes
+      cipher state reset across chunk boundaries [CVE-2026-71225]
+    - fixes memory corruption via uncanceled aio requests on error in libkcapi's
+      one-shot aio path [CVE-2026-71226]
+    - fixes infinite loop denial of service in libkcapi _kcapi_aio_read_all()
+      due to unhandled io_getevents() timeout return [CVE-2026-71227]
+  * Wrap and sorting debian files.
+  * Updating to debhelper 14.
+  * Updating pkgconf build-depends.
+  * Updating to standards version 4.7.4.
+  * Updating homepage field.
+  * Updating vcs fields.
+  * Removing Rules-Requires-Root field, not needed anymore.
+  * Tidying depends for debhelper 14.
+  * Removing obsolete doc-base integration.
+  * Updating watch file to version 5.
+  * Removing upstream signing key for now.
+  * Adding upstream metadata.
+  * Tidying debhelper install files.
+  * Prefixing debhelper files with package names.
+  * Repeating section for consistency.
+  * Reworking copyright file.
+  * Updating libkcapi1 symbols.
+  * Moving documentation into libkcapi-dev, instead of its own package.
+  * Tidying rules file.
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 19 Sep 2026 16:53:51 +0200
+
+libkcapi (1.4.0-2) unstable; urgency=medium
+
+  * New maintainer, taking over from Mathieu with thanks for all of his past
+    work.
+
+ -- Daniel Baumann <daniel@debian.org>  Sat, 19 Sep 2026 16:13:00 +0200
+
+libkcapi (1.4.0-1) unstable; urgency=medium
+
+  * New upstream version 1.4.0
+  * d/patches: Remove patches applied upstream
+  * d/symbols: Add new symbols
+
+ -- Mathieu Malaterre <malat@debian.org>  Tue, 22 Feb 2022 10:33:22 +0100
+
+libkcapi (1.3.1-3) unstable; urgency=medium
+
+  * d/rules: Fix binary-all FTBFS. Closes: #1004490
+
+ -- Mathieu Malaterre <malat@debian.org>  Mon, 31 Jan 2022 15:37:13 +0100
+
+libkcapi (1.3.1-2) unstable; urgency=medium
+
+  * d/rules: Make sure to use hardening
+  * d/compat: Start using compat 13
+  * d/rules: Install missing *.pc file. Closes: #990095
+  * d/copyright: Prefer https for urls
+  * d/control: Add missing Rules-Requires-Root: no
+  * d/symbols: Add missing Build-Depends-Package: line
+  * d/control: Bump Std-Vers to 4.6.0 no changes needed
+  * d/patches: Pull in FLTO patch from upstream. Closes: #1003088
+  * d/rules: Use DPKG_GENSYMBOLS_CHECK_LEVEL=4 level
+
+ -- Mathieu Malaterre <malat@debian.org>  Fri, 28 Jan 2022 16:54:16 +0100
+
+libkcapi (1.3.1-1) unstable; urgency=medium
+
+  * New upstream version 1.3.1. Closes: #978853.
+  * d/symbols: Update symbol file with latest entries
+
+ -- Mathieu Malaterre <malat@debian.org>  Thu, 26 Aug 2021 10:46:13 +0200
+
+libkcapi (1.3.0-1) unstable; urgency=medium
+
+  * New upstream version 1.3.0
+  * d/symbols: Update symbol file with latest entries
+
+ -- Mathieu Malaterre <malat@debian.org>  Thu, 26 Aug 2021 07:59:45 +0200
+
+libkcapi (1.2.1-1) unstable; urgency=medium
+
+  * New upstream version 1.2.1
+  * d/symbols: Update symbol with latest entry
+
+ -- Mathieu Malaterre <malat@debian.org>  Thu, 12 Nov 2020 14:19:25 +0100
+
+libkcapi (1.2.0-1) unstable; urgency=medium
+
+  * d/control: Fix typo in salsa URLs
+  * d/control: Fix building of man page
+  * d/control: Bump Std-Vers to 4.5.0, no changes needed
+  * New upstream version 1.2.0
+  * d/symbols: Update symbol file with new ones
+
+ -- Mathieu Malaterre <malat@debian.org>  Wed, 01 Jul 2020 14:50:48 +0200
+
+libkcapi (1.1.5-1) unstable; urgency=medium
+
+  * d/control: Update the VCS to salsa git debian repo
+  * Update signing key
+  * New upstream version 1.1.5
+  * d/control: Update Std-Vers to changes needed
+  * d/symbols Update symbol file
+
+ -- Mathieu Malaterre <malat@debian.org>  Wed, 02 Oct 2019 20:25:43 +0200
+
+libkcapi (1.1.3-1) unstable; urgency=medium
+
+  * New upstream
+  * Properly handle DEB_BUILD_OPTIONS=nocheck
+  * Update symbol file.
+  * Bump Std-Vers to 4.2.1, no changes needed
+
+ -- Mathieu Malaterre <malat@debian.org>  Wed, 24 Oct 2018 21:53:11 +0200
+
+libkcapi (1.0.3-2) unstable; urgency=medium
+
+  * Add missing b-d on pkg-config. Closes: #889874
+
+ -- Mathieu Malaterre <malat@debian.org>  Thu, 08 Feb 2018 18:57:08 +0100
+
+libkcapi (1.0.3-1) unstable; urgency=medium
+
+  * New upstream
+  * Run test suite. Closes: #887608
+
+ -- Mathieu Malaterre <malat@debian.org>  Wed, 07 Feb 2018 21:11:30 +0100
+
+libkcapi (1.0.2-1) unstable; urgency=medium
+
+  * New upstream
+  * Remove patch applied upstream:
+    - debian/patches/bug886296.patch
+    - debian/patches/typo.patch
+  * Really add missing symbols file for libkcapi1.
+
+ -- Mathieu Malaterre <malat@debian.org>  Mon, 15 Jan 2018 19:04:55 +0100
+
+libkcapi (1.0.1-2) unstable; urgency=medium
+
+  * Fix FTBFS on alpha/hppa. Closes: #886296
+  * Bump Std-Vers to 4.1.3, no changes needed
+
+ -- Mathieu Malaterre <malat@debian.org>  Tue, 09 Jan 2018 11:27:01 +0100
+
+libkcapi (1.0.1-1) unstable; urgency=medium
+
+  * New upstream
+  * Bump Std-Vers to 4.1.3, no changes needed
+  * Fix typo in libkcapi-dev, use linux-any. Closes: #886132
+  * Add missing symbols file for libkcapi.
+
+ -- Mathieu Malaterre <malat@debian.org>  Wed, 03 Jan 2018 07:03:29 +0100
+
+libkcapi (1.0.0-2) unstable; urgency=medium
+
+  * Bump Std-Vers to 4.1.2, no changes needed
+  * Fix compilation for indep packages.
+
+ -- Mathieu Malaterre <malat@debian.org>  Fri, 29 Dec 2017 07:10:19 +0100
+
+libkcapi (1.0.0-1) unstable; urgency=low
+
+  * Initial upload to Debian.  Closes: #880825.
+
+ -- Mathieu Malaterre <malat@debian.org>  Sun, 05 Nov 2017 11:41:03 +0100

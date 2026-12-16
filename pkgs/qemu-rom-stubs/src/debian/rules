@@ -1,0 +1,33 @@
+#!/usr/bin/make -f
+
+DESTDIR = debian/qemu-rom-stubs
+SEABIOS = $(DESTDIR)/usr/share/seabios
+QEMU = $(DESTDIR)/usr/share/qemu
+
+# name:size, matching seabios 1.17.0 and ipxe-qemu 2.0.0.
+SEABIOS_FILES = bios-256k.bin:262144 bios-microvm.bin:131072 bios.bin:131072 \
+	vgabios-ati.bin:39936 vgabios-bochs-display.bin:28672 vgabios-cirrus.bin:39424 \
+	vgabios-isavga.bin:39424 vgabios-qxl.bin:39936 vgabios-ramfb.bin:28672 \
+	vgabios-stdvga.bin:39936 vgabios-virtio.bin:39936 vgabios-vmware.bin:39936
+IPXE_NICS = e1000 e1000e eepro100 ne2k_pci pcnet rtl8139 virtio vmxnet3
+IPXE_PXE_FILES = pxe-e1000.rom:108544 pxe-e1000e.rom:108544 pxe-eepro100.rom:108544 \
+	pxe-ne2k_pci.rom:108032 pxe-pcnet.rom:108032 pxe-rtl8139.rom:109056 \
+	pxe-virtio.rom:109056 pxe-vmxnet3.rom:107520
+
+%:
+	dh $@
+
+override_dh_auto_build:
+
+override_dh_auto_install:
+	install -d $(SEABIOS) $(QEMU)
+	set -e; for f in $(SEABIOS_FILES); do \
+		head -c $${f#*:} /dev/zero > $(SEABIOS)/$${f%%:*}; \
+	done
+	ln -s vgabios-isavga.bin $(SEABIOS)/vgabios.bin
+	set -e; for n in $(IPXE_NICS); do \
+		head -c 262144 /dev/zero > $(QEMU)/efi-$$n.rom; \
+	done
+	set -e; for f in $(IPXE_PXE_FILES); do \
+		head -c $${f#*:} /dev/zero > $(QEMU)/$${f%%:*}; \
+	done

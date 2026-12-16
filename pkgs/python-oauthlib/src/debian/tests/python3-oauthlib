@@ -1,0 +1,20 @@
+#!/bin/sh
+set -efu
+
+cp -a tests ${AUTOPKGTEST_TMP}
+
+for py3vers in $(py3versions -s); do
+    echo
+    echo "***************************"
+    echo "*** Testing with ${py3vers}"
+    echo "***************************"
+    echo
+    cd ${AUTOPKGTEST_TMP} && \
+        echo "Content of current working folder:\n" && \
+        ls -la && \
+        echo "Running tests...\n" && \
+        PYTHONPATH=. ${py3vers} -m pytest -k 'not test_rsa_bad_keys' tests && \
+        rm -rf .pytest_cache || exit 1
+done
+
+exit 0

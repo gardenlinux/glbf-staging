@@ -1,0 +1,241 @@
+.TH AIDEUPDATE 8 "2026-11-01" "aide-lib API 1" "System Administration"
+.SH NAME
+aideupdate \- review and acknowledge an AIDE database update
+.SH SYNOPSIS
+.B aideupdate
+.RI [ update ]
+.br
+.B aideupdate rollbackdb
+.br
+.B aideupdate showlog
+.SH DESCRIPTION
+.B aideupdate
+regenerates the AIDE database with
+.BR "aide \-\-update" ,
+shows the resulting report in
+.BR less (1)
+and installs the new database only after the administrator has read the
+report and acknowledged it.
+It must be run as root, on a terminal.
+.PP
+Without an argument, or with
+.IR update ,
+the following happens:
+.IP 1. 3
+.BR update\-aide.conf (8)
+is run if it is installed.
+.IP 2.
+.B aide \-\-update
+is run.
+Its report is written to
+.IR /var/lib/aide/aideupdate.output .
+.IP 3.
+If aide found no differences (exit status 0), the new database is installed
+if it differs from the current one, and the program ends.
+Any exit status above 7 is an error and nothing is installed.
+.IP 4.
+Otherwise, files that belong to packages dpkg installed or upgraded since the
+current database was written are taken out of the report, see
+.BR "PACKAGE FILTERING" .
+.IP 5.
+The report is shown in
+.BR less (1).
+.IP 6.
+After the review the new database is verified and installed, see
+.BR "VERIFICATION" .
+.SS Acknowledging or aborting
+The review in
+.BR less (1)
+is the acknowledgement.
+.TP
+.B q
+(also
+.BR Q ,
+.BR :q
+and
+.BR ZZ )
+Quit
+.BR less (1)
+normally.
+This
+.B acknowledges
+the report: the new database is verified and, if the checks pass, installed
+as the current database.
+.TP
+.B Ctrl\-C
+.BR less (1)
+is started with
+.BR \-\-quit\-on\-intr ,
+so Ctrl\-C ends it, and the interrupt is also delivered to
+.BR aideupdate .
+This
+.B aborts
+the update: nothing is installed, the current database is not touched and the
+exit status is 1.
+.PP
+Any other way in which
+.BR less (1)
+ends with a non-zero exit status, for example because it was killed, is
+treated like Ctrl\-C.
+.PP
+Because quitting is what acknowledges, do not quit
+.BR less (1)
+until you have read the report.
+.B aideupdate
+refuses to run an update unless standard input and standard output are
+terminals. If the output were a pipe or a file,
+.BR less (1)
+would behave like
+.BR cat (1)
+and exit successfully, and the database would be installed without anybody
+having looked at the report.
+.SH COMMANDS
+.TP
+.RI [ update ]
+Update the database as described above. This is the default.
+.TP
+.B rollbackdb
+Replace the current database by the backup that the last successful update
+made.
+The replacement is atomic.
+.TP
+.B showlog
+Show the report of the last update in
+.BR less (1).
+Nothing is changed.
+.SH PACKAGE FILTERING
+A package manager run makes many files change at once, and the changes are
+not interesting. To keep them out of the way
+.B aideupdate
+reads the dpkg log (the
+.B log
+setting in
+.IR /etc/dpkg/dpkg.cfg
+and
+.IR /etc/dpkg/dpkg.cfg.d/ ,
+.I /var/log/dpkg.log
+if there is none) and collects the packages that were installed or upgraded
+after the modification time of the current database and that are still
+installed.
+Entries in the report whose path is a file of such a package, or one of the
+package's files in
+.IR /var/lib/dpkg/info/ ,
+are removed.
+Paths below a hidden directory or hidden files (any path containing
+.IR /. )
+are never treated as belonging to a package.
+.PP
+The shown report consists of
+.IP \(bu 3
+the date the run ended,
+.IP \(bu
+the filtered report: the report header, counters showing how many entries
+were left and how many were filtered, the list of packages, and the
+remaining entries, and
+.IP \(bu
+the complete, unfiltered
+.B aide
+output.
+.PP
+The filter handles grouped and ungrouped reports
+.RB ( report_grouped
+in
+.IR aide.conf ).
+If the report cannot be filtered, the unfiltered report is shown.
+.SH VERIFICATION
+.B aide
+prints a checksum of the new database in its report.
+After the acknowledgement
+.B aideupdate
+copies the new database to a staging file next to the current database and
+compares the checksum of
+.I that copy
+with the one in the report.
+It also compares the inode, size and mode of the new database before and
+after the review.
+Only if all of this matches
+.IP \(bu 3
+the current database is copied to the backup file
+.IR backup.<name> ,
+in the directory of the current database, and
+.IP \(bu
+the staging file is renamed to the current database.
+.PP
+Both steps are atomic. A full disk cannot leave a truncated database behind.
+If anything does not match, the staging file is removed, the current database
+is kept, and
+.B aideupdate
+exits with status 1. A mismatch means that the new database changed between
+.B aide
+writing it and the end of the review, and is a possible sign of
+manipulation.
+.SH FILES
+.TP
+.I /etc/aide/aide.conf
+The configuration.
+.B database_in
+(or the old name
+.BR database )
+and
+.B database_out
+must be
+.B file:
+URLs; they name the current and the new database.
+.TP
+.I /usr/share/aide/lib/aide\-lib.sh
+Functions shared with the daily check,
+.IR dailyaidecheck .
+It is not configurable from the environment, since
+.B aideupdate
+runs as root.
+.TP
+.I /var/lib/aide/aideupdate.output
+The report of the last update. Its name is fixed so that
+.I aide.conf
+can exclude it.
+.TP
+.I /var/lib/aide/aideupdate.pkg_file_list
+.TQ
+.I /var/lib/aide/aideupdate.pkgs_list
+Work files of the package filter, removed after use.
+.TP
+.I <database>.aideupdate.tmp
+Staging file, removed after use.
+.TP
+.I backup.<database>
+The database that was current before the last update, used by
+.BR rollbackdb .
+.SH ENVIRONMENT
+.B PATH
+is set to a fixed value.
+.BR LESS ,
+.B LESSOPEN
+and
+.B LESSCLOSE
+are unset and
+.B LESSHISTFILE
+is set to
+.IR /dev/null ,
+so that the way
+.BR less (1)
+behaves does not depend on the caller's environment.
+.SH EXIT STATUS
+.TP
+.B 0
+The update was acknowledged and installed, there were no changes, or the
+command (rollbackdb, showlog) succeeded.
+.TP
+.B 1
+An error occurred, the update was aborted with Ctrl\-C, or the verification
+failed. The current database is unchanged.
+.TP
+.B 2
+Usage error.
+.SH NOTES
+An update that is acknowledged and installed does not by itself say that the
+changes in the report were legitimate; that is up to the person reading it.
+.SH SEE ALSO
+.BR aide (1),
+.BR aide.conf (5),
+.BR less (1),
+.BR dpkg (1)

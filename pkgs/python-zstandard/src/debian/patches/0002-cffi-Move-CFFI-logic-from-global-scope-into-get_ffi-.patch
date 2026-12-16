@@ -1,0 +1,202 @@
+From: =?utf-8?b?TWljaGHFgiBHw7Nybnk=?= <mgorny@gentoo.org>
+Date: Sun, 14 Sep 2025 20:51:49 +0200
+Subject: cffi: Move CFFI logic from global scope into `get_ffi()` function
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Move the CFFI-related logic from the global scope of `make_cffi.py`
+file to a `get_ffi()` function.  This makes it possible to import
+the file without executing the code immediately, and it will make it
+possible to parametrize the invocation using explicit function
+parameters.  Along with the change, I've renamed the variables to
+lowercase since they are no longer global.
+
+Signed-off-by: Michał Górny <mgorny@gentoo.org>
+Forwarded: https://github.com/indygreg/python-zstandard/pull/249
+---
+ make_cffi.py | 137 ++++++++++++++++++++++++++++++-----------------------------
+ setup.py     |   2 +-
+ 2 files changed, 71 insertions(+), 68 deletions(-)
+
+diff --git a/make_cffi.py b/make_cffi.py
+index 9b5fc0f..2227fe3 100644
+--- a/make_cffi.py
++++ b/make_cffi.py
+@@ -16,22 +16,6 @@ import tempfile
+ import cffi
+ import packaging.tags
+ 
+-HERE = os.path.abspath(os.path.dirname(__file__))
+-
+-SOURCES = [
+-    "zstd/zstd.c",
+-]
+-
+-# Headers whose preprocessed output will be fed into cdef().
+-HEADERS = [
+-    os.path.join(HERE, "zstd", p)
+-    for p in ("zstd_errors.h", "zstd.h", "zdict.h")
+-]
+-
+-INCLUDE_DIRS = [
+-    os.path.join(HERE, "zstd"),
+-]
+-
+ # cffi can't parse some of the primitives in zstd.h. So we invoke the
+ # preprocessor and feed its output into cffi.
+ compiler = distutils.ccompiler.new_compiler()
+@@ -168,21 +152,38 @@ def normalize_output(output):
+     return b"\n".join(lines)
+ 
+ 
+-# musl 1.1 doesn't define qsort_r. We need to force using the C90
+-# variant.
+-define_macros = []
+-for tag in packaging.tags.platform_tags():
+-    if tag.startswith("musllinux_1_1_"):
+-        define_macros.append(("ZDICT_QSORT", "ZDICT_QSORT_C90"))
++def get_ffi(system_zstd = False):
++    here = os.path.abspath(os.path.dirname(__file__))
++
++    zstd_sources = [
++        "zstd/zstd.c",
++    ]
+ 
++    # Headers whose preprocessed output will be fed into cdef().
++    headers = [
++        os.path.join(here, "zstd", p)
++        for p in ("zstd_errors.h", "zstd.h", "zdict.h")
++    ]
+ 
+-ffi = cffi.FFI()
+-# *_DISABLE_DEPRECATE_WARNINGS prevents the compiler from emitting a warning
+-# when cffi uses the function. Since we statically link against zstd, even
+-# if we use the deprecated functions it shouldn't be a huge problem.
+-ffi.set_source(
+-    "zstandard._cffi",
+-    """
++    include_dirs = [
++        os.path.join(here, "zstd"),
++    ]
++
++    # musl 1.1 doesn't define qsort_r. We need to force using the C90
++    # variant.
++    define_macros = []
++    for tag in packaging.tags.platform_tags():
++        if tag.startswith("musllinux_1_1_"):
++            define_macros.append(("ZDICT_QSORT", "ZDICT_QSORT_C90"))
++
++
++    ffi = cffi.FFI()
++    # *_DISABLE_DEPRECATE_WARNINGS prevents the compiler from emitting a warning
++    # when cffi uses the function. Since we statically link against zstd, even
++    # if we use the deprecated functions it shouldn't be a huge problem.
++    ffi.set_source(
++        "zstandard._cffi",
++        """
+ #define ZSTD_STATIC_LINKING_ONLY
+ #define ZSTD_DISABLE_DEPRECATE_WARNINGS
+ #include <zstd_errors.h>
+@@ -191,48 +192,50 @@ ffi.set_source(
+ #define ZDICT_DISABLE_DEPRECATE_WARNINGS
+ #include <zdict.h>
+ """,
+-    sources=SOURCES,
+-    include_dirs=INCLUDE_DIRS,
+-    define_macros=define_macros,
+-)
+-
+-DEFINE = re.compile(rb"^#define\s+([a-zA-Z0-9_]+)\s+(\S+)")
+-
+-sources = []
+-
+-# Feed normalized preprocessor output for headers into the cdef parser.
+-for header in HEADERS:
+-    preprocessed = preprocess(header)
+-    sources.append(normalize_output(preprocessed))
+-
+-    # #define's are effectively erased as part of going through preprocessor.
+-    # So perform a manual pass to re-add those to the cdef source.
+-    with open(header, "rb") as fh:
+-        for line in fh:
+-            line = line.strip()
+-            m = DEFINE.match(line)
+-            if not m:
+-                continue
++        sources=zstd_sources,
++        include_dirs=include_dirs,
++        define_macros=define_macros,
++    )
+ 
+-            if m.group(1) == b"ZSTD_STATIC_LINKING_ONLY":
+-                continue
++    define = re.compile(rb"^#define\s+([a-zA-Z0-9_]+)\s+(\S+)")
+ 
+-            # The parser doesn't like some constants with complex values.
+-            if m.group(1) in (b"ZSTD_LIB_VERSION", b"ZSTD_VERSION_STRING"):
+-                continue
++    sources = []
+ 
+-            # These defines create aliases from old (camelCase) type names
+-            # to the new PascalCase names, which breaks CFFI.
+-            if m.group(1).lower() == m.group(2).lower():
+-                continue
++    # Feed normalized preprocessor output for headers into the cdef parser.
++    for header in headers:
++        preprocessed = preprocess(header)
++        sources.append(normalize_output(preprocessed))
++
++        # #define's are effectively erased as part of going through preprocessor.
++        # So perform a manual pass to re-add those to the cdef source.
++        with open(header, "rb") as fh:
++            for line in fh:
++                line = line.strip()
++                m = define.match(line)
++                if not m:
++                    continue
++
++                if m.group(1) == b"ZSTD_STATIC_LINKING_ONLY":
++                    continue
++
++                # The parser doesn't like some constants with complex values.
++                if m.group(1) in (b"ZSTD_LIB_VERSION", b"ZSTD_VERSION_STRING"):
++                    continue
++
++                # These defines create aliases from old (camelCase) type names
++                # to the new PascalCase names, which breaks CFFI.
++                if m.group(1).lower() == m.group(2).lower():
++                    continue
++
++                # The ... is magic syntax by the cdef parser to resolve the
++                # value at compile time.
++                sources.append(b"#define " + m.group(1) + b" ...")
+ 
+-            # The ... is magic syntax by the cdef parser to resolve the
+-            # value at compile time.
+-            sources.append(b"#define " + m.group(1) + b" ...")
++    cdeflines = b"\n".join(sources).splitlines()
++    cdeflines = [line for line in cdeflines if line.strip()]
++    ffi.cdef(b"\n".join(cdeflines).decode("latin1"))
++    return ffi
+ 
+-cdeflines = b"\n".join(sources).splitlines()
+-cdeflines = [line for line in cdeflines if line.strip()]
+-ffi.cdef(b"\n".join(cdeflines).decode("latin1"))
+ 
+ if __name__ == "__main__":
+-    ffi.compile()
++    get_ffi().compile()
+diff --git a/setup.py b/setup.py
+index 2163883..c69ceb1 100755
+--- a/setup.py
++++ b/setup.py
+@@ -138,7 +138,7 @@ if RUST_BACKEND:
+ if CFFI_BACKEND and cffi:
+     import make_cffi
+ 
+-    extensions.append(make_cffi.ffi.distutils_extension())
++    extensions.append(make_cffi.get_ffi().distutils_extension())
+ 
+ version = None
+ 

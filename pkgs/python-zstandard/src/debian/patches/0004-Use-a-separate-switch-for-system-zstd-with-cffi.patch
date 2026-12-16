@@ -1,0 +1,63 @@
+From: =?utf-8?b?TWljaGHFgiBHw7Nybnk=?= <mgorny@gentoo.org>
+Date: Tue, 16 Sep 2025 14:16:32 +0200
+Subject: Use a separate switch for system zstd with cffi
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Given that the CFFI code is much more fragile to library changes
+than the C extension code, use a separate `--system-zstd-cffi` switch
+to enable it.  This should resolve the test failure on macOS.
+
+Signed-off-by: Michał Górny <mgorny@gentoo.org>
+Forwarded: https://github.com/indygreg/python-zstandard/pull/249
+---
+ .github/workflows/external-zstd.yml | 2 +-
+ setup.py                            | 7 ++++++-
+ 2 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/.github/workflows/external-zstd.yml b/.github/workflows/external-zstd.yml
+index 6591b1c..b988a58 100644
+--- a/.github/workflows/external-zstd.yml
++++ b/.github/workflows/external-zstd.yml
+@@ -29,7 +29,7 @@ jobs:
+ 
+       - name: Build
+         run: |
+-          python -m pip install --config-settings=--global-option=--system-zstd .
++          python -m pip install --config-settings=--global-option=--system-zstd --config-settings=--global-option=--system-zstd-cffi .
+ 
+   macOS:
+     runs-on: 'macos-13'
+diff --git a/setup.py b/setup.py
+index 212891d..e269a4a 100755
+--- a/setup.py
++++ b/setup.py
+@@ -73,6 +73,7 @@ import setup_zstd  # noqa: E402
+ 
+ SUPPORT_LEGACY = False
+ SYSTEM_ZSTD = True
++SYSTEM_ZSTD_CFFI = False
+ WARNINGS_AS_ERRORS = False
+ C_BACKEND = True
+ CFFI_BACKEND = True
+@@ -103,6 +104,10 @@ if "--system-zstd" in sys.argv:
+     SYSTEM_ZSTD = True
+     sys.argv.remove("--system-zstd")
+ 
++if "--system-zstd-cffi" in sys.argv:
++    SYSTEM_ZSTD_CFFI = True
++    sys.argv.remove("--system-zstd-cffi")
++
+ if "--warnings-as-errors" in sys.argv:
+     WARNINGS_AS_ERRORS = True
+     sys.argv.remove("--warning-as-errors")
+@@ -138,7 +143,7 @@ if RUST_BACKEND:
+ if CFFI_BACKEND and cffi:
+     import make_cffi
+ 
+-    extensions.append(make_cffi.get_ffi(system_zstd=SYSTEM_ZSTD).distutils_extension())
++    extensions.append(make_cffi.get_ffi(system_zstd=SYSTEM_ZSTD_CFFI).distutils_extension())
+ 
+ version = None
+ 

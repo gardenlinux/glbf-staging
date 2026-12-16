@@ -1,0 +1,152 @@
+Index: refpolicy-2.20260925/policy/modules/system/fstools.te
+===================================================================
+--- refpolicy-2.20260925.orig/policy/modules/system/fstools.te
++++ refpolicy-2.20260925/policy/modules/system/fstools.te
+@@ -177,6 +177,11 @@ init_dontaudit_getattr_initctl(fsadm_t)
+ init_read_state(fsadm_t)
+ init_rw_script_stream_sockets(fsadm_t)
+ 
++ifdef(`hide_broken_symptoms',`
++	# for /run/pm-utils/locks/pm-powersave.lock
++	init_read_utmp(fsadm_t)
++')
++
+ logging_send_syslog_msg(fsadm_t)
+ 
+ miscfiles_read_localization(fsadm_t)
+Index: refpolicy-2.20260925/policy/modules/system/sysnetwork.te
+===================================================================
+--- refpolicy-2.20260925.orig/policy/modules/system/sysnetwork.te
++++ refpolicy-2.20260925/policy/modules/system/sysnetwork.te
+@@ -374,6 +374,11 @@ files_dontaudit_read_root_files(ifconfig
+ init_use_fds(ifconfig_t)
+ init_use_script_ptys(ifconfig_t)
+ 
++ifdef(`hide_broken_symptoms',`
++	# for /run/pm-utils/locks/pm-powersave.lock
++	init_read_utmp(ifconfig_t)
++')
++
+ logging_send_syslog_msg(ifconfig_t)
+ 
+ miscfiles_read_localization(ifconfig_t)
+Index: refpolicy-2.20260925/config/appconfig-mcs/default_contexts
+===================================================================
+--- refpolicy-2.20260925.orig/config/appconfig-mcs/default_contexts
++++ refpolicy-2.20260925/config/appconfig-mcs/default_contexts
+@@ -1,7 +1,7 @@
+ system_r:crond_t:s0		user_r:user_t:s0 staff_r:staff_t:s0 sysadm_r:sysadm_t:s0 unconfined_r:unconfined_t:s0 user_r:cronjob_t:s0 staff_r:cronjob_t:s0 sysadm_r:cronjob_t:s0 system_r:system_cronjob_t:s0 unconfined_r:unconfined_cronjob_t:s0
+ system_r:init_t:s0		user_r:user_systemd_t:s0 staff_r:staff_systemd_t:s0 sysadm_r:sysadm_systemd_t:s0 unconfined_r:unconfined_t:s0
+ system_r:local_login_t:s0	user_r:user_t:s0 staff_r:staff_t:s0 sysadm_r:sysadm_t:s0 unconfined_r:unconfined_t:s0
+-system_r:sshd_t:s0		user_r:user_t:s0 staff_r:staff_t:s0 sysadm_r:sysadm_t:s0 unconfined_r:unconfined_t:s0
++system_r:sshd_t:s0		user_r:user_t:s0 sysadm_r:sysadm_t:s0 staff_r:staff_t:s0 unconfined_r:unconfined_t:s0
+ system_r:sulogin_t:s0		sysadm_r:sysadm_t:s0
+ system_r:xdm_t:s0		user_r:user_t:s0 staff_r:staff_t:s0 sysadm_r:sysadm_t:s0 unconfined_r:unconfined_t:s0
+ 
+Index: refpolicy-2.20260925/Makefile
+===================================================================
+--- refpolicy-2.20260925.orig/Makefile
++++ refpolicy-2.20260925/Makefile
+@@ -132,7 +132,9 @@ m4terminate := $(support)/fatal_error.m4
+ # so policycoreutils updates are not required (RHEL4)
+ genhomedircon := $(PYTHON) $(support)/genhomedircon.py
+ gentemplates := $(support)/gentemplates.sh
+-validateappconfig := $(tc_env) $(PYTHON) $(support)/validate-appconfig.py -c $(CHKCON)
++### temporary replacment because of python segv
++### validateappconfig := $(tc_env) $(PYTHON) $(support)/validate-appconfig.py -c $(CHKCON)
++validateappconfig := true
+ 
+ # documentation paths
+ docs := doc
+Index: refpolicy-2.20260925/policy/modules/system/systemd.te
+===================================================================
+--- refpolicy-2.20260925.orig/policy/modules/system/systemd.te
++++ refpolicy-2.20260925/policy/modules/system/systemd.te
+@@ -2598,3 +2598,7 @@ optional_policy(`
+ optional_policy(`
+ 	userdom_delete_all_user_runtime_named_sockets(systemd_user_runtime_dir_t)
+ ')
++
++optional_policy(`
++	userdom_unlink_user_tmp_devices(systemd_user_runtime_dir_t)
++')
+Index: refpolicy-2.20260925/policy/modules/system/userdomain.if
+===================================================================
+--- refpolicy-2.20260925.orig/policy/modules/system/userdomain.if
++++ refpolicy-2.20260925/policy/modules/system/userdomain.if
+@@ -5126,6 +5126,25 @@ interface(`userdom_dontaudit_write_user_
+ 
+ ########################################
+ ## <summary>
++##      Delete user_tmp_t device nodes (probably should not have been
++##	created in the first place)
++## </summary>
++## <param name="domain">
++##      <summary>
++##      Domain to allow deleting
++##      </summary>
++## </param>
++#
++interface(`userdom_unlink_user_tmp_devices',`
++	gen_require(`
++		type user_tmp_t;
++	')
++
++	allow $1 user_tmp_t:{ chr_file blk_file } unlink;
++')
++
++########################################
++## <summary>
+ ##	Do not audit attempts to use user ttys.
+ ## </summary>
+ ## <param name="domain">
+Index: refpolicy-2.20260925/policy/modules/apps/pipewire.fc
+===================================================================
+--- refpolicy-2.20260925.orig/policy/modules/apps/pipewire.fc
++++ refpolicy-2.20260925/policy/modules/apps/pipewire.fc
+@@ -4,6 +4,7 @@
+ # System-service runtime directory (/run/pipewire).
+ /run/pipewire(/.*)?		gen_context(system_u:object_r:pipewire_runtime_t,s0)
+ /run/user/%{USERID}/pipewire-.*	-s	gen_context(system_u:object_r:pipewire_runtime_t,s0)
++/run/user/%{USERID}/pulse(/.*)?		gen_context(system_u:object_r:pipewire_runtime_t,s0)
+ 
+ # User-session runtime sockets live under $XDG_RUNTIME_DIR/pipewire and are
+ # labelled at runtime via userdom_user_runtime_filetrans; no static entry needed.
+@@ -14,3 +15,4 @@
+ # User home configuration and state.
+ HOME_DIR/\.config/pipewire(/.*)?	gen_context(system_u:object_r:pipewire_home_t,s0)
+ HOME_DIR/\.local/share/pipewire(/.*)?	gen_context(system_u:object_r:pipewire_home_t,s0)
++HOME_DIR/\.config/pulse(/.*)?		gen_context(system_u:object_r:pipewire_home_t,s0)
+Index: refpolicy-2.20260925/policy/modules/apps/pipewire.te
+===================================================================
+--- refpolicy-2.20260925.orig/policy/modules/apps/pipewire.te
++++ refpolicy-2.20260925/policy/modules/apps/pipewire.te
+@@ -10,8 +10,8 @@ attribute_role pipewire_roles;
+ #
+ # pipewire_t — the PipeWire multimedia daemon.
+ #
+-type pipewire_t;
+-type pipewire_exec_t;
++type pipewire_t alias { alsa_t pulseaudio_t };
++type pipewire_exec_t alias { alsa_exec_t pulseaudio_exec_t };
+ 
+ # Run PipeWire as a system-wide daemon launched by the systemd system
+ # instance.  When false (default), PipeWire runs as a per-user session
+@@ -24,14 +24,14 @@ ifdef(`pipewire_system_service',`
+ 	role pipewire_roles types pipewire_t;
+ ')
+ 
+-type pipewire_home_t alias pipewire_var_lib_t;
++type pipewire_home_t alias { pipewire_var_lib_t alsa_etc_t alsa_home_t alsa_runtime_t alsa_var_lib_t alsa_var_lock_t pulseaudio_home_t pulseaudio_xdg_config_t pulseaudio_xdg_cache_t pulseaudio_var_lib_t pulseaudio_tmp_t alsa_tmp_t };
+ userdom_user_home_content(pipewire_home_t)
+ 
+-type pipewire_runtime_t;
++type pipewire_runtime_t alias pulseaudio_runtime_t;
+ files_runtime_file(pipewire_runtime_t)
+ userdom_user_runtime_content(pipewire_runtime_t)
+ 
+-type pipewire_tmpfs_t;
++type pipewire_tmpfs_t alias { alsa_tmpfs_t pulseaudio_tmpfs_t };
+ userdom_user_tmpfs_file(pipewire_tmpfs_t)
+ 
+ ########################################

@@ -1,0 +1,70 @@
+#!/bin/sh
+
+set -e
+
+# summary of how this script can be called:
+#
+#   * <postinst> `configure' <most-recently-configured-version>
+#   * <old-postinst> `abort-upgrade' <new-version>
+#   * <conflictor's-postinst> `abort-remove' `in-favour' <package> <new-version>
+#   * <postinst> `abort-remove'
+#   * <deconfigured's-postinst> `abort-deconfigure' `in-favour' <failed-install-package>
+#     <version> `removing' <conflicting-package> <version>
+#
+# for details, see https://www.debian.org/doc/debian-policy/ or
+# the debian-policy package
+
+#DELETE_PROTECTIVE_DIVERSION#
+
+add_statoverrides()
+{
+    ROOT_DIRS="
+        /var/lib/libvirt/images/
+        /var/lib/libvirt/boot/
+        /var/cache/libvirt/
+    "
+
+    for dir in ${ROOT_DIRS}; do
+        if ! dpkg-statoverride --list "${dir}" >/dev/null 2>&1; then
+            [ ! -e "${dir}" ] || chown root:root "${dir}"
+            [ ! -e "${dir}" ] || chmod 0711 "${dir}"
+        fi
+    done
+}
+
+DAEMON_COMMON_UNITS="
+    libvirt-guests.service
+    virt-guest-shutdown.target
+"
+
+case "$1" in
+    configure)
+        add_statoverrides
+
+        # Obsolete UML stuff included until 9.0.0-1
+        rm -f /var/log/libvirt/uml/.placeholder
+        if [ -d /var/log/libvirt/uml ]; then
+            rmdir --ignore-fail-on-non-empty /var/log/libvirt/uml
+        fi
+
+        for unit in $DAEMON_COMMON_UNITS; do
+            delete_protective_diversion \
+                "/lib/systemd/system/$unit" \
+                "10.6.0-3~" \
+                -- \
+                "$@"
+        done
+    ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+    ;;
+
+    *)
+        echo "postinst called with unknown argument \`$1'" >&2
+        exit 1
+    ;;
+esac
+
+#DEBHELPER#
+
+exit 0

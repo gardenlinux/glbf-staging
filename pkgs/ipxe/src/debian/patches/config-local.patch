@@ -1,0 +1,65 @@
+From: "Sven Geuer sge@debian.org, Miao Wang" <shankerwangmiao@gmail.com>
+Date: Mon, 9 Mar 2026 15:55:23 +0000
+Subject: Populate src/config/local with Debian's configuration files
+
+Forwarded: not-needed
+Last-Update: 2025-02-04
+
+Last-Update: 2025-02-04
+---
+ src/config/local/console.h      |  1 +
+ src/config/local/general.h      | 16 ++++++++++++++++
+ src/config/local/qemu/general.h | 13 +++++++++++++
+ 3 files changed, 30 insertions(+)
+ create mode 100644 src/config/local/console.h
+ create mode 100644 src/config/local/general.h
+ create mode 100644 src/config/local/qemu/general.h
+
+diff --git a/src/config/local/console.h b/src/config/local/console.h
+new file mode 100644
+index 0000000..3d69304
+--- /dev/null
++++ b/src/config/local/console.h
+@@ -0,0 +1 @@
++#define CONSOLE_FRAMEBUFFER
+diff --git a/src/config/local/general.h b/src/config/local/general.h
+new file mode 100644
+index 0000000..733ed8f
+--- /dev/null
++++ b/src/config/local/general.h
+@@ -0,0 +1,16 @@
++#undef ROM_BANNER_TIMEOUT
++#define ROM_BANNER_TIMEOUT 0
++
++#define IMAGE_PNG
++#define CONSOLE_CMD
++
++#define NET_PROTO_IPV6
++#define DOWNLOAD_PROTO_NFS
++
++#define DOWNLOAD_PROTO_HTTPS
++#define CERT_CMD
++
++#define VLAN_CMD
++#define REBOOT_CMD
++#define POWEROFF_CMD
++#define PING_CMD
+diff --git a/src/config/local/qemu/general.h b/src/config/local/qemu/general.h
+new file mode 100644
+index 0000000..036f80e
+--- /dev/null
++++ b/src/config/local/qemu/general.h
+@@ -0,0 +1,13 @@
++/*
++ * qemu EFI roms are built without HTTPS support,
++ * EFI does that on its own (and better)
++ */
++#ifdef PLATFORM_efi
++#	undef DOWNLOAD_PROTO_HTTPS
++#	undef CERT_CMD
++#  undef SANBOOT_PROTO_AOE
++#  undef NET_PROTO_STP
++#  undef NET_PROTO_LACP
++#  undef NET_PROTO_EAPOL
++#  undef NET_PROTO_LLDP
++#endif

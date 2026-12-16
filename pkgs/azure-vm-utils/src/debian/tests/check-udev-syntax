@@ -1,0 +1,8 @@
+#!/bin/sh
+
+set -eu
+
+udev_dir=$(pkg-config --variable=udev_dir udev)
+
+udevadm verify "$udev_dir/rules.d/10-azure-unmanaged-sriov.rules"
+udevadm verify "$udev_dir/rules.d/80-azure-disk.rules"

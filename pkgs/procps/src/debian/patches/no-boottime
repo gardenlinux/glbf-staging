@@ -1,0 +1,42 @@
+Description:
+ CLOCK_BOOTTIME is a Linux extension. Use CLOCK_MONOTONIC when not available.
+Author: Mattias Ellert <mattias.ellert@physics.uu.se>
+
+--- a/library/pids.c
++++ b/library/pids.c
+@@ -60,6 +60,9 @@
+ // #define ITEMTABLE_DEBUG //----------------------------------------------- |
+ // ------------------------------------------------------------------------- +
+ 
++#ifndef CLOCK_BOOTTIME
++#define CLOCK_BOOTTIME CLOCK_MONOTONIC
++#endif
+ 
+ struct stacks_extent {
+     int ext_numstacks;
+--- a/library/uptime.c
++++ b/library/uptime.c
+@@ -48,6 +48,10 @@
+ #define CLOCK_BOOTTIME CLOCK_MONOTONIC
+ #endif
+ 
++#ifndef CLOCK_BOOTTIME
++#define CLOCK_BOOTTIME CLOCK_MONOTONIC
++#endif
++
+ #define UPTIME_FILE "/proc/uptime"
+ 
+ #define UPTIME_BUFLEN 256
+--- a/src/top/top.c
++++ b/src/top/top.c
+@@ -63,6 +63,10 @@
+ #define CLOCK_BOOTTIME CLOCK_MONOTONIC
+ #endif
+ 
++#ifndef CLOCK_BOOTTIME
++#define CLOCK_BOOTTIME CLOCK_MONOTONIC
++#endif
++
+ /*######  Miscellaneous global stuff  ####################################*/
+ 
+         /* The original and new terminal definitions

@@ -1,0 +1,53 @@
+Source: pexpect
+Section: python
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-python3,
+ dh-sequence-sphinxdoc <!nodoc>,
+ openssl <!nocheck>,
+ python3-all,
+ python3-ptyprocess <!nocheck>,
+ python3-pytest <!nocheck>,
+ python3-setuptools,
+ python3-sphinx <!nodoc>,
+Maintainer: Debian Python Team <team+python@tracker.debian.org>
+Uploaders:
+ Tobias Hansen <thansen@debian.org>,
+Standards-Version: 4.7.4
+Vcs-Git: https://salsa.debian.org/python-team/packages/pexpect.git
+Vcs-Browser: https://salsa.debian.org/python-team/packages/pexpect
+Homepage: https://github.com/pexpect/pexpect
+Testsuite: autopkgtest-pkg-python
+
+Package: python3-pexpect
+Architecture: all
+Depends:
+ python3-ptyprocess,
+ ${misc:Depends},
+ ${python3:Depends},
+Suggests:
+ python-pexpect-doc,
+Description: Python 3 module for automating interactive applications
+ Pexpect is a pure Python 3 module for spawning child applications;
+ controlling them; and responding to expected patterns in their
+ output. Pexpect works like Don Libes' Expect. Pexpect allows your
+ script to spawn a child application and control it as if a human were
+ typing commands.
+
+Package: python-pexpect-doc
+Architecture: all
+Section: doc
+Depends:
+ ${misc:Depends},
+ ${sphinxdoc:Depends},
+Built-Using:
+ ${sphinxdoc:Built-Using},
+Multi-Arch: foreign
+Description: Python module for automating interactive applications (documentation)
+ Pexpect is a pure Python module for spawning child applications;
+ controlling them; and responding to expected patterns in their
+ output. Pexpect works like Don Libes' Expect. Pexpect allows your
+ script to spawn a child application and control it as if a human were
+ typing commands.
+ .
+ This is the common documentation package.

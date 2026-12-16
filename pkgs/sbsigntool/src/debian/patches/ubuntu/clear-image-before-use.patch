@@ -1,0 +1,23 @@
+From: Andy Whitcroft <apw@ubuntu.com>
+Date: Wed, 24 Jun 2026 11:11:56 +0100
+Subject: Clear image before use
+
+We rely on the image being clear as we will attempt to free
+cirtain elements before reuse.  Switch to a zeroing allocate.
+---
+ src/image.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/image.c b/src/image.c
+index e6d72f2..8a137a3 100644
+--- a/src/image.c
++++ b/src/image.c
+@@ -463,7 +463,7 @@ struct image *image_load(const char *filename)
+ 	struct image *image;
+ 	int rc;
+ 
+-	image = talloc(NULL, struct image);
++	image = talloc_zero(NULL, struct image);
+ 	if (!image) {
+ 		perror("talloc(image)");
+ 		return NULL;

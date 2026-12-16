@@ -1,0 +1,55 @@
+#!/bin/sh
+
+set -e
+
+if [ "$(uname -s)" = 'GNU' ] ; then
+    echo "Sorry, testsuite requires unshare(1). GNU Hurd patches welcome."
+    exit
+fi
+
+cd "$(dirname "$0")"
+
+if [ $# -eq 0 ] ; then
+    # Run all if none specified
+    set -- $(find . -name test -executable -exec dirname '{}' ';')
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+export UCF_TEST_TARGET=/tmp
+export UCF_TEST_BINDIR="${UCF_TEST_BINDIR=../../}"
+export UCF_TEST_LIBDIR="${UCF_TEST_LIBDIR=../../}"
+
+trap 'echo "Testsuite: ${i:-0}/$# tests updated"' EXIT
+
+for tdir do
+    echo "Updating $tdir" >&2
+    unshare -rmw "$tdir" sh <<'EOF'
+set -e
+trap '[ $? -eq 0 ] || exit 255' EXIT
+mount -t tmpfs tmpfs /var/cache/debconf
+if [ -d /var/lib/ucf ] ; then
+ mount -t tmpfs tmpfs /var/lib/ucf
+else
+ udir=$(mktemp -d)
+ wdir=$(mktemp -d)
+ trap 'rm -rf $udir $wdir dev' EXIT
+ mount -t overlay none -o lowerdir=/var/lib,upperdir=$udir,workdir=$wdir /var/lib
+ mkdir -p /var/lib/ucf
+fi
+mount -t tmpfs tmpfs /tmp
+# /dev/null inside unshare is faulty. Exact cause is not clear.
+# Provide a dummy one via bind mount so that cp -p inside unshare is successful.
+: > dev_null
+mount --bind dev_null /dev/null
+rm dev_null
+mkdir -p expected
+{ ret=0; ./test 2>&1 || ret=$?; echo "exit: $ret"; } | tee expected/output
+rm -rf expected/target
+cp -r $UCF_TEST_TARGET expected/target
+rm -rf expected/state
+cp -r /var/lib/ucf expected/state
+umount /dev/null
+rm -rf dev
+EOF
+    i=$((i+1))
+done

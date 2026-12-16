@@ -1,0 +1,36 @@
+From: Mario Limonciello <mario.limonciello@amd.com>
+Date: Mon, 30 Nov 2026 11:43:57 -0600
+Subject: feat(udev-rules): install 80-thunderbolt.rules
+
+systemd gained 80-thunderbolt.rules [1], which authorizes Thunderbolt/USB4
+devices when the domain has IOMMU DMA protection enabled. Its purpose is to
+make peripherals behind a Thunderbolt dock (for example a keyboard needed to
+type a LUKS passphrase, or storage) usable in the initrd, where boltd is not
+running.
+
+The rule has no effect unless it is part of the initrd, and udev rules are
+only installed from an explicit list, so add it there. The rule only writes a
+sysfs attribute, so no additional helpers are required.
+
+[1] https://github.com/systemd/systemd/commit/d019650788d3d31d175ba1b6d79c69631919d780
+
+Signed-off-by: Mario Limonciello <mario.limonciello@amd.com>
+Origin: upstream, https://github.com/dracut-ng/dracut/pull/2864
+---
+ modules.d/74udev-rules/module-setup.sh | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/modules.d/74udev-rules/module-setup.sh b/modules.d/74udev-rules/module-setup.sh
+index b23f429..793a221 100755
+--- a/modules.d/74udev-rules/module-setup.sh
++++ b/modules.d/74udev-rules/module-setup.sh
+@@ -52,7 +52,8 @@ install() {
+         73-seat-late.rules \
+         75-probe_mtd.rules \
+         78-sound-card.rules \
+-        80-drivers.rules
++        80-drivers.rules \
++        80-thunderbolt.rules
+ 
+     {
+         for i in cdrom tape dialout floppy; do

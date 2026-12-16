@@ -1,0 +1,25 @@
+Description: Fix glib_stubs.c with glib >= 2.78 g_free() macro
+ Since glib 2.78 g_free() may be a function-like macro dispatching to
+ g_free_sized(), which broke the definition of the g_free() stub used by
+ the RPCI-only libraries (libguestlib, libappmonitor, vmware-alias-import).
+ Define g_free() parenthesized so the macro is not expanded and also
+ provide a g_free_sized() stub. These libraries do not link against glib,
+ so both symbols must be provided by the stubs.
+Author: Chris Hofstaedtler <zeha@debian.org>
+Author: Bernd Zeimetz <bzed@debian.org>
+Forwarded: no
+Last-Update: 2026-12-11
+---
+--- a/open-vm-tools/lib/rpcChannel/glib_stubs.c
++++ b/open-vm-tools/lib/rpcChannel/glib_stubs.c
+@@ -35,7 +35,9 @@
+ 
+ void *g_malloc0(size_t s) { return Util_SafeCalloc(1, s); }
+ void *g_malloc0_n(size_t n, size_t s) { return Util_SafeCalloc(n, s); }
+-void g_free(void *p) { free(p); }
++/* parenthesized: glib >= 2.78 defines g_free() as a function-like macro */
++void (g_free)(void *p) { free(p); }
++void g_free_sized(void *p, size_t s) { (void)s; free(p); }
+ 
+ void g_mutex_init(GMutex *mutex) { }
+ void g_mutex_clear(GMutex *mutex) { }

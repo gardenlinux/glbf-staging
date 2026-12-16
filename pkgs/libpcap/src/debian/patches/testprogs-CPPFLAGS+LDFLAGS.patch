@@ -1,0 +1,18 @@
+Description: Apply CPPFLAGS and LDFAGS with building test programs
+ This measure makes blhc happy.
+Author: Sven Geuer <sge@debian.org>
+Forwarded: not-needed
+Last-Update: 2026-10-09
+---
+This patch header follows DEP-3: http://dep.debian.net/deps/dep3/
+--- a/testprogs/Makefile.in
++++ b/testprogs/Makefile.in
+@@ -65,7 +65,7 @@
+ DEPENDENCY_CFLAG = @DEPENDENCY_CFLAG@
+ 
+ # Standard CFLAGS for building test programs
+-FULL_CFLAGS = $(CCOPT) $(INCLS) $(DEFS) $(CFLAGS)
++FULL_CFLAGS = $(CCOPT) $(INCLS) $(DEFS) $(CFLAGS) $(CPPFLAGS) $(LDFLAGS)
+ 
+ INSTALL = @INSTALL@
+ INSTALL_PROGRAM = @INSTALL_PROGRAM@

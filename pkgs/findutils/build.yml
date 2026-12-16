@@ -1,5 +1,9 @@
 pkg_type: debian
 build_profiles: [nocheck]
 build_options: [nocheck]
+# gnulib probes fstatat(NULL, AT_EMPTY_PATH) at configure time; result depends on the
+# build host kernel (>=6.11 accepts it) -> pin for reproducibility.
+extra_build_env:
+  - "gl_cv_func_fstatat_null_file=no"
 runtime_depends:
   findutils: [libselinux:libselinux1, glibc:libc6]

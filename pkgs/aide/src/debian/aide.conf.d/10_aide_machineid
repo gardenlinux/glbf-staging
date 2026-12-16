@@ -1,0 +1,8 @@
+#!/bin/bash
+
+if systemd-id128 machine-id 2> /dev/null > /dev/null; then
+    printf "@@define UMACHINEID %s\\n" "$(systemd-id128 --uuid machine-id)"
+    printf "@@define XMACHINEID %s\\n" "$(systemd-id128 machine-id)"
+fi
+
+

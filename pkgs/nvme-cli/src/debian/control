@@ -1,0 +1,43 @@
+Source: nvme-cli
+Section: admin
+Priority: optional
+Maintainer: Daniel Baumann <daniel@debian.org>
+Build-Depends:
+ asciidoc,
+ cmake,
+ debhelper-compat (= 13),
+ flake8 <!nocheck>,
+ isort <!nocheck>,
+ libdbus-1-dev,
+ libjson-c-dev,
+ libkeyutils-dev,
+ libnvme-dev (>= 1.16),
+ libssl-dev,
+ meson,
+ mypy <!nocheck>,
+ pkg-config,
+ python3-autopep8 <!nocheck>,
+ python3-nose2 <!nocheck>,
+ uuid-runtime,
+ xmlto,
+ zlib1g-dev,
+Standards-Version: 4.7.2
+Homepage: https://github.com/linux-nvme/nvme-cli
+Vcs-Browser: https://forgejo.debian.net/nvme/nvme-cli
+Vcs-Git: https://forgejo.debian.net/nvme/nvme-cli
+
+Package: nvme-cli
+Section: admin
+Architecture: any
+Depends:
+ uuid-runtime,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ pci.ids,
+Description: NVMe management tool
+ NVM Express (NVMe) is a interface specification for accessing non-volatile
+ storage media, typically modern solid state drives (SSDs) through PCI Express
+ (PCIe).
+ .
+ The nvme-cli tool provides management functions for these devices.

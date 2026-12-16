@@ -1,0 +1,62 @@
+Description: Reproducible stack cookie values
+ BaseTools draws the per-module static stack cookies from secrets and picks
+ one per module with str hash(), which Python randomizes per process. With
+ SOURCE_DATE_EPOCH set, seed the value list from it, and always index it with
+ a CRC32 of the module GUID. A static cookie is readable from the built image
+ either way; dynamic stack cookies still replace it at runtime.
+Forwarded: no
+Last-Update: 2026-12-15
+
+--- a/BaseTools/Source/Python/AutoGen/GenC.py
++++ b/BaseTools/Source/Python/AutoGen/GenC.py
+@@ -23,6 +23,7 @@
+ 
+ import json
+ import secrets
++import zlib
+ 
+ ## PCD type string
+ gItemTypeStringDatabase  = {
+@@ -2051,11 +2052,13 @@
+         with open (os.path.join(Info.PlatformInfo.BuildDir, "StackCookieValues32.json"), "r") as file:
+             GlobalData.gStackCookieValues32 = json.load(file)
+ 
++    # A stable index: str hash() is randomized per process.
++    GuidIndex = zlib.crc32(str(Info.Guid).upper().encode())
+     try:
+         if Bitwidth == 32:
+-            CookieValue = int(GlobalData.gStackCookieValues32[hash(Info.Guid) % len(GlobalData.gStackCookieValues32)])
++            CookieValue = int(GlobalData.gStackCookieValues32[GuidIndex % len(GlobalData.gStackCookieValues32)])
+         else:
+-            CookieValue = int(GlobalData.gStackCookieValues64[hash(Info.Guid) % len(GlobalData.gStackCookieValues64)])
++            CookieValue = int(GlobalData.gStackCookieValues64[GuidIndex % len(GlobalData.gStackCookieValues64)])
+     except:
+         EdkLogger.warn("build", "Failed to get Stack Cookie Value List! Generating random value.", ExtraData="[%s]" % str(Info))
+         if Bitwidth == 32:
+--- a/BaseTools/Source/Python/build/build.py
++++ b/BaseTools/Source/Python/build/build.py
+@@ -292,15 +292,22 @@
+     if GlobalData.gBuildDirectory == "":
+         return
+ 
++    # Reproducible builds: with SOURCE_DATE_EPOCH set, derive the values from it.
++    # A static cookie is readable from the built image either way.
++    Rng = secrets.SystemRandom()
++    if os.environ.get("SOURCE_DATE_EPOCH"):
++        import random
++        Rng = random.Random("edk2-stack-cookies:" + os.environ["SOURCE_DATE_EPOCH"])
++
+     # Check if the 32 bit values array needs to be created
+     if not os.path.exists(os.path.join(GlobalData.gBuildDirectory, "StackCookieValues32.json")):
+-        StackCookieValues32 = [secrets.randbelow(0xFFFFFFFF) for _ in range(0, 100)]
++        StackCookieValues32 = [Rng.randrange(0xFFFFFFFF) for _ in range(0, 100)]
+         with open (os.path.join(GlobalData.gBuildDirectory, "StackCookieValues32.json"), "w") as file:
+             json.dump(StackCookieValues32, file)
+ 
+     # Check if the 64 bit values array needs to be created
+     if not os.path.exists(os.path.join(GlobalData.gBuildDirectory, "StackCookieValues64.json")):
+-        StackCookieValues64 = [secrets.randbelow(0xFFFFFFFFFFFFFFFF) for _ in range(0, 100)]
++        StackCookieValues64 = [Rng.randrange(0xFFFFFFFFFFFFFFFF) for _ in range(0, 100)]
+         with open (os.path.join(GlobalData.gBuildDirectory, "StackCookieValues64.json"), "w") as file:
+             json.dump(StackCookieValues64, file)
+ 

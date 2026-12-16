@@ -1,0 +1,67 @@
+From: Robert Luberda <robert@debian.org>
+Date: Tue, 23 Mar 2010 22:04:47 +0100
+Subject: Makefile and configure fixes
+
+Don't regenerate pot file to prevent from unwanted changes in upstream sources.
+Don't install unneeded documentation files.
+Restore generation of isag.
+Support standard compiler flags like CPPFLAGS or LDFALGS.
+
+Forwarded: not-needed
+---
+ Makefile.in  | 8 +++++---
+ configure.ac | 1 +
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/Makefile.in b/Makefile.in
+index 092791d..be09a99 100644
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -102,6 +102,7 @@ CFLAGS += -Wall -Wstrict-prototypes -pipe -O2 -fno-tree-slp-vectorize
+ ifndef DFLAGS
+ DFLAGS = @DFLAGS@
+ endif
++DFLAGS += @CPPFLAGS@
+ DFLAGS += -DSA_DIR=\"$(SA_DIR)\" -DSADC_PATH=\"$(SADC_PATH)\"
+ DFLAGS += $(DFSENSORS) $(DFSENSORS32)
+ DFLAGS += $(DFPCP)
+@@ -112,6 +113,7 @@ endif
+ ifndef LFLAGS
+ LFLAGS = @STRIP@ @LDFLAGS@
+ endif
++LFLAGS += @LDFLAGS@
+ 
+ # Commands
+ ifndef MSGFMT
+@@ -483,7 +485,7 @@ locales:
+ endif
+ 
+ nls/sysstat.pot: $(wildcard *.c)
+-	$(XGETTEXT) -o $@ -k_ --msgid-bugs-address="sysstat <at> orange.fr" $^
++#	$(XGETTEXT) -o $@ -k_ --msgid-bugs-address="sysstat <at> orange.fr" $^
+ 
+ # Phony targets
+ .PHONY: clean distclean install install_base install_all uninstall copyyear \
+@@ -584,8 +586,8 @@ endif
+ 	$(INSTALL_DATA) sysstat.ioconf $(DESTDIR)$(SYSCONFIG_DIR)
+ 	$(INSTALL_DATA) sysstat.sysconfig $(DESTDIR)$(SYSCONFIG_DIR)/$(SYSCONFIG_FILE)
+ ifeq ($(INSTALL_DOC),y)
+-	$(INSTALL_DATA) CHANGES $(DESTDIR)$(DOC_DIR)
+-	$(INSTALL_DATA) COPYING $(DESTDIR)$(DOC_DIR)
++#	$(INSTALL_DATA) CHANGES $(DESTDIR)$(DOC_DIR)
++#	$(INSTALL_DATA) COPYING $(DESTDIR)$(DOC_DIR)
+ 	$(INSTALL_DATA) CREDITS $(DESTDIR)$(DOC_DIR)
+ 	$(INSTALL_DATA) README.md $(DESTDIR)$(DOC_DIR)
+ 	$(INSTALL_DATA) FAQ.md $(DESTDIR)$(DOC_DIR)
+diff --git a/configure.ac b/configure.ac
+index d162051..2659fa7 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -191,6 +191,7 @@ DFSENSORS32=""
+ HAVE_SENSORS32="n"
+ if test $SENSORS_SUPPORT = "y"; then
+ 	CFLAGS_SAVE=$CFLAGS
++	LDFLAGS_SAVE=$LDFLAGS
+ 	CFLAGS+=" -m32"
+ 	LDFLAGS_SAVE=$LDFLAGS
+ 	LDFLAGS+=" -lsensors"

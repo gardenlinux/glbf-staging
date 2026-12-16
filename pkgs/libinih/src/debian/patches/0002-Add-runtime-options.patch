@@ -1,0 +1,339 @@
+From: yangfl <yangfl@users.noreply.github.com>
+Date: Tue, 25 Nov 2026 09:30:00 +0800
+Subject: [PATCH 2/8] Add runtime options
+
+---
+ ini.c | 103 ++++++++++++++++++++++++++++++++++++++++----------------------------------------
+ ini.h | 13 +++++++++++++
+ 2 files changed, 69 insertions(+), 47 deletions(-)
+
+diff --git a/ini.c b/ini.c
+--- a/ini.c	2026-11-25 09:27:39.612026003 +0800
++++ b/ini.c	2026-11-25 09:27:39.612236979 +0800
+@@ -36,6 +36,19 @@
+ #endif
+ #endif
+ 
++bool ini_allow_multiline = INI_ALLOW_MULTILINE;
++bool ini_allow_bom = INI_ALLOW_BOM;
++char* ini_start_comment_prefixes = INI_START_COMMENT_PREFIXES;
++bool ini_allow_inline_comments = INI_ALLOW_INLINE_COMMENTS;
++char* ini_inline_comment_prefixes = INI_INLINE_COMMENT_PREFIXES;
++bool ini_use_stack = INI_USE_STACK;
++int ini_max_line = INI_MAX_LINE;
++bool ini_allow_realloc = INI_ALLOW_REALLOC;
++int ini_initial_alloc = INI_INITIAL_ALLOC;
++bool ini_stop_on_first_error = INI_STOP_ON_FIRST_ERROR;
++static bool ini_call_handler_on_new_section = false;
++bool ini_allow_no_value = INI_ALLOW_NO_VALUE;
++
+ /* Used by ini_parse_string() to keep track of string parsing state. */
+ typedef struct {
+     const char* ptr;
+@@ -64,18 +77,18 @@
+    be prefixed by a whitespace character to register as a comment. */
+ static char* ini_find_chars_or_comment(const char* s, const char* chars)
+ {
+-#if INI_ALLOW_INLINE_COMMENTS
++if (ini_allow_inline_comments) {
+     int was_space = 0;
+     while (*s && (!chars || !strchr(chars, *s)) &&
+-           !(was_space && strchr(INI_INLINE_COMMENT_PREFIXES, *s))) {
++           !(was_space && strchr(ini_inline_comment_prefixes, *s))) {
+         was_space = isspace((unsigned char)(*s));
+         s++;
+     }
+-#else
++} else {
+     while (*s && (!chars || !strchr(chars, *s))) {
+         s++;
+     }
+-#endif
++}
+     return (char*)s;
+ }
+ 
+@@ -96,20 +109,18 @@
+                      void* user)
+ {
+     /* Uses a fair bit of stack (use heap instead if you need to) */
+-#if INI_USE_STACK
+-    char line[INI_MAX_LINE];
+-    size_t max_line = INI_MAX_LINE;
+-#else
++char line_buf[ini_use_stack ? ini_max_line : 0];
+     char* line;
+-    size_t max_line = INI_INITIAL_ALLOC;
+-#endif
+-#if INI_ALLOW_REALLOC && !INI_USE_STACK
++    size_t max_line;
++    if (ini_use_stack) {
++        line = line_buf;
++        max_line = ini_max_line;
++    } else {
++        max_line = ini_initial_alloc;
++    }
+     char* new_line;
+-#endif
+     char section[INI_MAX_SECTION] = "";
+-#if INI_ALLOW_MULTILINE
+     char prev_name[INI_MAX_NAME] = "";
+-#endif
+ 
+     size_t offset;
+     char* start;
+@@ -125,12 +136,12 @@
+     assert(stream != NULL);
+     assert(handler != NULL);
+ 
+-#if !INI_USE_STACK
+-    line = (char*)ini_malloc(INI_INITIAL_ALLOC);
++if (!ini_use_stack) {
++    line = (char*)ini_malloc(ini_initial_alloc);
+     if (!line) {
+         return -2;
+     }
+-#endif
++}
+ 
+ #if INI_HANDLER_LINENO
+ #define HANDLER(u, s, n, v) handler(u, s, n, v, lineno)
+@@ -142,12 +153,12 @@
+     while (reader(line, (int)max_line, stream) != NULL) {
+         offset = strlen(line);
+ 
+-#if INI_ALLOW_REALLOC && !INI_USE_STACK
+-        while (max_line < INI_MAX_LINE &&
++if (ini_allow_realloc && !ini_use_stack) {
++        while (max_line < ini_max_line &&
+                offset == max_line - 1 && line[offset - 1] != '\n') {
+             max_line *= 2;
+-            if (max_line > INI_MAX_LINE)
+-                max_line = INI_MAX_LINE;
++            if (max_line > ini_max_line)
++                max_line = ini_max_line;
+             new_line = ini_realloc(line, max_line);
+             if (!new_line) {
+                 ini_free(line);
+@@ -158,7 +169,7 @@
+                 break;
+             offset += strlen(line + offset);
+         }
+-#endif
++}
+ 
+         lineno++;
+ 
+@@ -174,44 +185,42 @@
+         }
+ 
+         start = line;
+-#if INI_ALLOW_BOM
++if (ini_allow_bom) {
+         if (lineno == 1 && (unsigned char)start[0] == 0xEF &&
+                            (unsigned char)start[1] == 0xBB &&
+                            (unsigned char)start[2] == 0xBF) {
+             start += 3;
+         }
+-#endif
++}
+         start = ini_rstrip(ini_lskip(start), line + offset);
+ 
+-        if (strchr(INI_START_COMMENT_PREFIXES, *start)) {
++        if (strchr(ini_start_comment_prefixes, *start)) {
+             /* Start-of-line comment */
+         }
+-#if INI_ALLOW_MULTILINE
+-        else if (*prev_name && *start && start > line) {
+-#if INI_ALLOW_INLINE_COMMENTS
++        else if (ini_allow_multiline && *prev_name && *start && start > line) {
++if (ini_allow_inline_comments) {
+             end = ini_find_chars_or_comment(start, NULL);
+             *end = '\0';
+             ini_rstrip(start, end);
+-#endif
++}
+             /* Non-blank line with leading whitespace, treat as continuation
+                of previous name's value (as per Python configparser). */
+             if (!HANDLER(user, section, prev_name, start) && !error)
+                 error = lineno;
+         }
+-#endif
+         else if (*start == '[') {
+             /* A "[section]" line */
+             end = ini_find_chars_or_comment(start + 1, "]");
+             if (*end == ']') {
+                 *end = '\0';
+                 ini_strncpy0(section, start + 1, sizeof(section));
+-#if INI_ALLOW_MULTILINE
++if (ini_allow_multiline) {
+                 *prev_name = '\0';
+-#endif
+-#if INI_CALL_HANDLER_ON_NEW_SECTION
++}
++if (ini_call_handler_on_new_section) {
+                 if (!HANDLER(user, section, NULL, NULL) && !error)
+                     error = lineno;
+-#endif
++}
+             }
+             else if (!error) {
+                 /* No ']' found on section line */
+@@ -225,46 +234,46 @@
+                 *end = '\0';
+                 name = ini_rstrip(start, end);
+                 value = end + 1;
+-#if INI_ALLOW_INLINE_COMMENTS
++if (ini_allow_inline_comments) {
+                 end = ini_find_chars_or_comment(value, NULL);
+                 *end = '\0';
+-#endif
++}
+                 value = ini_lskip(value);
+                 ini_rstrip(value, end);
+ 
+-#if INI_ALLOW_MULTILINE
++if (ini_allow_multiline) {
+                 ini_strncpy0(prev_name, name, sizeof(prev_name));
+-#endif
++}
+                 /* Valid name[=:]value pair found, call handler */
+                 if (!HANDLER(user, section, name, value) && !error)
+                     error = lineno;
+             }
+             else {
+                 /* No '=' or ':' found on name[=:]value line */
+-#if INI_ALLOW_NO_VALUE
++if (ini_allow_no_value) {
+                 *end = '\0';
+                 name = ini_rstrip(start, end);
+-#if INI_ALLOW_MULTILINE
++if (ini_allow_multiline) {
+                 ini_strncpy0(prev_name, name, sizeof(prev_name));
+-#endif
++}
+                 if (!HANDLER(user, section, name, NULL) && !error)
+                     error = lineno;
+-#else
++} else {
+                 if (!error)
+                     error = lineno;
+-#endif
++}
+             }
+         }
+ 
+-#if INI_STOP_ON_FIRST_ERROR
++if (ini_stop_on_first_error) {
+         if (error)
+             break;
+-#endif
++}
+     }
+ 
+-#if !INI_USE_STACK
++if (!ini_use_stack) {
+     ini_free(line);
+-#endif
++}
+ 
+     return error;
+ }
+diff --git a/ini.h b/ini.h
+--- a/ini.h	2026-11-25 09:27:39.614602042 +0800
++++ b/ini.h	2026-11-25 09:27:39.614798153 +0800
+@@ -20,6 +20,7 @@
+ #endif
+ 
+ #include <stdio.h>
++#include <stdbool.h>
+ 
+ /* Nonzero if ini_handler callback should accept lineno parameter. */
+ #ifndef INI_HANDLER_LINENO
+@@ -107,18 +108,21 @@
+ #ifndef INI_ALLOW_MULTILINE
+ #define INI_ALLOW_MULTILINE 1
+ #endif
++INI_API extern bool ini_allow_multiline;
+ 
+ /* Nonzero to allow a UTF-8 BOM sequence (0xEF 0xBB 0xBF) at the start of
+    the file. See https://github.com/benhoyt/inih/issues/21 */
+ #ifndef INI_ALLOW_BOM
+ #define INI_ALLOW_BOM 1
+ #endif
++INI_API extern bool ini_allow_bom;
+ 
+ /* Chars that begin a start-of-line comment. Per Python configparser, allow
+    both ; and # comments at the start of a line by default. */
+ #ifndef INI_START_COMMENT_PREFIXES
+ #define INI_START_COMMENT_PREFIXES ";#"
+ #endif
++INI_API extern char* ini_start_comment_prefixes;
+ 
+ /* Nonzero to allow inline comments (with valid inline comment characters
+    specified by INI_INLINE_COMMENT_PREFIXES). Set to 0 to turn off and match
+@@ -126,20 +130,24 @@
+ #ifndef INI_ALLOW_INLINE_COMMENTS
+ #define INI_ALLOW_INLINE_COMMENTS 1
+ #endif
++INI_API extern bool ini_allow_inline_comments;
+ #ifndef INI_INLINE_COMMENT_PREFIXES
+ #define INI_INLINE_COMMENT_PREFIXES ";"
+ #endif
++INI_API extern char* ini_inline_comment_prefixes;
+ 
+ /* Nonzero to use stack for line buffer, zero to use heap (malloc/free). */
+ #ifndef INI_USE_STACK
+ #define INI_USE_STACK 1
+ #endif
++INI_API extern bool ini_use_stack;
+ 
+ /* Maximum line length for any line in INI file (stack or heap). Note that
+    this must be 3 more than the longest line (due to '\r', '\n', and '\0'). */
+ #ifndef INI_MAX_LINE
+ #define INI_MAX_LINE 200
+ #endif
++INI_API extern int ini_max_line;
+ 
+ /* Maximum size in bytes, including the NUL terminator, of a "[section]" name.
+    A longer name is silently truncated to fit, so a caller that cannot tolerate
+@@ -161,17 +169,20 @@
+ #ifndef INI_ALLOW_REALLOC
+ #define INI_ALLOW_REALLOC 0
+ #endif
++INI_API extern bool ini_allow_realloc;
+ 
+ /* Initial size in bytes for heap line buffer. Only applies if INI_USE_STACK
+    is zero. */
+ #ifndef INI_INITIAL_ALLOC
+ #define INI_INITIAL_ALLOC 200
+ #endif
++INI_API extern int ini_initial_alloc;
+ 
+ /* Stop parsing on first error (default is to keep parsing). */
+ #ifndef INI_STOP_ON_FIRST_ERROR
+ #define INI_STOP_ON_FIRST_ERROR 0
+ #endif
++INI_API extern bool ini_stop_on_first_error;
+ 
+ /* Nonzero to call the handler at the start of each new section (with
+    name and value NULL). Default is to only call the handler on
+@@ -179,6 +190,7 @@
+ #ifndef INI_CALL_HANDLER_ON_NEW_SECTION
+ #define INI_CALL_HANDLER_ON_NEW_SECTION 0
+ #endif
++//extern bool ini_call_handler_on_new_section;
+ 
+ /* Nonzero to allow a name without a value (no '=' or ':' on the line) and
+    call the handler with value NULL in this case. Default is to treat
+@@ -186,6 +198,7 @@
+ #ifndef INI_ALLOW_NO_VALUE
+ #define INI_ALLOW_NO_VALUE 0
+ #endif
++INI_API extern bool ini_allow_no_value;
+ 
+ /* Nonzero to use custom ini_malloc, ini_free, and ini_realloc memory
+    allocation functions (INI_USE_STACK must also be 0). These functions must
+-- 
+2.50.1
+

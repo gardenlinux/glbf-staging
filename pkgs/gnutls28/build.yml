@@ -1,0 +1,26 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libgnutls30t64:
+    - p11-kit:libp11-kit0
+    - libtasn1-6:libtasn1-6
+    - libidn2:libidn2-0
+    - libunistring:libunistring5
+    - nettle:libnettle8t64
+    - nettle:libhogweed6t64
+    - gmp:libgmp10
+    - zlib:zlib1g
+    - libzstd:libzstd1
+    - glibc:libc6
+  libgnutls-dane0t64:
+    - gnutls28:libgnutls30t64
+    - unbound:libunbound8
+    - glibc:libc6
+  gnutls-bin:
+    - gnutls28:libgnutls30t64
+    - gnutls28:libgnutls-dane0t64
+    - p11-kit:libp11-kit0
+    - libtasn1-6:libtasn1-6
+    - glibc:libc6
+  libgnutls28-dev: [glibc:libc6-dev, gnutls28:libgnutls-dane0t64, gnutls28:libgnutls30t64, libidn2:libidn2-dev, p11-kit:libp11-kit-dev, libtasn1-6:libtasn1-6-dev, nettle:nettle-dev]

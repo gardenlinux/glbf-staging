@@ -1,0 +1,7 @@
+#!/bin/sh
+
+dpkg-query --show | \
+	tr '[a-z]' '[A-Z]_' | \
+	sed -e 's/[_:.+~-]/_/g' \
+		-e 's|\([[:alnum:]_]\+\)[[:space:]]\+\([[:alnum:]_]\+\)|@@define DEBIAN_PKG_\1 \2|'
+

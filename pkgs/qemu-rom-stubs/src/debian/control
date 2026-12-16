@@ -1,0 +1,23 @@
+Source: qemu-rom-stubs
+Section: misc
+Priority: optional
+Maintainer: Garden Linux <contact@gardenlinux.io>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+
+Package: qemu-rom-stubs
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Provides: seabios, ipxe-qemu
+Conflicts: seabios, ipxe-qemu, ipxe-qemu-amd64
+Replaces: seabios, ipxe-qemu, ipxe-qemu-amd64
+Description: zero-filled option ROM stand-ins for QEMU on non-x86 hosts
+ QEMU refuses to create a PCI device whose default option ROM file is missing,
+ so qemu-system-arm depends on seabios (VGA BIOS ROMs) and ipxe-qemu (NIC boot
+ ROMs) even though their x86 code never runs in an arm guest. This package
+ installs files with the same names and sizes, filled with zeros, so those
+ devices can be created without shipping or building x86 firmware.
+ .
+ The files are not functional firmware: do not use them for x86 guests.

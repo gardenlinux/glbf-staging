@@ -1,0 +1,43 @@
+#!/bin/sh
+
+set -e
+set -u
+
+PROFILES_NAMES="guestfs-tools \
+                lsb_release \
+                nvidia_modprobe \
+                system_tor \
+                usr.bin.evince \
+                usr.bin.freshclam \
+                usr.bin.man \
+                usr.bin.msmtp \
+                usr.bin.onioncircuits \
+                usr.bin.papers \
+                usr.bin.passt \
+                usr.bin.pasta \
+                usr.bin.tcpdump \
+                usr.lib.libvirt.virt-aa-helper \
+                usr.libexec.geoclue \
+                usr.libexec.ibus-engine-hangul \
+                usr.libexec.ibus-setup-hangul \
+                usr.sbin.clamd \
+                usr.sbin.chronyd \
+                usr.sbin.cupsd \
+                usr.sbin.cups-browsed \
+                usr.sbin.haveged \
+                usr.sbin.libvirtd \
+                mariadbd \
+                usr.sbin.named \
+                usr.sbin.unbound"
+
+for profile_name in $PROFILES_NAMES; do
+    echo "Testing $profile_name"
+    /sbin/apparmor_parser \
+        --add \
+        --skip-cache \
+        --skip-kernel-load \
+        --verbose \
+        --warn=rule-downgraded \
+        --warn=rule-not-enforced \
+        "/etc/apparmor.d/$profile_name"
+done

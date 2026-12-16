@@ -1,0 +1,117 @@
+From: Michael Tokarev <mjt@tls.msk.ru>
+Date: Tue, 26 Apr 2022 16:11:48 +0300
+Subject: move msg.sock from /var/lib/samba to /run/samba
+
+Move socket directory from /var/lib/samba to /run/samba,
+exactly like msg.lock.  This directory is only used by various
+samba components to communicate with each other (smbcontrol),
+there's no place for it in /var/lib.
+
+Also remove msg.sock subdir in various tests.
+
+It'd be nice to also move ntp socket and similar somewhere to
+/run/samba too, but this is a bit more difficult since it is
+used in other software.
+
+https://lists.samba.org/archive/samba-technical/2022-April/137322.html
+
+Signed-off-by: Michael Tokarev <mjt@tls.msk.ru>
+---
+ python/samba/tests/blackbox/downgradedatabase.py      | 1 +
+ python/samba/tests/join.py                            | 2 +-
+ python/samba/tests/samdb.py                           | 2 +-
+ source3/lib/messages.c                                | 9 ++-------
+ source4/lib/messaging/messaging.c                     | 2 +-
+ source4/torture/drs/python/samba_tool_drs.py          | 2 +-
+ source4/torture/drs/python/samba_tool_drs_critical.py | 2 +-
+ source4/torture/drs/python/samba_tool_drs_no_dns.py   | 2 +-
+ 8 files changed, 9 insertions(+), 13 deletions(-)
+
+--- a/python/samba/tests/blackbox/downgradedatabase.py
++++ b/python/samba/tests/blackbox/downgradedatabase.py
+@@ -61,4 +61,5 @@ class DowngradeTestBase(BlackboxTestCase
+                      "state",
+                      "bind-dns",
++                     "msg.sock",
+                      "msg.lock")
+         self.rm_files("names.tdb", "gencache.tdb")
+--- a/python/samba/tests/join.py
++++ b/python/samba/tests/join.py
+@@ -75,5 +75,5 @@ class JoinTestCase(DNSTKeyTest):
+             shutil.rmtree(paths.private_dir)
+             shutil.rmtree(paths.state_dir)
+-            self.rm_dirs("etc", "msg.lock", "bind-dns")
++            self.rm_dirs("etc", "msg.lock", "msg.sock", "bind-dns")
+             self.rm_files("names.tdb")
+ 
+--- a/python/samba/tests/samdb.py
++++ b/python/samba/tests/samdb.py
+@@ -55,5 +55,5 @@ class SamDBTestCase(TestCaseInTempDir):
+     def tearDown(self):
+         self.rm_files('names.tdb')
+-        self.rm_dirs('etc', 'msg.lock', 'private', 'state', 'bind-dns')
++        self.rm_dirs('etc', 'msg.lock', 'msg.sock', 'private', 'state', 'bind-dns')
+ 
+         super().tearDown()
+--- a/source3/lib/messages.c
++++ b/source3/lib/messages.c
+@@ -465,9 +465,4 @@ static int messaging_context_destructor(
+ }
+ 
+-static const char *private_path(const char *name)
+-{
+-	return talloc_asprintf(talloc_tos(), "%s/%s", lp_private_dir(), name);
+-}
+-
+ #ifdef CLUSTER_SUPPORT
+ static void messaging_cluster_level_upgraded(struct messaging_context *msg_ctx,
+@@ -574,5 +569,5 @@ static NTSTATUS messaging_init_internal(
+ 	}
+ 
+-	priv_path = private_path("msg.sock");
++	priv_path = lock_path(talloc_tos(), "msg.sock");
+ 	if (priv_path == NULL) {
+ 		return NT_STATUS_NO_MEMORY;
+@@ -812,5 +807,5 @@ NTSTATUS messaging_reinit(struct messagi
+ 		msg_ctx->event_ctx,
+ 		&msg_ctx->id.unique_id,
+-		private_path("msg.sock"),
++		lock_path(talloc_tos(), "msg.sock"),
+ 		lck_path,
+ 		messaging_recv_cb,
+--- a/source4/lib/messaging/messaging.c
++++ b/source4/lib/messaging/messaging.c
+@@ -538,5 +538,5 @@ static struct imessaging_context *imessa
+ 	}
+ 
+-	msg->sock_dir = lpcfg_private_path(msg, lp_ctx, "msg.sock");
++	msg->sock_dir = lpcfg_lock_path(msg, lp_ctx, "msg.sock");
+ 	if (msg->sock_dir == NULL) {
+ 		goto fail;
+--- a/source4/torture/drs/python/samba_tool_drs.py
++++ b/source4/torture/drs/python/samba_tool_drs.py
+@@ -43,5 +43,5 @@ class SambaToolDrsTests(drs_base.DrsBase
+ 
+         self.rm_files('names.tdb', allow_missing=True)
+-        self.rm_dirs('etc', 'msg.lock', 'private', 'state', 'bind-dns',
++        self.rm_dirs('etc', 'msg.lock', 'msg.sock', 'private', 'state', 'bind-dns',
+                      allow_missing=True)
+ 
+--- a/source4/torture/drs/python/samba_tool_drs_critical.py
++++ b/source4/torture/drs/python/samba_tool_drs_critical.py
+@@ -43,5 +43,5 @@ class SambaToolDrsTests(drs_base.DrsBase
+ 
+         self.rm_files('names.tdb', allow_missing=True)
+-        self.rm_dirs('etc', 'msg.lock', 'private', 'state', 'bind-dns',
++        self.rm_dirs('etc', 'msg.lock', 'msg.sock', 'private', 'state', 'bind-dns',
+                      allow_missing=True)
+ 
+--- a/source4/torture/drs/python/samba_tool_drs_no_dns.py
++++ b/source4/torture/drs/python/samba_tool_drs_no_dns.py
+@@ -48,5 +48,5 @@ class SambaToolDrsNoDnsTests(drs_base.Dr
+         self._enable_inbound_repl(self.dnsname_dc1)
+         self.rm_files('names.tdb', allow_missing=True)
+-        self.rm_dirs('etc', 'msg.lock', 'private', 'state', 'bind-dns',
++        self.rm_dirs('etc', 'msg.lock', 'msg.sock', 'private', 'state', 'bind-dns',
+                      allow_missing=True)
+ 

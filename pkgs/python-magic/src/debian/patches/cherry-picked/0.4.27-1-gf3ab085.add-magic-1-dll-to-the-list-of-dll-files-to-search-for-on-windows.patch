@@ -1,0 +1,20 @@
+Subject: Add "magic-1.dll" to the list of DLL files to search for on Windows
+Origin: upstream, commit 0.4.27-1-gf3ab085 <https://github.com/ahupp/python-magic/commit/0.4.27-1-gf3ab085>
+Author: valpogus <32718480+valpogus@users.noreply.github.com>
+Date: Thu Jun 16 13:26:45 2022 +0200
+Forwarded: not-needed
+
+    This is the name of the DLL file generated when using vcpkg to build libmagic:
+    https://github.com/microsoft/vcpkg/tree/master/ports/libmagic
+
+--- a/magic/loader.py
++++ b/magic/loader.py
+@@ -21,7 +21,7 @@
+ 
+   elif sys.platform in ('win32', 'cygwin'):
+ 
+-    prefixes = ['libmagic', 'magic1', 'cygmagic-1', 'libmagic-1', 'msys-magic-1']
++    prefixes = ['libmagic', 'magic1', 'magic-1', 'cygmagic-1', 'libmagic-1', 'msys-magic-1']
+ 
+     for i in prefixes:
+       # find_library searches in %PATH% but not the current directory,
