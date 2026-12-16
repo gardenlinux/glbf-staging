@@ -35,23 +35,95 @@ volatile sig_atomic_t signal_received = 0;
 volatile sig_atomic_t sigchld_status = 0;
 
 /* private functions */
+
+/* What _confmodule_secret() found out about a command */
+enum secret {
+    SECRET_NONE = 0,
+    SECRET_ARGS,    /* SET of a password question: hide the value */
+    SECRET_REPLY,   /* GET of a password question: hide the reply */
+};
+
+/*
+ * @brief check whether a command sets or gets the value of a password
+ *        question, so that the value can be left out of the debug output
+ * @param struct confmodule *mod - confmodule object
+ * @param const char *line - the (stripped) command line
+ * @param size_t *prefixlen - set to the length of "SET <question>"
+ * @return enum secret
+ */
+static enum secret _confmodule_secret(struct confmodule *mod,
+                                      const char *line, size_t *prefixlen)
+{
+    const char *cmd = line, *tag;
+    size_t cmdlen, taglen;
+    enum secret ret = SECRET_NONE;
+    struct question *q;
+    char *name;
+
+    cmdlen = strcspn(cmd, " \t");
+    tag = cmd + cmdlen;
+    tag += strspn(tag, " \t");
+    taglen = strcspn(tag, " \t");
+
+    if (cmdlen != 3 || taglen == 0)
+        return SECRET_NONE;
+    if (strncasecmp(cmd, "SET", 3) == 0)
+        ret = SECRET_ARGS;
+    else if (strncasecmp(cmd, "GET", 3) == 0)
+        ret = SECRET_REPLY;
+    else
+        return SECRET_NONE;
+
+    name = strndup(tag, taglen);
+    if (name == NULL)
+        return SECRET_NONE;
+    q = mod->questions->methods.get(mod->questions, name);
+    free(name);
+    if (q == NULL || q->template == NULL || q->template->type == NULL ||
+        strcmp(q->template->type, "password") != 0)
+        ret = SECRET_NONE;
+    question_deref(q);
+
+    *prefixlen = (tag - line) + taglen;
+    return ret;
+}
+
+/*
+ * @brief log a reply sent to the confmodule
+ * @param const char *out - the reply
+ * @param enum secret secret - whether the reply holds a password
+ */
+static void _confmodule_log_reply(const char *out, enum secret secret)
+{
+    if (secret == SECRET_REPLY)
+        INFO(INFO_DEBUG, "<-- %.*s (password omitted)",
+             (int) strcspn(out, " "), out);
+    else
+        INFO(INFO_DEBUG, "<-- %s", out);
+}
+
 /*
  * @brief helper function to process incoming commands
  * @param struct confmodule *mod - confmodule object
  * @param char *in - input command
- * @param char *out - reply buffer
- * @param size_t outsize - reply buffer length
- * @return int - DC_OK, DC_NOTOK, DC_NOTIMPL
+ * @param enum secret *secret - set to whether the reply holds a password
+ * @return char * - the reply, or NULL
  */
-static char *_confmodule_process(struct confmodule *mod, char *in)
+static char *_confmodule_process(struct confmodule *mod, char *in,
+                                 enum secret *secret)
 {
     int i;
     char *retval = NULL;
     char *argv[2] = { "", "" };
+    size_t prefixlen = 0;
 
     char *inp = strstrip(in);
-	
-    INFO(INFO_DEBUG, "--> %s", inp);
+
+    *secret = _confmodule_secret(mod, inp, &prefixlen);
+    if (*secret == SECRET_ARGS)
+        INFO(INFO_DEBUG, "--> %.*s (password omitted)", (int) prefixlen, inp);
+    else
+        INFO(INFO_DEBUG, "--> %s", inp);
 
     if (*inp == '#') return NULL;
 
@@ -98,6 +170,7 @@ static int confmodule_communicate(struct confmodule *mod)
     char *out;
     //size_t outsize = 4096;
     int ret = 0;
+    enum secret secret;
 
     in = malloc(insize);
     if (!in)
@@ -142,7 +215,7 @@ static int confmodule_communicate(struct confmodule *mod)
             return DC_OK;
         }
 
-        out = _confmodule_process(mod, in);
+        out = _confmodule_process(mod, in, &secret);
         if (out == NULL) {
             continue;
         }
@@ -151,7 +224,7 @@ static int confmodule_communicate(struct confmodule *mod)
             ret = DC_OK;
             break;
         }
-        INFO(INFO_DEBUG, "<-- %s", out);
+        _confmodule_log_reply(out, secret);
         write(mod->outfd, out, strlen(out));
         write(mod->outfd, "\n", 1);
         free(out);
@@ -163,12 +236,13 @@ static int confmodule_communicate(struct confmodule *mod)
 static char *confmodule_process_command(struct confmodule *mod, char *cmd)
 {
     char *out;
+    enum secret secret;
 
-    out = _confmodule_process(mod, cmd);
+    out = _confmodule_process(mod, cmd, &secret);
     if (out == NULL) {
         asprintf(&out, "%u Not implemented", DC_NOTOK);
     }
-    INFO(INFO_DEBUG, "<-- %s", out);
+    _confmodule_log_reply(out, secret);
 
     return out;
 }
