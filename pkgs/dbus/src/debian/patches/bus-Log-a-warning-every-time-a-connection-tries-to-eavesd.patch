@@ -1,0 +1,90 @@
+From: Simon McVittie <smcv@collabora.com>
+Date: Thu, 29 Oct 2026 14:03:36 +0000
+Subject: bus: Log a warning every time a connection tries to eavesdrop
+
+The eavesdropping mechanism is error-prone because it changes how
+messages are delivered, and is difficult to implement on the system
+bus without introducing security vulnerabilities. As a result it was
+officially deprecated in dbus 1.12.0 (2017), meaning development and
+debugging tools have already had 9 years to switch to Monitoring.
+
+Eavesdropping is also not universally implemented: dbus-broker
+intentionally doesn't implement it.
+
+Let's encourage any stragglers to catch up by logging a warning. This
+is only logged for AddMatch(), not for BecomeMonitor(): monitors always
+behave as though they were eavesdropping, which makes the eavesdrop
+parameter a no-op (and it was simpler to implement dbus-monitor to always
+request eavesdrop=true).
+
+Helps: https://gitlab.freedesktop.org/dbus/dbus/-/work_items/554
+Signed-off-by: Simon McVittie <smcv@collabora.com>
+Co-authored-by: Philip Withnall <pwithnall@gnome.org>
+Forwarded: https://gitlab.freedesktop.org/dbus/dbus/-/merge_requests/570
+Applied-upstream: 1.17.0, commit:ee053b422697f62d800faad7b3ca3a0f5b6b9128
+---
+ bus/connection.c | 19 +++++++++++++++++++
+ bus/connection.h |  2 ++
+ bus/driver.c     |  2 ++
+ 3 files changed, 23 insertions(+)
+
+diff --git a/bus/connection.c b/bus/connection.c
+index 46ca426..15a0564 100644
+--- a/bus/connection.c
++++ b/bus/connection.c
+@@ -121,6 +121,8 @@ typedef struct
+ 
+   /** non-NULL if and only if this is a monitor */
+   DBusList *link_in_monitors;
++
++  unsigned warned_about_eavesdropping : 1;
+ } BusConnectionData;
+ 
+ static dbus_bool_t bus_pending_reply_expired (BusExpireList *list,
+@@ -2960,3 +2962,20 @@ bus_connection_request_headers (DBusConnection  *connection,
+ 
+   d->want_headers |= headers;
+ }
++
++void
++bus_connection_warn_eavesdropping (DBusConnection *connection)
++{
++  BusConnectionData *d;
++
++  d = BUS_CONNECTION_DATA (connection);
++  _dbus_assert (d != NULL);
++
++  if (!d->warned_about_eavesdropping)
++    {
++      bus_context_log (d->connections->context, DBUS_SYSTEM_LOG_WARNING,
++                       "Connection %s (%s) should not use legacy eavesdropping, deprecated since 2017; use BecomeMonitor() instead",
++                       d->name, d->cached_loginfo_string);
++      d->warned_about_eavesdropping = TRUE;
++    }
++}
+diff --git a/bus/connection.h b/bus/connection.h
+index 9e48f8c..6cb56d4 100644
+--- a/bus/connection.h
++++ b/bus/connection.h
+@@ -129,6 +129,8 @@ dbus_bool_t bus_connection_be_monitor (DBusConnection  *connection,
+                                        DBusList       **rules,
+                                        DBusError       *error);
+ 
++void bus_connection_warn_eavesdropping (DBusConnection *connection);
++
+ /* transaction API so we can send or not send a block of messages as a whole */
+ 
+ typedef void (* BusTransactionCancelFunction) (void *data);
+diff --git a/bus/driver.c b/bus/driver.c
+index f3f29ad..db24041 100644
+--- a/bus/driver.c
++++ b/bus/driver.c
+@@ -1359,6 +1359,8 @@ bus_driver_handle_add_match (DBusConnection *connection,
+ 
+   if (bus_match_rule_get_client_is_eavesdropping (rule))
+     {
++      bus_connection_warn_eavesdropping (connection);
++
+       if (!bus_driver_check_caller_is_privileged (connection,
+                                                   transaction,
+                                                   message,

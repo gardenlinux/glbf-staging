@@ -1,19 +1,61 @@
+dbus (1.16.6-2) unstable; urgency=medium
+
+  * d/p/test-Add-a-session.conf-equivalent-that-specifically-allo.patch,
+    d/p/session.conf-Don-t-allow-unrequested-replies-or-legacy-ea.patch,
+    d/p/test-Disable-legacy-eavesdropping-in-most-session.conf-eq.patch:
+    Drop these patches for now. They're still a desirable future change,
+    but currently trigger an autopkgtest regression in gcr4 that is
+    blocking migration, possibly as a result of a GLib bug.
+
+ -- Simon McVittie <smcv@debian.org>  Fri, 11 Dec 2026 19:51:19 +0000
+
+dbus (1.16.6-1) unstable; urgency=high
+
+  * New upstream security-fix release
+    - Fix matching of replies to method calls in libdbus,
+      preventing local attackers from bypassing polkit authorization
+      and achieving root privilege escalation
+      (CVE-2026-143951, dbus#595 upstream)
+    - Fix matching of replies to method calls in dbus-daemon,
+      preventing local attackers from causing a legitimate reply to
+      be dropped (denial of service) and hardening against potential
+      vulnerabilities similar to CVE-2026-143951 in other D-Bus
+      implementations
+      (CVE-2026-143952, dbus#596 upstream)
+  * d/p/bus-Log-a-warning-every-time-a-connection-tries-to-eavesd.patch:
+    Add patch from upstream 1.17.x branch to log a warning if a connection
+    tries to use legacy eavesdropping.
+    This has been deprecated since 2017 and is a source of complexity.
+  * d/p/test-Add-a-session.conf-equivalent-that-specifically-allo.patch,
+    d/p/session.conf-Don-t-allow-unrequested-replies-or-legacy-ea.patch,
+    d/p/test-Disable-legacy-eavesdropping-in-most-session.conf-eq.patch:
+    Add patches proposed for upstream 1.17.x so we don't allow unrequested
+    replies or legacy eavesdropping, even on the session bus.
+    The session bus is not designed to be a security boundary, but
+    having it disallow unexpected patterns should make it easier to
+    write a correct D-Bus client, and can mitigate some vulnerabilities
+    in sandboxing and filtering tools such as xdg-dbus-proxy.
+  * d/changelog: Correct a bug number closed in 1.16.4-1
+  * d/changelog: Add CVE IDs to 1.16.4-1 now that they're available
+
+ -- Simon McVittie <smcv@debian.org>  Tue, 08 Dec 2026 16:00:00 +0000
+
 dbus (1.16.4-1) unstable; urgency=medium
 
   * New upstream release fixing several local denial-of-service issues
     - Prevent local attacker from making `dbus-daemon --system` cause
       excessive single-CPU load
-      (RHEL-239613, dbus#587; Closes: #1153842)
+      (CVE-2026-128987, RHEL-239613, dbus#587; Closes: #1153842)
     - Prevent local attacker from crashing `dbus-daemon --system`
       if a privileged user is using monitoring tools on it
       + Mitigation: The vulnerability is not exploitable unless a
         privileged user is using monitoring tools
-      (CVE-2026-120749; Closes: #1153841)
+      (CVE-2026-120749, dbus#576; Closes: #1153841)
     - Prevent local attacker from making dbus-daemon or DBusServer
       unresponsive if configured to listen on the nonce-tcp: transport
       + Mitigation: The nonce-tcp: transport should not be used on
         multi-user systems
-      (RHEL-239294, dbus#586; Closes: #1153842)
+      (CVE-2026-128886, RHEL-239294, dbus#586; Closes: #1153843)
     - Prevent additional denial-of-service issues on non-Linux platforms
   * d/control: Update short description of dbus-user-session
   * d/control: dh-sequence-installsysusers is enabled by default
