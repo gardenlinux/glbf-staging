@@ -2,7 +2,7 @@
 .\" First parameter, NAME, should be all caps
 .\" Second parameter, SECTION, should be 1-8, maybe w/ subsection
 .\" other parameters are allowed: see man(7), man(1)
-.TH UPDATE-CA-CERTIFICATES 8 "20 April 2003"
+.TH UPDATE-CA-CERTIFICATES 8 "18 February 2021"
 .\" Please adjust this date whenever revising the manpage.
 .\"
 .\" Some roff macros, for reference:
@@ -49,8 +49,9 @@ existing machine store at /etc/ssl/certs.
 .PP
 Before terminating, \fBupdate-ca-certificates\fP invokes
 \fBrun-parts\fP on /etc/ca-certificates/update.d and calls each hook with
-a list of certificates: those added are prefixed with a +, those removed are
-prefixed with a -.
+a list of certificates that is provided on stdin: those added are prefixed
+with a +, those removed are prefixed with a -. If the \-\-fresh option was
+given, it will be passed to the hook script on the command line.
 .SH OPTIONS
 A summary of options is included below.
 .TP
