@@ -10,7 +10,7 @@ care of creating the database for us.
  2 files changed, 2 insertions(+), 6 deletions(-)
 
 diff --git a/plugins/ommysql/createDB.sql b/plugins/ommysql/createDB.sql
-index 6261284..9dc48de 100644
+index 48cfe4f..6a2ee8b 100644
 --- a/plugins/ommysql/createDB.sql
 +++ b/plugins/ommysql/createDB.sql
 @@ -1,6 +1,4 @@
@@ -19,7 +19,7 @@ index 6261284..9dc48de 100644
 -CREATE TABLE SystemEvents
 +CREATE TABLE IF NOT EXISTS SystemEvents
  (
-         ID int unsigned not null auto_increment primary key,
+         ID bigint unsigned not null auto_increment primary key,
          CustomerID bigint,
 @@ -28,7 +26,7 @@ CREATE TABLE SystemEvents
          SystemID int NULL
@@ -28,8 +28,8 @@ index 6261284..9dc48de 100644
 -CREATE TABLE SystemEventsProperties
 +CREATE TABLE IF NOT EXISTS SystemEventsProperties
  (
-         ID int unsigned not null auto_increment primary key,
-         SystemEventID int NULL ,
+         ID bigint unsigned not null auto_increment primary key,
+         SystemEventID bigint unsigned NULL ,
 diff --git a/plugins/ompgsql/createDB.sql b/plugins/ompgsql/createDB.sql
 index b605a94..b9615f2 100644
 --- a/plugins/ompgsql/createDB.sql

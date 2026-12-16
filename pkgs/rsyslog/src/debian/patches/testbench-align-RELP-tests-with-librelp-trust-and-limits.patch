@@ -1,0 +1,202 @@
+From: Rainer Gerhards <rgerhards@adiscon.com>
+Date: Fri, 11 Dec 2026 09:55:54 +0100
+Subject: testbench: align RELP tests with librelp trust and limits
+
+Why:
+Debian Sid librelp updates expose stale RELP test assumptions and make
+five tests fail even though normal certificate and session checks work.
+
+Impact:
+Only RELP test setup changes; rsyslog runtime behavior is unchanged.
+
+Before/After:
+Five focused tests fail on Sid; the same tests pass with valid trust
+anchors and a connection count below librelp's default session limit.
+
+Technical Overview:
+- Configure the fixture CA on both peers in four chained-certificate
+  tests while retaining certvalid and ordered delivery checks.
+- Keep the original 2000-connection stress with older librelp.
+- Request 450 concurrent connections with librelp 1.15 and later,
+  which introduced a 500-session default across all listeners.
+- Track restoration of higher concurrency coverage and production
+  compatibility separately in rsyslog issue 8238.
+
+Found by:
+- mbiebl
+
+closes https://github.com/rsyslog/rsyslog/issues/8237
+Assisted-by: Codex:gpt-6
+---
+ tests/imrelp-manyconn.sh               | 11 ++++++++++-
+ tests/imrelp-tls-chainedcert.sh        |  5 ++++-
+ tests/imrelp-tls-mixed-chainedcert.sh  | 11 +++++++----
+ tests/imrelp-tls-mixed-chainedcert2.sh | 11 +++++++----
+ tests/sndrcv_relp_tls_chainedcert.sh   |  4 ++++
+ 5 files changed, 32 insertions(+), 10 deletions(-)
+
+diff --git a/tests/imrelp-manyconn.sh b/tests/imrelp-manyconn.sh
+index 8c4b153..3feed4d 100755
+--- a/tests/imrelp-manyconn.sh
++++ b/tests/imrelp-manyconn.sh
+@@ -1,10 +1,19 @@
+ #!/bin/bash
+ # SPDX-License-Identifier: Apache-2.0
+ # adddd 2016-06-08 by RGerhards, released under ASL 2.0
++# Open many simultaneous RELP sessions and verify all 100000 messages arrive
++# in sequence. librelp 1.15+ limits sessions to 500 by default, so request 450
++# connections there, leaving headroom for other sessions. Older versions retain
++# the original 2000-connection stress. tcpflood may lower either request to fit
++# the OS file descriptor limit; full ordered delivery remains the oracle.
+ . ${srcdir:=.}/diag.sh init
+ skip_platform "FreeBSD"  "This test currently does not work on FreeBSD"
+ export NUMMESSAGES=100000
+ export QUEUE_EMPTY_CHECK_FUNC=wait_file_lines
++num_connections=2000
++if ./check_relpEngineVersion 1.15.0 >/dev/null; then
++	num_connections=450
++fi
+ generate_conf
+ add_conf '
+ module(load="../plugins/imrelp/.libs/imrelp")
+@@ -15,7 +24,7 @@ template(name="outfmt" type="string" string="%msg:F,58:2%\n")
+ 			         file="'$RSYSLOG_OUT_LOG'")
+ '
+ startup
+-tcpflood -Trelp-plain -c-2000 -p$TCPFLOOD_PORT -m$NUMMESSAGES
++tcpflood -Trelp-plain -c-"$num_connections" -p$TCPFLOOD_PORT -m$NUMMESSAGES
+ shutdown_when_empty
+ wait_shutdown
+ seq_check
+diff --git a/tests/imrelp-tls-chainedcert.sh b/tests/imrelp-tls-chainedcert.sh
+index 5b33770..5822483 100755
+--- a/tests/imrelp-tls-chainedcert.sh
++++ b/tests/imrelp-tls-chainedcert.sh
+@@ -7,6 +7,8 @@ require_relpEngineVersion "1.7.0"
+ # certificate file that contains a certificate chain. Skipped on SunOS: the
+ # Solaris 11 builder rejects the chained client certificate during the handshake
+ # ("certificate verify failed"); root cause not analysed, see KNOWN_ISSUES.
++# Trust the fixture CA explicitly on both peers; the chain sent by a peer is
++# evidence to verify, not a local trust anchor. Ordered delivery is the oracle.
+ skip_platform "SunOS" "chained client certificate is rejected by the Solaris builder's librelp/OpenSSL, see KNOWN_ISSUES"
+ export NUMMESSAGES=1000
+ 
+@@ -28,6 +30,7 @@ module(	load="../plugins/imrelp/.libs/imrelp"
+ input(type="imrelp" port="'$TCPFLOOD_PORT'" 
+ 		tls="on"
+ 		tls.mycert="'$srcdir'/tls-certs/certchained.pem"
++		tls.cacert="'$srcdir'/tls-certs/ca.pem"
+ 		tls.myprivkey="'$srcdir'/tls-certs/key.pem"
+ 		tls.authmode="certvalid"
+ 		tls.permittedpeer="rsyslog")
+@@ -38,7 +41,7 @@ template(name="outfmt" type="string" string="%msg:F,58:2%\n")
+ '
+ 
+ startup
+-tcpflood -u openssl -Trelp-tls -acertvalid -p"$TCPFLOOD_PORT" -m"$NUMMESSAGES" -z "$srcdir/tls-certs/key.pem" -Z "$srcdir/tls-certs/certchained.pem" -Ersyslog 2> "$RSYSLOG_DYNNAME.tcpflood"
++tcpflood -u openssl -Trelp-tls -acertvalid -p"$TCPFLOOD_PORT" -m"$NUMMESSAGES" -x "$srcdir/tls-certs/ca.pem" -z "$srcdir/tls-certs/key.pem" -Z "$srcdir/tls-certs/certchained.pem" -Ersyslog 2> "$RSYSLOG_DYNNAME.tcpflood"
+ cat -n $RSYSLOG_DYNNAME.tcpflood
+ shutdown_when_empty
+ wait_shutdown
+diff --git a/tests/imrelp-tls-mixed-chainedcert.sh b/tests/imrelp-tls-mixed-chainedcert.sh
+index 1e3a9bd..597a524 100755
+--- a/tests/imrelp-tls-mixed-chainedcert.sh
++++ b/tests/imrelp-tls-mixed-chainedcert.sh
+@@ -3,10 +3,12 @@
+ # addd 2020-08-25 by alorbach, released under ASL 2.0
+ . ${srcdir:=.}/diag.sh init
+ require_relpEngineVersion "1.7.0"
+-# Intent: imrelp with TLS (openssl) and authmode certvalid must accept a client
+-# certificate file that contains a certificate chain. Skipped on SunOS: the
+-# Solaris 11 builder rejects the chained client certificate during the handshake
++# Intent: OpenSSL imrelp with a GnuTLS tcpflood client and certvalid must
++# accept a client certificate file that contains a chain. Skipped on SunOS:
++# the Solaris 11 builder rejects the chained client certificate during the handshake
+ # ("certificate verify failed"); root cause not analysed, see KNOWN_ISSUES.
++# Trust the fixture CA explicitly on both peers; the chain sent by a peer is
++# evidence to verify, not a local trust anchor. Ordered delivery is the oracle.
+ skip_platform "SunOS" "chained client certificate is rejected by the Solaris builder's librelp/OpenSSL, see KNOWN_ISSUES"
+ export NUMMESSAGES=1000
+ 
+@@ -35,6 +37,7 @@ module(	load="../plugins/imrelp/.libs/imrelp"
+ input(type="imrelp" port="'$TCPFLOOD_PORT'" 
+ 		tls="on"
+ 		tls.mycert="'$srcdir'/tls-certs/certchained.pem"
++		tls.cacert="'$srcdir'/tls-certs/ca.pem"
+ 		tls.myprivkey="'$srcdir'/tls-certs/key.pem"
+ 		tls.authmode="certvalid"
+ 		tls.permittedpeer="rsyslog")
+@@ -45,7 +48,7 @@ template(name="outfmt" type="string" string="%msg:F,58:2%\n")
+ '
+ 
+ startup
+-tcpflood -u gnutls -Trelp-tls -acertvalid -p"$TCPFLOOD_PORT" -m"$NUMMESSAGES" -z "$srcdir/tls-certs/key.pem" -Z "$srcdir/tls-certs/certchained.pem" -Ersyslog 2> "$RSYSLOG_DYNNAME.tcpflood"
++tcpflood -u gnutls -Trelp-tls -acertvalid -p"$TCPFLOOD_PORT" -m"$NUMMESSAGES" -x "$srcdir/tls-certs/ca.pem" -z "$srcdir/tls-certs/key.pem" -Z "$srcdir/tls-certs/certchained.pem" -Ersyslog 2> "$RSYSLOG_DYNNAME.tcpflood"
+ cat -n $RSYSLOG_DYNNAME.tcpflood
+ shutdown_when_empty
+ wait_shutdown
+diff --git a/tests/imrelp-tls-mixed-chainedcert2.sh b/tests/imrelp-tls-mixed-chainedcert2.sh
+index 5bd80b1..e3d6646 100755
+--- a/tests/imrelp-tls-mixed-chainedcert2.sh
++++ b/tests/imrelp-tls-mixed-chainedcert2.sh
+@@ -3,9 +3,11 @@
+ # addd 2020-08-25 by alorbach, released under ASL 2.0
+ . ${srcdir:=.}/diag.sh init
+ require_relpEngineVersion "1.7.0"
+-# Intent: imrelp with TLS (openssl) and certvalid must accept chained certificates
+-# (mixed chain variant 2). Skipped on SunOS like its chainedcert siblings: the
+-# Solaris 11 builder rejects chained certificates in the TLS handshake, see KNOWN_ISSUES.
++# Intent: GnuTLS imrelp with an OpenSSL tcpflood client and certvalid must
++# accept chained certificates. Skipped on SunOS like its chainedcert siblings:
++# the Solaris 11 builder rejects chained certificates, see KNOWN_ISSUES.
++# Trust the fixture CA explicitly on both peers; the chain sent by a peer is
++# evidence to verify, not a local trust anchor. Ordered delivery is the oracle.
+ skip_platform "SunOS" "chained certificate is rejected by the Solaris builder's librelp/OpenSSL, see KNOWN_ISSUES"
+ export NUMMESSAGES=1000
+ 
+@@ -34,6 +36,7 @@ module(	load="../plugins/imrelp/.libs/imrelp"
+ input(type="imrelp" port="'$TCPFLOOD_PORT'" 
+ 		tls="on"
+ 		tls.mycert="'$srcdir'/tls-certs/certchained.pem"
++		tls.cacert="'$srcdir'/tls-certs/ca.pem"
+ 		tls.myprivkey="'$srcdir'/tls-certs/key.pem"
+ 		tls.authmode="certvalid"
+ 		tls.permittedpeer="rsyslog")
+@@ -44,7 +47,7 @@ template(name="outfmt" type="string" string="%msg:F,58:2%\n")
+ '
+ 
+ startup
+-tcpflood -u openssl -Trelp-tls -acertvalid -p"$TCPFLOOD_PORT" -m"$NUMMESSAGES" -z "$srcdir/tls-certs/key.pem" -Z "$srcdir/tls-certs/certchained.pem" -Ersyslog 2> "$RSYSLOG_DYNNAME.tcpflood"
++tcpflood -u openssl -Trelp-tls -acertvalid -p"$TCPFLOOD_PORT" -m"$NUMMESSAGES" -x "$srcdir/tls-certs/ca.pem" -z "$srcdir/tls-certs/key.pem" -Z "$srcdir/tls-certs/certchained.pem" -Ersyslog 2> "$RSYSLOG_DYNNAME.tcpflood"
+ cat -n $RSYSLOG_DYNNAME.tcpflood
+ shutdown_when_empty
+ wait_shutdown
+diff --git a/tests/sndrcv_relp_tls_chainedcert.sh b/tests/sndrcv_relp_tls_chainedcert.sh
+index 05f5571..c79d7d4 100755
+--- a/tests/sndrcv_relp_tls_chainedcert.sh
++++ b/tests/sndrcv_relp_tls_chainedcert.sh
+@@ -5,6 +5,8 @@
+ # receiver binds an ephemeral IPv4 listener and the testbench discovers that
+ # bound port after startup, avoiding the get_free_port race before the omrelp
+ # sender connects. Success is the full ordered delivery sequence.
++# Both peers must explicitly trust the fixture CA; sending it in the chain
++# does not make it a trust anchor.
+ . ${srcdir:=.}/diag.sh init
+ require_relpEngineVersion "1.7.0"
+ export NUMMESSAGES=1000
+@@ -23,6 +25,7 @@ module(	load="../plugins/imrelp/.libs/imrelp"
+ input(type="imrelp" address="127.0.0.1" port="0"
+ 		tls="on"
+ 		tls.mycert="'$srcdir'/tls-certs/certchained.pem"
++		tls.cacert="'$srcdir'/tls-certs/ca.pem"
+ 		tls.myprivkey="'$srcdir'/tls-certs/key.pem"
+ 		tls.authmode="certvalid"
+ 		tls.permittedpeer="rsyslog")
+@@ -44,6 +47,7 @@ module(	load="../plugins/omrelp/.libs/omrelp"
+ 		target="127.0.0.1" port="'$PORT_RCVR'" 
+ 		tls="on"
+ 		tls.mycert="'$srcdir'/tls-certs/certchained.pem"
++		tls.cacert="'$srcdir'/tls-certs/ca.pem"
+ 		tls.myprivkey="'$srcdir'/tls-certs/key.pem"
+ 		tls.authmode="certvalid"
+ 		tls.permittedpeer="rsyslog")
