@@ -1,3 +1,24 @@
+libyang (6.4.46-2) sid; urgency=high
+
+  * Adding CVE-2026-149690 information to 6.4.46-1 changelog (Closes:
+    #1157363).
+
+ -- Daniel Baumann <daniel@debian.org>  Sun, 13 Dec 2026 09:26:49 +0100
+
+libyang (6.4.46-1) sid; urgency=medium
+
+  * Merging upstream version 6.4.46:
+    - fixes an out-of-bounds read vulnerability in its JSON, XML and YANG
+      parsers when handling bounded memory input from lyd_parse_data
+      mem_len() or ly_in_new_memory_chunk(). Attackers can supply crafted
+      JSON, XML or YANG data lacking a NUL terminator, causing lexers to
+      read past the heap buffer and crash the application [CVE-2026-149690]
+      (Closes: #1157363).
+  * Removing parser-xml-BUGFIX-envelope-freed-on-error-before-bei.patch,
+    included upstream.
+
+ -- Daniel Baumann <daniel@debian.org>  Sun, 13 Dec 2026 09:03:54 +0100
+
 libyang (6.4.13-2) sid; urgency=medium
 
   * Cherry-picking patch from upstream to fix an uninitialized pointer
