@@ -25,7 +25,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
 +please check ``Tools/jit/README.md``.
 --- a/Tools/jit/README.md
 +++ b/Tools/jit/README.md
-@@ -9,7 +9,7 @@
+@@ -9,7 +9,7 @@ Python 3.11 or newer is required to buil
  
  The JIT compiler does not require end users to install any third-party dependencies, but part of it must be *built* using LLVM[^why-llvm]. You are *not* required to build the rest of CPython using LLVM, or even the same version of LLVM (in fact, this is uncommon).
  
@@ -36,7 +36,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
  
 --- a/Tools/jit/_llvm.py
 +++ b/Tools/jit/_llvm.py
-@@ -10,10 +10,7 @@
+@@ -10,10 +10,7 @@ import typing
  
  import _targets
  
@@ -48,7 +48,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
  _EXTERNALS_LLVM_TAG = "llvm-19.1.7.0"
  
  _P = typing.ParamSpec("_P")
-@@ -58,53 +55,66 @@
+@@ -58,53 +55,66 @@ async def _run(tool: str, args: typing.I
  
  
  @_async_cache
@@ -133,7 +133,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
      return output
 --- a/Tools/jit/_targets.py
 +++ b/Tools/jit/_targets.py
-@@ -48,6 +48,7 @@
+@@ -48,6 +48,7 @@ class _Target(typing.Generic[_S, _R]):
      debug: bool = False
      verbose: bool = False
      cflags: str = ""
@@ -141,7 +141,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
      known_symbols: dict[str, int] = dataclasses.field(default_factory=dict)
      pyconfig_dir: pathlib.Path = pathlib.Path.cwd().resolve()
  
-@@ -79,7 +80,9 @@
+@@ -79,7 +80,9 @@ class _Target(typing.Generic[_S, _R]):
      async def _parse(self, path: pathlib.Path) -> _stencils.StencilGroup:
          group = _stencils.StencilGroup()
          args = ["--disassemble", "--reloc", f"{path}"]
@@ -152,7 +152,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
          if output is not None:
              # Make sure that full paths don't leak out (for reproducibility):
              long, short = str(path), str(path.name)
-@@ -97,7 +100,9 @@
+@@ -97,7 +100,9 @@ class _Target(typing.Generic[_S, _R]):
              "--sections",
              f"{path}",
          ]
@@ -163,7 +163,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
          # --elf-output-style=JSON is only *slightly* broken on Mach-O...
          output = output.replace("PrivateExtern\n", "\n")
          output = output.replace("Extern\n", "\n")
-@@ -164,7 +169,7 @@
+@@ -164,7 +169,7 @@ class _Target(typing.Generic[_S, _R]):
              # Allow user-provided CFLAGS to override any defaults
              *shlex.split(self.cflags),
          ]
@@ -172,7 +172,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
          return await self._parse(o)
  
      async def _build_stencils(self) -> dict[str, _stencils.StencilGroup]:
-@@ -212,6 +217,8 @@
+@@ -212,6 +217,8 @@ class _Target(typing.Generic[_S, _R]):
          if not self.stable:
              warning = f"JIT support for {self.triple} is still experimental!"
              request = "Please report any issues you encounter.".center(len(warning))
@@ -183,7 +183,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
          digest = f"// {self._compute_digest()}\n"
 --- a/Tools/jit/build.py
 +++ b/Tools/jit/build.py
-@@ -42,6 +42,7 @@
+@@ -42,6 +42,7 @@ if __name__ == "__main__":
      parser.add_argument(
          "--cflags", help="additional flags to pass to the compiler", default=""
      )
@@ -191,7 +191,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
      args = parser.parse_args()
      for target in args.target:
          target.debug = args.debug
-@@ -49,6 +50,8 @@
+@@ -49,6 +50,8 @@ if __name__ == "__main__":
          target.verbose = args.verbose
          target.cflags = args.cflags
          target.pyconfig_dir = args.pyconfig_dir
@@ -202,7 +202,7 @@ Co-authored-by: Savannah Ostrowski <savannah@python.org>
              force=args.force,
 --- a/configure.ac
 +++ b/configure.ac
-@@ -2873,7 +2873,7 @@
+@@ -2884,7 +2884,7 @@ AS_VAR_IF([jit_flags],
            [],
            [AS_VAR_APPEND([CFLAGS_NODIST], [" $jit_flags"])
             AS_VAR_SET([REGEN_JIT_COMMAND],

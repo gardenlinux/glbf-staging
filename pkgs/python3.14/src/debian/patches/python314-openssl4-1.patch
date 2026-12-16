@@ -30,7 +30,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
 
 --- a/Lib/test/test_ssl.py
 +++ b/Lib/test/test_ssl.py
-@@ -439,7 +439,7 @@
+@@ -439,7 +439,7 @@ class BasicSocketTests(unittest.TestCase
          ssl.OP_NO_COMPRESSION
          self.assertEqual(ssl.HAS_SNI, True)
          self.assertEqual(ssl.HAS_ECDH, True)
@@ -39,7 +39,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
          self.assertEqual(ssl.HAS_TLSv1_3, True)
          ssl.OP_NO_SSLv2
          ssl.OP_NO_SSLv3
-@@ -630,11 +630,11 @@
+@@ -630,11 +630,11 @@ class BasicSocketTests(unittest.TestCase
          # Some sanity checks follow
          # >= 1.1.1
          self.assertGreaterEqual(n, 0x10101000)
@@ -54,7 +54,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
          self.assertGreaterEqual(minor, 0)
          self.assertLess(minor, 256)
          self.assertGreaterEqual(fix, 0)
-@@ -700,12 +700,14 @@
+@@ -700,12 +700,14 @@ class BasicSocketTests(unittest.TestCase
              ssl.OP_NO_TLSv1_2,
              ssl.OP_NO_TLSv1_3
          ]
@@ -75,7 +75,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
          versions = [
              ssl.TLSVersion.SSLv3,
              ssl.TLSVersion.TLSv1,
-@@ -1199,6 +1201,7 @@
+@@ -1199,6 +1201,7 @@ class ContextTests(unittest.TestCase):
                  ssl.TLSVersion.TLSv1,
                  ssl.TLSVersion.TLSv1_1,
                  ssl.TLSVersion.TLSv1_2,
@@ -83,7 +83,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
                  ssl.TLSVersion.SSLv3,
              }
          )
-@@ -1212,7 +1215,7 @@
+@@ -1212,7 +1215,7 @@ class ContextTests(unittest.TestCase):
          with self.assertRaises(ValueError):
              ctx.minimum_version = 42
  
@@ -92,7 +92,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
              ctx = ssl.SSLContext(ssl.PROTOCOL_TLSv1_1)
  
              self.assertIn(
-@@ -1764,23 +1767,24 @@
+@@ -1764,23 +1767,24 @@ class ContextTests(unittest.TestCase):
          self.assertFalse(ctx.check_hostname)
          self._assert_context_options(ctx)
  
@@ -128,7 +128,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
  
          ctx = ssl._create_stdlib_context(purpose=ssl.Purpose.CLIENT_AUTH)
          self.assertEqual(ctx.protocol, ssl.PROTOCOL_TLS_SERVER)
-@@ -3908,10 +3912,10 @@
+@@ -3906,10 +3910,10 @@ class ThreadedTests(unittest.TestCase):
                             client_options=ssl.OP_NO_TLSv1_2)
  
          try_protocol_combo(ssl.PROTOCOL_TLS, ssl.PROTOCOL_TLSv1_2, 'TLSv1.2')
@@ -143,7 +143,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
  
 --- a/Modules/_ssl.c
 +++ b/Modules/_ssl.c
-@@ -136,6 +136,17 @@
+@@ -136,6 +136,17 @@ static void _PySSLFixErrno(void) {
  #error Unsupported OpenSSL version
  #endif
  
@@ -161,7 +161,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
  /* OpenSSL API 1.1.0+ does not include version methods */
  #ifndef OPENSSL_NO_SSL3_METHOD
  extern const SSL_METHOD *SSLv3_method(void);
-@@ -1137,7 +1148,7 @@
+@@ -1139,7 +1150,7 @@ _asn1obj2py(_sslmodulestate *state, cons
  
  static PyObject *
  _create_tuple_for_attribute(_sslmodulestate *state,
@@ -170,7 +170,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
  {
      Py_ssize_t buflen;
      PyObject *pyattr;
-@@ -1166,16 +1177,16 @@
+@@ -1168,16 +1179,16 @@ _create_tuple_for_attribute(_sslmodulest
  }
  
  static PyObject *
@@ -191,7 +191,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
      int index_counter;
      int rdn_level = -1;
      int retcode;
-@@ -6599,9 +6610,15 @@
+@@ -6601,9 +6612,15 @@ sslmodule_init_constants(PyObject *m)
      ADD_INT_CONST("PROTOCOL_TLS", PY_SSL_VERSION_TLS);
      ADD_INT_CONST("PROTOCOL_TLS_CLIENT", PY_SSL_VERSION_TLS_CLIENT);
      ADD_INT_CONST("PROTOCOL_TLS_SERVER", PY_SSL_VERSION_TLS_SERVER);
@@ -209,7 +209,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
  
 --- a/Modules/_ssl/cert.c
 +++ b/Modules/_ssl/cert.c
-@@ -128,7 +128,8 @@
+@@ -128,7 +128,8 @@ _ssl_Certificate_get_info_impl(PySSLCert
  }
  
  static PyObject*
@@ -221,7 +221,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
      BIO *biobuf;
 --- a/Tools/ssl/multissltests.py
 +++ b/Tools/ssl/multissltests.py
-@@ -422,9 +422,11 @@
+@@ -412,9 +412,11 @@ class BuildOpenSSL(AbstractBuilder):
      def _post_install(self):
          if self.version.startswith("3."):
              self._post_install_3xx()
@@ -234,7 +234,7 @@ Co-authored-by: Bénédikt Tran <10796600+picnixz@users.noreply.github.com>
              config_args += ("enable-fips",)
          super()._build_src(config_args)
  
-@@ -440,6 +442,9 @@
+@@ -430,6 +432,9 @@ class BuildOpenSSL(AbstractBuilder):
              lib64 = self.lib_dir + "64"
              os.symlink(lib64, self.lib_dir)
  

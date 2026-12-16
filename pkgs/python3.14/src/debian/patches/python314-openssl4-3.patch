@@ -18,7 +18,7 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
 
 --- a/Lib/test/test_ssl.py
 +++ b/Lib/test/test_ssl.py
-@@ -3039,6 +3039,36 @@
+@@ -3039,6 +3039,36 @@ class ThreadedEchoServer(threading.Threa
      def stop(self):
          self.active = False
  
@@ -55,9 +55,9 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
  class AsyncoreEchoServer(threading.Thread):
  
      # this one's based on asyncore.dispatcher
-@@ -5081,6 +5111,58 @@
-                     if cm.exc_value is not None:
-                         raise cm.exc_value
+@@ -5154,6 +5184,58 @@ class ThreadedTests(unittest.TestCase):
+             client2.setblocking(False)
+             self.assertRaises(ssl.SSLWantReadError, client2.recv, 1)
  
 +    def test_got_eof(self):
 +        # gh-148292: Test that _ssl._SSLSocket behaves the same on all OpenSSL
@@ -126,7 +126,7 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
 +on EOF.  Patch by Victor Stinner.
 --- a/Modules/_ssl.c
 +++ b/Modules/_ssl.c
-@@ -354,6 +354,16 @@
+@@ -354,6 +354,16 @@ typedef struct {
       * and shutdown methods check for chained exceptions.
       */
      PyObject *exc;
@@ -143,7 +143,7 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
  } PySSLSocket;
  
  #define PySSLSocket_CAST(op)    ((PySSLSocket *)(op))
-@@ -501,6 +511,10 @@
+@@ -501,6 +511,10 @@ fill_and_set_sslerror(_sslmodulestate *s
      PyObject *init_value, *msg, *key;
      PyUnicodeWriter *writer = NULL;
  
@@ -154,7 +154,7 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
      if (errcode != 0) {
          int lib, reason;
  
-@@ -656,6 +670,18 @@
+@@ -656,6 +670,18 @@ PySSL_ChainExceptions(PySSLSocket *sslso
      return -1;
  }
  
@@ -173,7 +173,7 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
  static PyObject *
  PySSL_SetError(PySSLSocket *sslsock, const char *filename, int lineno)
  {
-@@ -903,6 +929,7 @@
+@@ -905,6 +931,7 @@ newPySSLSocket(PySSLContext *sslctx, PyS
      self->server_hostname = NULL;
      self->err = err;
      self->exc = NULL;
@@ -181,7 +181,7 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
  
      /* Make sure the SSL error state is initialized */
      ERR_clear_error();
-@@ -1045,6 +1072,11 @@
+@@ -1047,6 +1074,11 @@ _ssl__SSLSocket_do_handshake_impl(PySSLS
          BIO_set_nbio(SSL_get_wbio(self->ssl), nonblocking);
      }
  
@@ -193,7 +193,7 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
      timeout = GET_SOCKET_TIMEOUT(sock);
      has_timeout = (timeout > 0);
      if (has_timeout) {
-@@ -2516,6 +2548,11 @@
+@@ -2518,6 +2550,11 @@ _ssl__SSLSocket_write_impl(PySSLSocket *
          BIO_set_nbio(SSL_get_wbio(self->ssl), nonblocking);
      }
  
@@ -205,7 +205,7 @@ Co-authored-by: Gregory P. Smith <greg@krypto.org>
      timeout = GET_SOCKET_TIMEOUT(sock);
      has_timeout = (timeout > 0);
      if (has_timeout) {
-@@ -2656,6 +2693,11 @@
+@@ -2658,6 +2695,11 @@ _ssl__SSLSocket_read_impl(PySSLSocket *s
          Py_INCREF(sock);
      }
  

@@ -23,7 +23,7 @@ Bug-Upstream: https://github.com/python/cpython/issues/122931
 
 --- a/Makefile.pre.in
 +++ b/Makefile.pre.in
-@@ -1979,6 +1979,7 @@
+@@ -1982,6 +1982,7 @@ Python/dynload_shlib.o: $(srcdir)/Python
  	$(CC) -c $(PY_CORE_CFLAGS) \
  		$(if $(MULTIARCH),-DMULTIARCH='"$(MULTIARCH)"') \
  		-DSOABI='"$(SOABI)"' \
@@ -38,7 +38,7 @@ Bug-Upstream: https://github.com/python/cpython/issues/122931
 +in their filename, e.g. ``foo.abi3-x86-64-linux-gnu.so``.
 --- a/Python/dynload_shlib.c
 +++ b/Python/dynload_shlib.c
-@@ -45,6 +45,9 @@
+@@ -45,6 +45,9 @@ const char *_PyImport_DynLoadFiletab[] =
      "." ALT_SOABI ".so",
  #endif
      ".abi" PYTHON_ABI_STRING ".so",
@@ -50,7 +50,7 @@ Bug-Upstream: https://github.com/python/cpython/issues/122931
      NULL,
 --- a/Doc/c-api/stable.rst
 +++ b/Doc/c-api/stable.rst
-@@ -114,7 +114,8 @@
+@@ -116,7 +116,8 @@ On Windows, extensions that use the Stab
  ``python39.dll``.
  
  On some platforms, Python will look for and load shared library files named
