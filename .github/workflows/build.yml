@@ -14,6 +14,12 @@ name: build
 #              publishes whatever it is assigned;
 #   report     turns the scheduler's result into the run's status and summary.
 #
+# The run is also mirrored as a commit status on the built commit (the PR head
+# for pull requests): pending without a link from the start, pending with the
+# frontend link once setup has created the session, and success or failure from
+# the report. The context starts with a hair space (U+200A) so GitHub sorts it
+# above the job checks.
+#
 # This workflow is static: adding or removing packages never changes it. The
 # worker classes come from .github/glbx-ci.json; a new runner type needs a new
 # workers-<id> job below (and an entry there).
@@ -64,6 +70,8 @@ env:
   # Empty leaves the committed identity seed in force. Setup must see the same
   # seed as the workers, or it would evaluate a different graph.
   GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override }}
+  GLBX_CI_STATUS_CONTEXT: "\u200AGLBX CI"
+  GLBX_CI_STATUS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
 
@@ -77,17 +85,38 @@ jobs:
     with:
       glbx-ci-ref: ${{ inputs.glbx-ci-ref || 'main' }}
 
+  status-pending:
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Mark the commit status pending
+        # A status update never fails the run (e.g. a fork PR's token cannot
+        # write statuses).
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: pending
+          DESCRIPTION: Waiting for setup
+          TARGET_URL: ""
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GLBX_CI_STATUS_SHA" \
+            -f context="$GLBX_CI_STATUS_CONTEXT" -f state="$STATE" -f description="$DESCRIPTION" \
+            ${TARGET_URL:+-f target_url="$TARGET_URL"} >/dev/null
+
   restore-inputs:
     needs: [build-glbx]
     uses: ./.github/workflows/restore-inputs.yml
 
   setup:
-    needs: [build-glbx, build-glbx-ci]
+    # status-pending only orders the status updates.
+    needs: [build-glbx, build-glbx-ci, status-pending]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: read
       id-token: write
+      statuses: write
     outputs:
       run-id: ${{ steps.setup.outputs.run-id }}
       run-attempt: ${{ steps.setup.outputs.run-attempt }}
@@ -121,6 +150,19 @@ jobs:
         run: >
           glbx-ci-gha setup --config .github/glbx-ci.json --plan "$RUNNER_TEMP/plan.json"
           --rdzv "${{ vars.GLBX_CI_RDZV_URL }}" --ui "${{ vars.GLBX_CI_UI_URL }}"
+      - name: Link the commit status to the frontend
+        # A status update never fails the run (e.g. a fork PR's token cannot
+        # write statuses).
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: pending
+          DESCRIPTION: Running
+          TARGET_URL: ${{ steps.setup.outputs.ui-link }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GLBX_CI_STATUS_SHA" \
+            -f context="$GLBX_CI_STATUS_CONTEXT" -f state="$STATE" -f description="$DESCRIPTION" \
+            ${TARGET_URL:+-f target_url="$TARGET_URL"} >/dev/null
       - name: Share the plan with the scheduler
         uses: actions/upload-artifact@v6
         with:
@@ -278,6 +320,9 @@ jobs:
             workers-amd64, workers-arm64, workers-amd64-large, workers-arm64-large]
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
     steps:
       - name: Fetch the result
         if: needs.scheduler.result != 'skipped'
@@ -294,6 +339,7 @@ jobs:
           name: glbx-ci-bin-amd64
           path: ${{ runner.temp }}/glbx-ci-bin
       - name: Report the build result
+        id: report
         env:
           GLBX_CI_NEEDS: ${{ toJSON(needs) }}
         run: |
@@ -308,3 +354,17 @@ jobs:
             --result "$RUNNER_TEMP/result/result.json" \
             --worker-jobs workers-amd64,workers-arm64,workers-amd64-large,workers-arm64-large \
             --ui-link "${{ needs.setup.outputs.ui-link }}"
+      - name: Finalize the commit status
+        if: always()
+        # A status update never fails the run (e.g. a fork PR's token cannot
+        # write statuses).
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.report.outcome == 'success' && 'success' || 'failure' }}
+          DESCRIPTION: ${{ steps.report.outcome == 'success' && 'Build succeeded' || 'Build failed' }}
+          TARGET_URL: ${{ needs.setup.outputs.ui-link }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GLBX_CI_STATUS_SHA" \
+            -f context="$GLBX_CI_STATUS_CONTEXT" -f state="$STATE" -f description="$DESCRIPTION" \
+            ${TARGET_URL:+-f target_url="$TARGET_URL"} >/dev/null
