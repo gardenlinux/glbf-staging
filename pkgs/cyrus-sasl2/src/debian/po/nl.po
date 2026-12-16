@@ -6,11 +6,12 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: cyrus-sasl2 2.1.22.dfsg1-17\n"
-"Report-Msgid-Bugs-To: pkg-cyrus-sasl2-debian-devel@lists.alioth.debian.org\n"
-"POT-Creation-Date: 2007-10-02 07:23+0200\n"
+"Report-Msgid-Bugs-To: cyrus-sasl2@packages.debian.org\n"
+"POT-Creation-Date: 2026-11-27 11:10+0100\n"
 "PO-Revision-Date: 2008-02-13 21:41+0000\n"
 "Last-Translator: Vincent Zweije <zweije@xs4all.nl>\n"
 "Language-Team: Debian-Dutch <debian-l10n-dutch@lists.debian.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=ISO-8859-15\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -18,56 +19,73 @@ msgstr ""
 #. Type: boolean
 #. Description
 #: ../sasl2-bin.templates:2001
-msgid "Remove /etc/sasldb2?"
+msgid "Remove the SASL password database?"
 msgstr ""
-"/etc/sasldb2 verwijderen?"
 
 #. Type: boolean
 #. Description
 #: ../sasl2-bin.templates:2001
+#, fuzzy
+#| msgid ""
+#| "Cyrus SASL can store usernames and passwords in the /etc/sasldb2 database "
+#| "file."
 msgid ""
-"Cyrus SASL can store usernames and passwords in the /etc/sasldb2 database "
-"file."
+"Cyrus SASL stores usernames and passwords in the sasldb2 database in /var/"
+"lib/sasl2/sasldb2 (previously /etc/sasldb2)."
 msgstr ""
 "Cyrus SASL kan gebruikersnamen en wachtwoorden in /etc/sasldb2 opslaan."
 
 #. Type: boolean
 #. Description
 #: ../sasl2-bin.templates:2001
+#, fuzzy
+#| msgid ""
+#| "If important data is stored in that file, you should back it up now or "
+#| "choose not to remove the file."
 msgid ""
-"If important data is stored in that file, you should back it up now or "
-"choose not to remove the file."
+"If important data is stored in it, you should back it up now or choose not "
+"to remove the database."
 msgstr ""
-"Indien dat bestand belangrijke gegevens bevat, dient u er nu een reservekopie "
-"van te maken, of ervoor te kiezen het niet te verwijderen."
+"Indien dat bestand belangrijke gegevens bevat, dient u er nu een "
+"reservekopie van te maken, of ervoor te kiezen het niet te verwijderen."
 
 #. Type: string
 #. Description
 #: ../sasl2-bin.templates:3001
 msgid "Backup file name for /etc/sasldb2:"
-msgstr ""
-"Bestandsnaam voor de reservekopie van /etc/sasldb2:"
+msgstr "Bestandsnaam voor de reservekopie van /etc/sasldb2:"
 
 #. Type: string
 #. Description
 #: ../sasl2-bin.templates:3001
+#, fuzzy
+#| msgid ""
+#| "Cyrus SASL has stored usernames and passwords in the /etc/sasldb2 "
+#| "database file."
 msgid ""
-"Cyrus SASL has stored usernames and passwords in the /etc/sasldb2 database "
-"file."
+"Cyrus SASL has stored usernames and passwords in the /etc/sasldb2 Berkeley "
+"DB database file."
 msgstr ""
 "Cyrus SASL heeft gebruikersnamen en wachtwoorden in /etc/sasldb2 opgeslagen."
 
 #. Type: string
 #. Description
 #: ../sasl2-bin.templates:3001
+#, fuzzy
+#| msgid ""
+#| "That file has to be upgraded to a newer database format. First, a backup "
+#| "of the current file will be created. You can use that if you need to "
+#| "manually downgrade Cyrus SASL. However, automatic downgrades are not "
+#| "supported."
 msgid ""
-"That file has to be upgraded to a newer database format. First, a backup of "
-"the current file will be created. You can use that if you need to manually "
-"downgrade Cyrus SASL. However, automatic downgrades are not supported."
+"That file has to be converted to the LMDB format used by the new package and "
+"moved to /var/lib/sasl2/sasldb2. First, a backup of the current file will be "
+"created. You can use that if you need to manually downgrade Cyrus SASL. "
+"However, automatic downgrades are not supported."
 msgstr ""
 "Dat bestand moet worden opgewaardeerd naar een nieuwer formaat. Eerst wordt "
-"een reservekopie van het huidige bestand gemaakt. U kunt dit gebruiken als "
-"u handmatig Cyrus SASL moet degraderen. Automatische degraderingen worden "
+"een reservekopie van het huidige bestand gemaakt. U kunt dit gebruiken als u "
+"handmatig Cyrus SASL moet degraderen. Automatische degraderingen worden "
 "echter niet ondersteund."
 
 #. Type: string
@@ -79,17 +97,16 @@ msgid ""
 "overwritten. Leaving this field empty will select the default value (/var/"
 "backups/sasldb2.bak)."
 msgstr ""
-"Gelieve de bestandsnaam van de reservekopie op te geven. Het is aan "
-"te raden de beschikbare schijfruimte op die locatie te bekijken. Als het "
-"bestand al bestaat zal het worden overschreven. Als u dit veld "
-"leeg laat wordt de standaardwaarde /var/backups/sasldb2.bak gebruikt."
+"Gelieve de bestandsnaam van de reservekopie op te geven. Het is aan te raden "
+"de beschikbare schijfruimte op die locatie te bekijken. Als het bestand al "
+"bestaat zal het worden overschreven. Als u dit veld leeg laat wordt de "
+"standaardwaarde /var/backups/sasldb2.bak gebruikt."
 
 #. Type: error
 #. Description
 #: ../sasl2-bin.templates:4001
 msgid "Failed to back up /etc/sasldb2"
-msgstr ""
-"Maken van reservekopie van /etc/sasldb2 mislukt"
+msgstr "Maken van reservekopie van /etc/sasldb2 mislukt"
 
 #. Type: error
 #. Description
@@ -105,7 +122,10 @@ msgstr ""
 #. Description
 #. Type: error
 #. Description
+#. Type: error
+#. Description
 #: ../sasl2-bin.templates:4001 ../sasl2-bin.templates:5001
+#: ../sasl2-bin.templates:6001
 msgid "This is a fatal error and will cause the package installation to fail."
 msgstr ""
 "Dit is een fatale fout, die de installatie van het pakket zal doen mislukken."
@@ -117,20 +137,26 @@ msgid ""
 "Please eliminate all possible reasons that might lead to this failure, and "
 "try to configure this package again."
 msgstr ""
-"Gelieve de mogelijke oorzaken van dit falen te verhelpen; probeer daarna "
-"dit pakket opnieuw in te stellen."
+"Gelieve de mogelijke oorzaken van dit falen te verhelpen; probeer daarna dit "
+"pakket opnieuw in te stellen."
 
 #. Type: error
 #. Description
 #: ../sasl2-bin.templates:5001
-msgid "Failed to upgrade /etc/sasldb2"
-msgstr ""
-"Opwaarderen van /etc/sasldb2 mislukt"
+#, fuzzy
+#| msgid "Failed to back up /etc/sasldb2"
+msgid "Failed to convert /etc/sasldb2"
+msgstr "Maken van reservekopie van /etc/sasldb2 mislukt"
 
 #. Type: error
 #. Description
 #: ../sasl2-bin.templates:5001
-msgid "The /etc/sasldb2 file could not be upgraded to the new database format."
+#, fuzzy
+#| msgid ""
+#| "The /etc/sasldb2 file could not be upgraded to the new database format."
+msgid ""
+"The /etc/sasldb2 file could not be converted to the LMDB format and moved "
+"to /var/lib/sasl2/sasldb2."
 msgstr ""
 "/etc/sasldb2 kon niet worden opgewaardeerd naar het nieuwe bestandsformaat."
 
@@ -151,5 +177,37 @@ msgid ""
 "Please eliminate all possible reasons that might lead to this failure, then "
 "try to configure this package again."
 msgstr ""
-"Gelieve de mogelijke oorzaken van dit falen te verhelpen; probeer daarna "
-"dit pakket opnieuw in te stellen."
+"Gelieve de mogelijke oorzaken van dit falen te verhelpen; probeer daarna dit "
+"pakket opnieuw in te stellen."
+
+#. Type: error
+#. Description
+#: ../sasl2-bin.templates:6001
+#, fuzzy
+#| msgid "Failed to back up /etc/sasldb2"
+msgid "Unable to convert /etc/sasldb2"
+msgstr "Maken van reservekopie van /etc/sasldb2 mislukt"
+
+#. Type: error
+#. Description
+#: ../sasl2-bin.templates:6001
+msgid ""
+"The /etc/sasldb2 file could not be converted to the LMDB format used by the "
+"new package. It is neither a readable Berkeley DB database nor a valid LMDB "
+"database from an earlier migration attempt."
+msgstr ""
+
+#. Type: error
+#. Description
+#: ../sasl2-bin.templates:6001
+msgid ""
+"It was left in place and no data was removed. Please inspect it, and either "
+"remove it or restore a valid database from a backup, then try to configure "
+"this package again."
+msgstr ""
+
+#~ msgid "Remove /etc/sasldb2?"
+#~ msgstr "/etc/sasldb2 verwijderen?"
+
+#~ msgid "Failed to upgrade /etc/sasldb2"
+#~ msgstr "Opwaarderen van /etc/sasldb2 mislukt"

@@ -5,11 +5,12 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: cyrus-sasl2\n"
-"Report-Msgid-Bugs-To: pkg-cyrus-sasl2-debian-devel@lists.alioth.debian.org\n"
-"POT-Creation-Date: 2007-10-02 07:23+0200\n"
+"Report-Msgid-Bugs-To: cyrus-sasl2@packages.debian.org\n"
+"POT-Creation-Date: 2026-11-27 11:10+0100\n"
 "PO-Revision-Date: 2007-10-03 22:12+0930\n"
 "Last-Translator: Clytie Siddall <clytie@riverland.net.au>\n"
 "Language-Team: Vietnamese <vi-VN@googlegroups.com>\n"
+"Language: vi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -19,15 +20,19 @@ msgstr ""
 #. Type: boolean
 #. Description
 #: ../sasl2-bin.templates:2001
-msgid "Remove /etc/sasldb2?"
-msgstr "Gỡ bỏ « /etc/sasldb2 » không?"
+msgid "Remove the SASL password database?"
+msgstr ""
 
 #. Type: boolean
 #. Description
 #: ../sasl2-bin.templates:2001
+#, fuzzy
+#| msgid ""
+#| "Cyrus SASL can store usernames and passwords in the /etc/sasldb2 database "
+#| "file."
 msgid ""
-"Cyrus SASL can store usernames and passwords in the /etc/sasldb2 database "
-"file."
+"Cyrus SASL stores usernames and passwords in the sasldb2 database in /var/"
+"lib/sasl2/sasldb2 (previously /etc/sasldb2)."
 msgstr ""
 "Phần mềm Cyrus SASL có khả năng cất giữ các tên người dùng và mật khẩu đều "
 "trong tập tin cơ sở dữ liệu « /etc/sasldb2 »."
@@ -35,9 +40,13 @@ msgstr ""
 #. Type: boolean
 #. Description
 #: ../sasl2-bin.templates:2001
+#, fuzzy
+#| msgid ""
+#| "If important data is stored in that file, you should back it up now or "
+#| "choose not to remove the file."
 msgid ""
-"If important data is stored in that file, you should back it up now or "
-"choose not to remove the file."
+"If important data is stored in it, you should back it up now or choose not "
+"to remove the database."
 msgstr ""
 "Tập tin này chứa dữ liệu quan trọng nên bạn sao lưu nó ngay bây giờ, hoặc "
 "không gỡ bỏ nó."
@@ -51,9 +60,13 @@ msgstr "Tên tập tin sao lưu cho « /etc/sasldb2 »:"
 #. Type: string
 #. Description
 #: ../sasl2-bin.templates:3001
+#, fuzzy
+#| msgid ""
+#| "Cyrus SASL has stored usernames and passwords in the /etc/sasldb2 "
+#| "database file."
 msgid ""
-"Cyrus SASL has stored usernames and passwords in the /etc/sasldb2 database "
-"file."
+"Cyrus SASL has stored usernames and passwords in the /etc/sasldb2 Berkeley "
+"DB database file."
 msgstr ""
 "Phần mềm Cyrus SASL đã cất giữ các tên người dùng và mật khẩu đều trong tập "
 "tin cơ sở dữ liệu « /etc/sasldb2 »."
@@ -61,10 +74,17 @@ msgstr ""
 #. Type: string
 #. Description
 #: ../sasl2-bin.templates:3001
+#, fuzzy
+#| msgid ""
+#| "That file has to be upgraded to a newer database format. First, a backup "
+#| "of the current file will be created. You can use that if you need to "
+#| "manually downgrade Cyrus SASL. However, automatic downgrades are not "
+#| "supported."
 msgid ""
-"That file has to be upgraded to a newer database format. First, a backup of "
-"the current file will be created. You can use that if you need to manually "
-"downgrade Cyrus SASL. However, automatic downgrades are not supported."
+"That file has to be converted to the LMDB format used by the new package and "
+"moved to /var/lib/sasl2/sasldb2. First, a backup of the current file will be "
+"created. You can use that if you need to manually downgrade Cyrus SASL. "
+"However, automatic downgrades are not supported."
 msgstr ""
 "Tập tin này phải được nâng cấp lên định dạng cơ sở dữ liệu mới. Trước tiên, "
 "bản sao lưu của tập tin hiện thời sẽ được tạo. Bạn có thể sử dụng tập tin "
@@ -104,7 +124,10 @@ msgstr ""
 #. Description
 #. Type: error
 #. Description
+#. Type: error
+#. Description
 #: ../sasl2-bin.templates:4001 ../sasl2-bin.templates:5001
+#: ../sasl2-bin.templates:6001
 msgid "This is a fatal error and will cause the package installation to fail."
 msgstr ""
 "Đây là lỗi nghiêm trọng sẽ gây ra chạy không thành công tiến trình cài đặt "
@@ -123,13 +146,20 @@ msgstr ""
 #. Type: error
 #. Description
 #: ../sasl2-bin.templates:5001
-msgid "Failed to upgrade /etc/sasldb2"
-msgstr "Lỗi nâng cấp « /etc/sasldb2 »"
+#, fuzzy
+#| msgid "Failed to back up /etc/sasldb2"
+msgid "Failed to convert /etc/sasldb2"
+msgstr "Lỗi sao lưu « /etc/sasldb2 »"
 
 #. Type: error
 #. Description
 #: ../sasl2-bin.templates:5001
-msgid "The /etc/sasldb2 file could not be upgraded to the new database format."
+#, fuzzy
+#| msgid ""
+#| "The /etc/sasldb2 file could not be upgraded to the new database format."
+msgid ""
+"The /etc/sasldb2 file could not be converted to the LMDB format and moved "
+"to /var/lib/sasl2/sasldb2."
 msgstr ""
 "Tập tin « /etc/sasldb2 » không thể được nâng cấp lên định dạng cơ sở dữ liệu "
 "mới."
@@ -153,3 +183,35 @@ msgid ""
 msgstr ""
 "Hãy loại ra mọi lý do có thể đưa tới vấn đề lỗi này, rồi thử lại cấu hình "
 "gói."
+
+#. Type: error
+#. Description
+#: ../sasl2-bin.templates:6001
+#, fuzzy
+#| msgid "Failed to back up /etc/sasldb2"
+msgid "Unable to convert /etc/sasldb2"
+msgstr "Lỗi sao lưu « /etc/sasldb2 »"
+
+#. Type: error
+#. Description
+#: ../sasl2-bin.templates:6001
+msgid ""
+"The /etc/sasldb2 file could not be converted to the LMDB format used by the "
+"new package. It is neither a readable Berkeley DB database nor a valid LMDB "
+"database from an earlier migration attempt."
+msgstr ""
+
+#. Type: error
+#. Description
+#: ../sasl2-bin.templates:6001
+msgid ""
+"It was left in place and no data was removed. Please inspect it, and either "
+"remove it or restore a valid database from a backup, then try to configure "
+"this package again."
+msgstr ""
+
+#~ msgid "Remove /etc/sasldb2?"
+#~ msgstr "Gỡ bỏ « /etc/sasldb2 » không?"
+
+#~ msgid "Failed to upgrade /etc/sasldb2"
+#~ msgstr "Lỗi nâng cấp « /etc/sasldb2 »"
