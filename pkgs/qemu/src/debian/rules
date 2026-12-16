@@ -519,8 +519,11 @@ endif
 
 sysdata-components += vdso
 
+#XXX can combine the following with the above vdso-updated rules:
 ifeq (,$(filter pkg.qemu.use-upstream-vdso, ${DEB_BUILD_PROFILES}))
-#FIXME: b/user/configured: b/vdso-updated
+ifneq (0,${vdso-version})
+b/user/configured: b/vdso-updated
+endif # !vdso-version
 endif # !pkg.qemu.use-upstream-vdso
 
 ### x86 optionrom

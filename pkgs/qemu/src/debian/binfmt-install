@@ -107,7 +107,8 @@ for fmt in "$@" ; do
       echo "$0: unknown format $fmt (no magic/mask)" >&2; exit 1
     fi
 
-    echo ":qemu-$fmt:M::$magic:$mask:/usr/bin/qemu-$fmt:OPF" \
+    # interpretation of escape secuences \XX in echo is not portable
+    printf ":qemu-$fmt:M::%s:%s:/usr/bin/qemu-$fmt:OPF\n" "$magic" "$mask" \
 	>debian/qemu-user/usr/share/qemu/binfmt.d/qemu-$fmt.conf
 
     case " $omit " in
