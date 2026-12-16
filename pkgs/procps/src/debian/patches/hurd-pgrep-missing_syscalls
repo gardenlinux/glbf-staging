@@ -1,0 +1,43 @@
+Description: pgrep: eturn error for missing Hurd syscalls
+ The three pgrep syscalls do not exist in CYGWIN or Hurd, so set errno to ENOSYS
+ and return -1 when using these, to trigger the fall-back.
+Author: Craig Small <csmall@debian.org>
+Bug-Debian: https://bugs.debian.org/1154521
+Last-Update: 2026-12-10 <YYYY-MM-DD, last update of the meta-information, optional>
+---
+This patch header follows DEP-3: http://dep.debian.net/deps/dep3/
+--- a/src/pgrep.c
++++ b/src/pgrep.c
+@@ -1030,6 +1030,10 @@
+
+ static int pidfd_open (pid_t pid, unsigned int flags)
+ {
++#if defined(__CYGWIN__) || defined(__GNU__)
++    errno = ENOSYS;
++    return -1;
++#endif
+ 	return syscall(SYS_pidfd_open, pid, flags);
+ }
+ #endif
+@@ -1047,6 +1051,10 @@
+ static int pidfd_send_signal(int pidfd, int sig, siginfo_t *info,
+         unsigned int flags)
+ {
++#if defined(__CYGWIN__) || defined(__GNU__)
++    errno = ENOSYS;
++    return -1;
++#endif
+     return syscall(SYS_pidfd_send_signal, pidfd, sig, info, flags);
+ }
+ #endif
+@@ -1063,6 +1071,10 @@
+
+ static int process_mrelease(int pidfd, unsigned int flags)
+ {
++#if defined(__CYGWIN__) || defined(__GNU__)
++    errno = ENOSYS;
++    return -1;
++#endif
+ 	return syscall(SYS_process_mrelease, pidfd, flags);
+ }
+ #endif
