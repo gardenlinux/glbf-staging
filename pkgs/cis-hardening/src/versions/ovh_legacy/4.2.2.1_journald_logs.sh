@@ -1,1 +1,0 @@
-../../bin/hardening/journald_logs.sh

@@ -1,1 +1,0 @@
-../../bin/hardening/etc_shadow_permissions.sh

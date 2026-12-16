@@ -1,1 +1,0 @@
-../../bin/hardening/install_updates.sh

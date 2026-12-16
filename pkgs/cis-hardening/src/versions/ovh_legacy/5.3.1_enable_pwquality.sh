@@ -1,1 +1,0 @@
-../../bin/hardening/enable_pwquality.sh

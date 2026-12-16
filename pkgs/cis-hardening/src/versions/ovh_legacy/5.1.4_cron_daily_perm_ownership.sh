@@ -1,1 +1,0 @@
-../../bin/hardening/cron_daily_perm_ownership.sh

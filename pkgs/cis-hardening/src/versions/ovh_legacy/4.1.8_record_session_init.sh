@@ -1,1 +1,0 @@
-../../bin/hardening/record_session_init.sh

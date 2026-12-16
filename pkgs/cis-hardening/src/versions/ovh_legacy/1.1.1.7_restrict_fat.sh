@@ -1,1 +1,0 @@
-../../bin/hardening/restrict_fat.sh

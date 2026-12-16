@@ -1,1 +1,0 @@
-../../bin/hardening/enable_ssh_pam.sh

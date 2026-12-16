@@ -1,1 +1,0 @@
-../../bin/hardening/find_passwd_group_inconsistencies.sh

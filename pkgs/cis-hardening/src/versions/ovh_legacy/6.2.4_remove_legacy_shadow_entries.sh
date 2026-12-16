@@ -1,1 +1,0 @@
-../../bin/hardening/remove_legacy_shadow_entries.sh

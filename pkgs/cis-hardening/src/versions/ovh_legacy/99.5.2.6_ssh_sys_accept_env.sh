@@ -1,1 +1,0 @@
-../../bin/hardening/ssh_sys_accept_env.sh

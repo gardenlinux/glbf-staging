@@ -1,1 +1,0 @@
-../../bin/hardening/freeze_auditd_conf.sh

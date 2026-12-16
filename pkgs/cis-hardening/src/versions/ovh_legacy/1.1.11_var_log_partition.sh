@@ -1,1 +1,0 @@
-../../bin/hardening/var_log_partition.sh

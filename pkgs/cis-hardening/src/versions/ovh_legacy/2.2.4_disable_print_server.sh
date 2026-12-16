@@ -1,1 +1,0 @@
-../../bin/hardening/disable_print_server.sh

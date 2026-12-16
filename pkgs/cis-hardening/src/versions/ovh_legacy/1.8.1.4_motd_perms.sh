@@ -1,1 +1,0 @@
-../../bin/hardening/motd_perms.sh

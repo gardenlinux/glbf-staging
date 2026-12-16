@@ -1,1 +1,0 @@
-../../bin/hardening/sshd_idle_timeout.sh

@@ -1,1 +1,0 @@
-../../bin/hardening/enable_firewall.sh

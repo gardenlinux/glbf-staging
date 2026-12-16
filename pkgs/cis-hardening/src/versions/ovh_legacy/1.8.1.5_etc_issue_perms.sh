@@ -1,1 +1,0 @@
-../../bin/hardening/etc_issue_perms.sh

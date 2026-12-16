@@ -1,1 +1,0 @@
-../../bin/hardening/enable_syslog-ng.sh

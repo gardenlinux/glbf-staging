@@ -1,1 +1,0 @@
-../../bin/hardening/logrotate_permissions.sh

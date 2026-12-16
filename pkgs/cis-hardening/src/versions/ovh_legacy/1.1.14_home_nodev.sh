@@ -1,1 +1,0 @@
-../../bin/hardening/home_nodev.sh

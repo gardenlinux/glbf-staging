@@ -1,1 +1,0 @@
-../../bin/hardening/hosts_deny.sh

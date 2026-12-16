@@ -1,1 +1,0 @@
-../../bin/hardening/disable_telnet_server.sh

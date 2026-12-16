@@ -1,1 +1,0 @@
-../../bin/hardening/disable_http_server.sh

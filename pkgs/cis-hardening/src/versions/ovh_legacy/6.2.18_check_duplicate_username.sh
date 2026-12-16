@@ -1,1 +1,0 @@
-../../bin/hardening/check_duplicate_username.sh

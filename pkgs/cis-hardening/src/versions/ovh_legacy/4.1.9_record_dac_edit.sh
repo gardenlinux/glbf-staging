@@ -1,1 +1,0 @@
-../../bin/hardening/record_dac_edit.sh

@@ -1,1 +1,0 @@
-../../bin/hardening/configure_chrony.sh
