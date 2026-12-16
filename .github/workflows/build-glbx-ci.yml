@@ -28,13 +28,13 @@ jobs:
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Restore cached glbx-ci binaries
         id: cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: dist
           key: glbx-ci-build@${{ steps.rev.outputs.sha }}
       - name: Set up Go
         if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: false
