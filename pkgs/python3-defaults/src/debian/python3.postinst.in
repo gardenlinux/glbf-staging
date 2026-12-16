@@ -16,7 +16,7 @@ case "$1" in
 	[ -d /etc/python3 ] || mkdir /etc/python3
 	[ -f /etc/python3/debian_config ] || new_config_file
 
-	oldv=$(echo $2 | sed 's/^\(...\).*/\1/')
+	oldv=$(echo $2 | sed 's/^\([0-9]\+\.[0-9]\+\).*/\1/')
 	if [ "$DEBIAN_FRONTEND" != noninteractive ]; then
 	    echo "running python rtupdate hooks for @PVER@..."
 	fi

@@ -34,7 +34,7 @@ sbuild:
 
 # TESTS
 tests:
-	nosetests3 --with-doctest --with-coverage
+	pytest --cov=debpython --doctest-modules debpython/
 
 check_versions:
 	@PYTHONPATH=. set -ex; \

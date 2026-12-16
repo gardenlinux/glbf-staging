@@ -12,16 +12,15 @@ changelog_values := $(shell dpkg-parsechangelog \
 			| awk '/^(Version|Source):/ {print $$2}')
 PKGSOURCE  := $(word 1, $(changelog_values))
 PKGVERSION := $(word 2, $(changelog_values))
-UPSTRVER   := $(shell echo $(PKGVERSION) | sed 's,(.*)-.*,\1,')
+UPSTRVER   := $(shell echo $(PKGVERSION) | sed 's,\(.*\)-.*,\1,')
 VER        := $(shell echo $(PKGVERSION) | awk 'BEGIN{FS="." }{print $$1 "." $$2}')
-NVER       := $(shell echo $(VER) | awk 'BEGIN{FS="." }{print $$1 "." $$2 + 1}') 
+NVER       := $(shell echo $(VER) | awk 'BEGIN{FS="." }{print $$1 "." $$2 + 1}')
 
 
 distribution := $(shell dpkg-vendor --query Vendor)
 distrelease  := $(shell . /etc/os-release; echo $$VERSION_CODENAME)
 
 # required python3.x version
-UPSTRVER   = 3.14.7
 bd_python = python$(VER):native (>= $(UPSTRVER))
 
 d		:= debian/tmp
@@ -235,7 +234,7 @@ binary-arch: build install stamp-doc
 	ln -sf python$(VER).1.gz \
 		debian/python3-minimal/usr/share/man/man1/python3.1.gz
 
-	: # 
+	: #
 	mkdir -p debian/python3-minimal/usr/share/python3
 	cp -p debian/debian_defaults \
 		debian/python3-minimal/usr/share/python3/

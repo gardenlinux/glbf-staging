@@ -233,8 +233,8 @@ def get_requested_versions(vrange=None, available=None):
         By default returns all requested versions.
     :type available: bool
 
-    >>> sorted(get_requested_versions([(3, 0), None]))
-    [(3, 2), (3, 3)]
+    >>> sorted(get_requested_versions([(3, 0), None])) == sorted(SUPPORTED)
+    True
     >>> sorted(get_requested_versions('')) == sorted(SUPPORTED)
     True
     >>> sorted(get_requested_versions([None, None])) == sorted(SUPPORTED)
@@ -320,6 +320,12 @@ def parse_pycentral_vrange(value):
     ((3, 1), (3, 1))
     >>> parse_pycentral_vrange('3.1, 3.2')
     ((3, 1), None)
+    >>> parse_pycentral_vrange('>= 3.15')
+    ((3, 15), None)
+    >>> parse_pycentral_vrange('3.15')
+    ((3, 15), (3, 15))
+    >>> parse_pycentral_vrange('3.14, 3.15')
+    ((3, 14), None)
     """
     #get = lambda x: get_requested_versions(parse_vrange(x))
 
@@ -331,15 +337,15 @@ def parse_pycentral_vrange(value):
 
         match = re.match(r'>=\s*([\d\.]+)', item)
         if match:
-            minv = "%.3s" % match.group(1)
+            minv = match.group(1)
             continue
         match = re.match(r'<<\s*([\d\.]+)', item)
         if match:
-            maxv = "%.3s" % match.group(1)
+            maxv = match.group(1)
             continue
         match = re.match(r'^[\d\.]+$', item)
         if match:
-            hardcoded.add("%.3s" % match.group(0))
+            hardcoded.add(match.group(0))
 
     if len(hardcoded) == 1:
         ver = hardcoded.pop()
@@ -347,7 +353,7 @@ def parse_pycentral_vrange(value):
 
     if not minv and hardcoded:
         # yeah, no maxv!
-        minv = sorted(hardcoded)[0]
+        minv = sorted(hardcoded, key=getver)[0]
 
     return getver(minv) if minv else None, getver(maxv) if maxv else None
 
@@ -435,9 +441,13 @@ def debsorted(versions, return_str=None):
     :param vrepr: return string represenatations of versions, by default the
         same format is used as in :param:`versions`
 
-    >>> debsorted([(2, 6), (3, 1), (3, 2), (3, 3), (2, 7)])[0] == DEFAULT
+    >>> debsorted([(2, 6), (3, 1), (3, 2), (3, 3), (2, 7), DEFAULT])[0] == DEFAULT
+    True
+    >>> debsorted([(3, 14), (3, 15), DEFAULT])[0] == DEFAULT
     True
     >>> debsorted(('2.4', '3.2', '2.6', '2.7'))[-1]
+    (2, 4)
+    >>> debsorted(('2.4', '3.15', '2.6', '2.7'))[-1]
     (2, 4)
     >>> debsorted(set([(2, 1), (2, 2)]))
     [(2, 2), (2, 1)]
