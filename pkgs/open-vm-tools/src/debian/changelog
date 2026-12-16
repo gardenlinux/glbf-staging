@@ -1,3 +1,37 @@
+open-vm-tools (2:13.1.10-1) unstable; urgency=medium
+
+  * Acknowledge NMUs 2:13.0.10-1.1 and 2:13.0.10-1.2.
+    Thanks to Chris Hofstaedtler and Michael Biebl!
+  * [1b75c39] New upstream version 13.1.10 (Closes: #1155448)
+    - CVE-2026-123918: denial-of-service vulnerability in the VGAuth
+      service. A malicious local actor with non-administrative privileges
+      on a guest VM may exhaust the memory of the VGAuth service.
+      VMSA-2026-0011
+    - CVE-2026-123917: denial-of-service vulnerability in the VGAuth
+      service, which only affects open-vm-tools. A malicious local actor
+      with non-administrative privileges on a guest VM may crash the
+      VGAuth service.
+  * Fix FTBFS with OpenSSL 4.0: make X509 name and pubkey pointers in
+    vgauth/common/certverify.c const. Based on upstream PR #808, but
+    without dropping X509_free(), which would leak a certificate in
+    CertVerify_CheckSignatureUsingCert(). (Closes: #1138384)
+  * Fix the g_free() stub for glib >= 2.78 properly: define g_free()
+    parenthesized to avoid the macro expansion instead of replacing it by
+    g_free_sized(). libguestlib, which uses these stubs and does not
+    link against glib, had an unresolved g_free symbol.
+  * Add DEP-3 headers to the patches imported from the NMUs.
+
+ -- Bernd Zeimetz <bzed@debian.org>  Fri, 11 Dec 2026 01:47:30 +0100
+
+open-vm-tools (2:13.0.10-1.2) unstable; urgency=medium
+
+  * Non-maintainer upload.
+  * Avoid usage of dh_movetousr.
+    Install systemd files directly into /usr and get the correct udev rules
+    dir location via udev.pc (provided by systemd-dev). (Closes: #1122766)
+
+ -- Michael Biebl <biebl@debian.org>  Thu, 12 Nov 2026 23:35:17 +0100
+
 open-vm-tools (2:13.0.10-1.1) unstable; urgency=medium
 
   * Non-maintainer upload.
