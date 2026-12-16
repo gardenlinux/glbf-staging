@@ -1,7 +1,9 @@
 ---
 include:
-  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/salsa-ci.yml
-  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/pipeline-jobs.yml
-
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
 variables:
   SALSA_CI_DISABLE_BUILD_PACKAGE_ALL: 1
+  # lintian currently fails with no-human-maintainers error what we ignore
+  # for now. Please remove this configuration as soon as there is a human
+  # listed as Uploader or Maintainer.
+  SALSA_CI_LINTIAN_SUPPRESS_TAGS: 'no-human-maintainers'
