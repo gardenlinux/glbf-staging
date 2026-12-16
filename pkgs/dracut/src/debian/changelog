@@ -1,3 +1,36 @@
+dracut (113-5) unstable; urgency=medium
+
+  * Renumber console-setup from 09 to 55 (to run after systemd)
+  * Use a systemd service for console-setup when using systemd and let
+    console-setup depend on initqueue when not using systemd (Closes: #1155717)
+  * Cherry-pick several upstream commits:
+    - test(CHRONY): check chrony startup by probing NTP
+    - test(UEFI): use the architecture specific EFI boot path
+  * Run 12-uefi autopkgtest also on arm64
+
+ -- Benjamin Drung <bdrung@debian.org>  Wed, 02 Dec 2026 12:44:59 +0100
+
+dracut (113-4) unstable; urgency=medium
+
+  * feat(udev-rules): install 80-thunderbolt.rules (LP: #2078573)
+
+ -- Benjamin Drung <bdrung@debian.org>  Mon, 30 Nov 2026 19:28:02 +0100
+
+dracut (113-3) unstable; urgency=medium
+
+  * test(CHRONY): use local chronyd on host instead of Internet (LP: #2178220)
+  * Drop needs-internet restriction from 61-chrony
+
+ -- Benjamin Drung <bdrung@debian.org>  Mon, 30 Nov 2026 15:19:33 +0100
+
+dracut (113-2) unstable; urgency=medium
+
+  * fix(systemd-networkd): populate resolv.conf via initrd-resolvconf.path
+    (Closes: #1155542, LP: #2178220)
+  * fix(systemd-networkd): order wait-online before nss-lookup.target
+
+ -- Benjamin Drung <bdrung@debian.org>  Fri, 27 Nov 2026 21:57:00 +0100
+
 dracut (113-1) unstable; urgency=medium
 
   * New upstream release

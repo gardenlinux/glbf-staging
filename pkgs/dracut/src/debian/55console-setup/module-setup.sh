@@ -16,6 +16,9 @@ check() {
 }
 
 depends() {
+    if ! dracut_module_included "systemd"; then
+        echo initqueue
+    fi
     return 0
 }
 
@@ -28,6 +31,11 @@ install() {
     # gzip is workaround a bug in current console-setup
     # shellcheck disable=SC2046
     inst_multiple gzip $(cat $vardir/console-setup-files)
-    inst "${moddir}/console-setup.sh" /lib/udev/console-setup
-    inst_rules "${moddir}/10-console.rules"
+    if dracut_module_included "systemd"; then
+        inst_simple "$moddir/console-setup.service" "${systemdsystemunitdir}"/console-setup.service
+        inst_rules "${moddir}/90-console.rules"
+    else
+        inst "${moddir}/console-setup.sh" /lib/udev/console-setup
+        inst_rules "${moddir}/10-console.rules"
+    fi
 }
