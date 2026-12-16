@@ -1,3 +1,20 @@
+ca-certificates (20261130) unstable; urgency=medium
+
+  [ Andreas Beckmann ]
+  * update-ca-certificates: Pass --fresh option to the hook scripts.
+    (Closes: #866670)
+  * Add Breaks against ca-certificates-java (<< 20210218) that didn't use
+    triggers in its jks-keystore hook script.
+  * Do not skip hooks during postinst configure otherwise the certificate
+    updates will be lost.  (Closes: #1069251)
+
+  [ Julien Cristau ]
+  * Always run update-ca-certificates --fresh on configure, so hook
+    consumers (e.g. the ca-certificates-java keystore) that missed earlier
+    updates get resynced.
+
+ -- Julien Cristau <jcristau@debian.org>  Mon, 30 Nov 2026 12:24:49 +0100
+
 ca-certificates (20261123) unstable; urgency=medium
 
   * Update Mozilla certificate authority bundle to version 2.92
