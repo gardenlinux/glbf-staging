@@ -34,7 +34,7 @@ SHEBANG_RE = re.compile(r'''
     (?P<version>
         \d[\.\d]*)?
     (?P<debug>
-        -dbg)?
+        -dbg|d)?
     (?P<options>.*)
     ''', re.VERBOSE)
 EXTFILE_RE = re.compile(r'''
@@ -45,7 +45,7 @@ EXTFILE_RE = re.compile(r'''
         (?P<soabi>
             (?P<impl>cpython|pypy)
             -
-            (?P<ver>\d{2})
+            (?P<ver>\d{2,})
             (?P<flags>[a-z]*?)
         )
         (?:
@@ -64,7 +64,12 @@ class Interpreter:
     debug = False
     impl = 'cpython'  # implementation
     options = ()
-    _cache = {}
+    _cache = {
+        ('python3.2', '-c', 'import sys; print(sys.implementation.cache_tag)'): 'cpython-32',
+        ('python3.3', '-c', 'import sysconfig as s;print("__SEP__".join(i or "" for i in s.get_config_vars("SOABI", "MULTIARCH")))'): 'cpython-33m__SEP__x86_64-linux-gnu',
+        ('python3.15', '-c', 'import sys; print(sys.implementation.cache_tag)'): 'cpython-315',
+        ('python3.15', '-c', 'import sysconfig as s;print("__SEP__".join(i or "" for i in s.get_config_vars("SOABI", "MULTIARCH")))'): 'cpython-315-x86_64-linux-gnu__SEP__x86_64-linux-gnu',
+    }
 
     def __init__(self, value=None, path=None, name=None, version=None,
                  debug=None, impl=None, options=None):
@@ -85,7 +90,8 @@ class Interpreter:
                         params[key] = val
 
         for key, val in params.items():
-            setattr(self, key, val)
+            if val is not None:
+                setattr(self, key, val)
 
     def __setattr__(self, name, value):
         if name == 'name' and value:
@@ -93,8 +99,10 @@ class Interpreter:
                 self.__dict__['impl'] = 'cpython'
             elif value.startswith('pypy'):
                 self.__dict__['impl'] = 'pypy'
-            if '-dbg' in value:
+            if '-dbg' in value or value.endswith('d'):
                 self.__dict__['debug'] = True
+        elif name == 'debug' and value is not None:
+            value = bool(value)
         elif name == 'version' and value is not None:
             value = Version(value)
         if name in ('name', 'impl', 'debug', 'options') and value is None:
@@ -199,6 +207,8 @@ class Interpreter:
         'foo.pyc'
         >>> i.cache_file('bar/foo.py', '3.2')
         'bar/__pycache__/foo.cpython-32.pyc'
+        >>> i.cache_file('bar/foo.py', '3.15')
+        'bar/__pycache__/foo.cpython-315.pyc'
         """
         version = Version(version or self.version)
         last_char = 'o' if '-O' in self.options else 'c'
@@ -218,7 +228,7 @@ class Interpreter:
         result = name.split('.', 1)[0]
         if soabi:
             result += '.{}'.format(soabi)
-            if multiarch:
+            if multiarch and not soabi.endswith(multiarch):
                 result += '-{}'.format(multiarch)
         if self.debug and self.impl == 'cpython'\
                 and version << Version('3'):
@@ -239,6 +249,8 @@ class Interpreter:
         >>> i = Interpreter('python')
         >>> i.magic_tag(version='3.2')
         'cpython-32'
+        >>> i.magic_tag(version='3.15')
+        'cpython-315'
         """
         version = Version(version or self.version)
         if self.impl == 'cpython' and version << Version('3.2'):
@@ -268,6 +280,8 @@ class Interpreter:
         >>> i = Interpreter('python')
         >>> i.soabi(version=Version('3.3'))
         'cpython-33m'
+        >>> i.soabi(version=Version('3.15')) # doctest: +ELLIPSIS
+        'cpython-315...'
         """
         version = Version(version or self.version)
         # NOTE: it's not the same as magic_tag
@@ -288,8 +302,13 @@ class Interpreter:
         >>> i.check_extname('foo.abi3.so', version='3.3')
         >>> i.check_extname('foo/bar/bazmodule.so', version='3.3') # doctest: +ELLIPSIS
         'foo/bar/baz.cpython-33m-....so'
+        >>> i.check_extname('foo.so', version='3.15') # doctest: +ELLIPSIS
+        'foo.cpython-315-....so'
+        >>> i.check_extname('foo.abi3.so', version='3.15')
+        >>> i.check_extname('foo/bar/bazmodule.so', version='3.15') # doctest: +ELLIPSIS
+        'foo/bar/baz.cpython-315-....so'
         """
-        version = Version(version or self.version)
+        version = Version(version or self.version) if (version or self.version) else None
 
         if '/' in fname:
             fdir, fname = fname.rsplit('/', 1)  # in case full path was passed
@@ -307,7 +326,7 @@ class Interpreter:
 
         i = Interpreter(self, version=version)
         if info['ver']:
-            i.version = "{}.{}".format(info['ver'][0], info['ver'][1])
+            i.version = "{}.{}".format(info['ver'][0], info['ver'][1:])
         if not i.debug and (info['debug'] or 'd' in (info['flags'] or '')):
             i.debug = True
         try:
@@ -318,10 +337,12 @@ class Interpreter:
         result = info['name']
         if i.impl == 'cpython' and i.version >> '3.2' and result.endswith('module'):
             result = result[:-6]
-        if info['soabi'] or soabi:
-            result = "{}.{}".format(result, info['soabi'] or soabi)
-            if info['multiarch'] or multiarch:
-                result = "{}-{}".format(result, info['multiarch'] or multiarch)
+        tag = info['soabi'] or soabi
+        if tag:
+            result = "{}.{}".format(result, tag)
+            tag_multiarch = info['multiarch'] or multiarch
+            if tag_multiarch and not tag.endswith(tag_multiarch):
+                result = "{}-{}".format(result, tag_multiarch)
 
         result += '.so'
         if fname == result:
