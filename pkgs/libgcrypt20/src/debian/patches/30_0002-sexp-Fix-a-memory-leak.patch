@@ -1,0 +1,36 @@
+From 9f7ea380d2e8439c397e46272bfec1507d3e6a8e Mon Sep 17 00:00:00 2001
+From: WrongNebula <nebulawrong@protonmail.com>
+Date: Fri, 11 Dec 2026 11:19:45 +0900
+Subject: [PATCH 2/2] sexp: Fix a memory leak.
+
+* src/sexp.c (do_vsexp_sscan): Release B64BUF on error.
+
+Fixes-commit: 5b0d3ff945004c428c61ec016c102fa22dc55757
+Reported-by: WrongNebula
+---
+ src/sexp.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/sexp.c b/src/sexp.c
+index 489a544c..d9e1ab69 100644
+--- a/src/sexp.c
++++ b/src/sexp.c
+@@ -1409,14 +1409,15 @@ do_vsexp_sscan (gcry_sexp_t *retsexp, size_t *erroff,
+                 {
+                   xfree (b64buf);
+                   goto leave;
+                 }
+ 
+               if (datalen > 65535)
+                 {
++                  xfree (b64buf);
+                   *erroff = p - buffer;
+                   err = GPG_ERR_INV_ARG;
+                   goto leave;
+                 }
+ 
+               MAKE_SPACE (datalen);
+               *c.pos++ = ST_DATA;
+-- 
+2.53.0
+
