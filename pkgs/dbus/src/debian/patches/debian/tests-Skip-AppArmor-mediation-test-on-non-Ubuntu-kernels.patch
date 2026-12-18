@@ -1,0 +1,28 @@
+From: Simon McVittie <smcv@debian.org>
+Date: Sun, 22 Feb 2026 21:05:42 +0000
+Subject: tests: Skip AppArmor mediation test on non-Ubuntu kernels
+
+Bug-Debian: https://bugs.debian.org/1128786
+---
+ test/test-apparmor-activation.sh | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/test/test-apparmor-activation.sh b/test/test-apparmor-activation.sh
+index 86335a5..e61e0fa 100644
+--- a/test/test-apparmor-activation.sh
++++ b/test/test-apparmor-activation.sh
+@@ -30,6 +30,14 @@ if [ "x$(id -u)" != "x0" ]; then
+     exit 0
+ fi
+ 
++case "$(uname -v)" in
++    (*Ubuntu*)
++        ;;
++    (*)
++        echo "1..0 # SKIP - this test assumes the behaviour of Ubuntu patched kernels"
++        exit 0
++esac
++
+ if [ -z "$DBUS_TEST_EXEC" ]; then
+     DBUS_TEST_EXEC="$(dirname "$0")"
+     if ! [ -x "$DBUS_TEST_EXEC/test-apparmor-activation" ]; then

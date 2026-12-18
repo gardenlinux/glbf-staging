@@ -1,0 +1,28 @@
+From: Michael Biebl <biebl@debian.org>
+Date: Sun, 23 Nov 2025 13:57:29 +0100
+Subject: Skip imfile-logrotate-async.sh
+
+This test appears to be flaky and fails rather often on
+reproducible-builds.org.
+
+See https://github.com/rsyslog/rsyslog/issues/6293
+---
+ tests/imfile-logrotate-async.sh | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/tests/imfile-logrotate-async.sh b/tests/imfile-logrotate-async.sh
+index a732c37..345a017 100755
+--- a/tests/imfile-logrotate-async.sh
++++ b/tests/imfile-logrotate-async.sh
+@@ -7,6 +7,11 @@
+ # watch replacement rather than relying on a fixed delay.
+ . $srcdir/diag.sh check-inotify-only
+ . ${srcdir:=.}/diag.sh init
++
++echo This test appears to be flaky, so skip it for now
++echo See https://github.com/rsyslog/rsyslog/issues/6293
++skip_test
++
+ check_command_available logrotate
+ export NUMMESSAGES=10000
+ export RETRIES=50

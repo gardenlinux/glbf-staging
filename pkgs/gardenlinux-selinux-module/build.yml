@@ -1,0 +1,8 @@
+pkg_type: debian
+# gardenlinux-selinux-module (_selinux — GL policy module, installed via semodule in
+# postinst). Native upstream source. Depends on selinux-policy-default added: the
+# module references base-policy types, so semodule -i fails without it installed.
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  gardenlinux-selinux-module: [policycoreutils:policycoreutils, refpolicy:selinux-policy-default]

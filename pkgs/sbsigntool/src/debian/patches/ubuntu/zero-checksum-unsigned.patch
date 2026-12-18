@@ -1,0 +1,29 @@
+From: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+Date: Wed, 24 Jun 2026 11:11:56 +0100
+Subject: Zero unsigned image checksum
+
+Unsigned binaries are typically produced with CheckSum zero,
+thus reset CheckSum to zero, if all signatures are removed.
+---
+ src/image.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/image.c b/src/image.c
+index 8a137a3..32128ab 100644
+--- a/src/image.c
++++ b/src/image.c
+@@ -163,6 +163,14 @@ static void image_pecoff_update_checksum(struct image *image)
+ 	bool is_signed = image->sigsize && image->sigbuf;
+ 	uint32_t checksum;
+ 
++	/* UBUNTU: Make it round-trip safe. unsigned binaries are
++	 * typically produced with CheckSum zero, thus reset CheckSum
++	 * to zero, if all signatures are removed */
++	if (!is_signed) {
++		*(image->checksum) = cpu_to_le32(0);
++		return;
++	}
++
+ 	/* We carefully only include the signature data in the checksum (and
+ 	 * in the file length) if we're outputting the signature.  Otherwise,
+ 	 * in case of signature removal, the signature data is in the buffer

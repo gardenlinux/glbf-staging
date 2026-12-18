@@ -1,0 +1,9 @@
+pkg_type: debian
+build_profiles: [nocheck, noudeb]
+build_options: [nocheck]
+# gnulib's F_DUPFD_CLOEXEC configure run-test flakes ("no" vs "needs runtime check")
+# between builds and changes every binary -> pin the normal Linux result.
+extra_build_env:
+  - "gl_cv_func_fcntl_f_dupfd_cloexec=needs runtime check"
+runtime_depends:
+  coreutils: [acl:libacl1, attr:libattr1, libcap2:libcap2, gmp:libgmp10, libselinux:libselinux1, openssl:libssl3t64, systemd:libsystemd0, glibc:libc6]

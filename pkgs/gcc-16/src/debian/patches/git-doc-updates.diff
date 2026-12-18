@@ -1,0 +1,638 @@
+# DP: updates from the 16 branch upto 20261205 (documentation).
+
+LANG=C git diff --no-renames --src-prefix=a/src/ --dst-prefix=b/src/ \
+	78d4ac73dd391005b895a6148cd9831e28e1208b 3ca412396e36c43a4273439565fb2d9efa5ce76b \
+	| awk '/^diff .*\.texi/ {skip=0; print; next} /^diff / {skip=1; next} skip==0' \
+        | grep -v -E '^(diff|index)'
+
+--- a/src/gcc/ada/gnat_rm.texi
++++ b/src/gcc/ada/gnat_rm.texi
+@@ -56,9 +56,9 @@ AdaCore
+ Permission is granted to copy, distribute and/or modify this document
+ under the terms of the GNU Free Documentation License, Version 1.3 or
+ any later version published by the Free Software Foundation; with no
+-Invariant Sections, with the Front-Cover Texts being “GNAT Reference
+-Manual”, and with no Back-Cover Texts.  A copy of the license is
+-included in the section entitled @ref{1,,GNU Free Documentation License}.
++Invariant Sections, with no Front-Cover Texts, and with no Back-Cover
++Texts.  A copy of the license is included in the section entitled
++@ref{1,,GNU Free Documentation License}.
+ 
+ @menu
+ * About This Guide:: 
+--- a/src/gcc/ada/gnat_ugn.texi
++++ b/src/gcc/ada/gnat_ugn.texi
+@@ -56,10 +56,9 @@ AdaCore
+ Permission is granted to copy, distribute and/or modify this document
+ under the terms of the GNU Free Documentation License, Version 1.3 or
+ any later version published by the Free Software Foundation; with no
+-Invariant Sections, with the Front-Cover Texts being
+-“GNAT User’s Guide for Native Platforms”,
+-and with no Back-Cover Texts.  A copy of the license is
+-included in the section entitled @ref{1,,GNU Free Documentation License}.
++Invariant Sections, with no Front-Cover Texts, and with no Back-Cover
++Texts.  A copy of the license is included in the section entitled
++@ref{1,,GNU Free Documentation License}.
+ 
+ @menu
+ * About This Guide:: 
+--- a/src/gcc/doc/extend.texi
++++ b/src/gcc/doc/extend.texi
+@@ -3357,7 +3357,7 @@ int pclose (FILE*);
+   FILE* fopen (const char*, const char*);
+ [[gnu::malloc, gnu::malloc (fclose, 1)]]
+   FILE* fmemopen(void *, size_t, const char *);
+-[[gnu::malloc, gnu::malloc (fclose, 1)]]
++[[gnu::malloc, gnu::malloc (pclose, 1)]]
+   FILE* popen (const char*, const char*);
+ [[gnu::malloc, gnu::malloc (fclose, 1)]]
+   FILE* tmpfile (void);
+@@ -9838,7 +9838,7 @@ does not distinguish between types with different attributes.  Support
+ for attributes in C++ may be restricted in future to attributes on
+ declarations only, but not on nested declarators.
+ 
+-@xref{Attributes}, for details of the semantics of attributes.
++@xref{Attributes}, for details of the semantics of attributes
+ applying to functions.
+ 
+ An @dfn{attribute specifier} is of the form
+@@ -12802,6 +12802,7 @@ up''.
+ All implicitly popped input registers must be closer to the top of
+ the reg-stack than any input that is not implicitly popped.
+ 
++@item
+ It is possible that if an input dies in an @code{asm}, the compiler might
+ use the input register for an output reload.  Consider this example:
+ 
+@@ -12850,6 +12851,10 @@ Some @code{asm} statements may need extra stack space for internal
+ calculations.  This can be guaranteed by clobbering stack registers
+ unrelated to the inputs and outputs.
+ 
++@item
++Each operand must occupy a single register.  Operands that need
++more, such as complex values, which take two, are not supported.
++
+ @end enumerate
+ 
+ This @code{asm}
+--- a/src/gcc/doc/gm2.texi
++++ b/src/gcc/doc/gm2.texi
+@@ -230,8 +230,8 @@ such as the AVR and the ARM).
+ * Semantic checking::     How to detect run time problems at compile time.
+ * Extensions::            GNU Modula-2 language extensions.
+ * Type compatibility::    Data type compatibility.
+-* Unbounded by reference::Explanation of a language optimization.
+ * Exception handling::    Example of exception handling.
++* Unbounded by reference::Explanation of a language optimization.
+ * Building a shared library:: How to build a shared library.
+ * Interface for Python::  How to produce swig interface files.
+ * Producing a Python module::  How to produce a Python module.
+@@ -406,6 +406,10 @@ The default implementation and module filename suffix is @file{.def}.
+ If this option is used GNU Modula-2 will still fall back to this
+ default if a requested definition module is not found.
+ 
++@item -fdump-builtins
++Display all builtin procedure functions.
++This is an internal command line option.
++
+ @item -fdump-system-exports
+ display all inbuilt system items.
+ This is an internal command line option.
+@@ -1493,7 +1497,7 @@ the following pairs of options:
+ The option @samp{-fsources} will show the source module, path and
+ pathname for each module parsed.
+ 
+-@node Exceptions, Semantic checking, Dialect, Using
++@node Exceptions, Semantic checking, Module Search Path, Using
+ @section Exception implementation
+ 
+ This section describes how exceptions are implemented in GNU Modula-2
+@@ -2303,10 +2307,74 @@ intersect.
+ @section Building a shared library
+ 
+ This section describes building a tiny shared library implemented in
+-Modula-2 and built with @file{libtool}.  Suppose a project consists of
+-three definition modules and three implementation modules
+-@file{a.def}, @file{a.mod}, @file{b.def}, @file{b.mod} and
+-@file{c.mod}.  The first step is to compile the modules using position
++Modula-2 and built with @file{libtool}.  Consider a project consisting
++of three definition modules and three implementation modules
++@file{a.def}, @file{a.mod}, @file{b.def}, @file{b.mod}, @file{c.def}
++and @file{c.mod}.
++
++@example
++DEFINITION MODULE a ;
++
++END a.
++@end example
++
++@example
++IMPLEMENTATION MODULE a ;
++
++FROM libc IMPORT printf ;
++
++BEGIN
++   printf ("init: module a\n")
++FINALLY
++   printf ("finish: module a\n")
++END a.
++@end example
++
++Module @code{b} is almost identical, but it imports module @code{a}.
++
++@example
++DEFINITION MODULE b ;
++
++END b.
++@end example
++
++@example
++IMPLEMENTATION MODULE b ;
++
++IMPORT a ;
++FROM libc IMPORT printf ;
++
++
++BEGIN
++   printf ("init: module b\n")
++FINALLY
++   printf ("finish: module b\n")
++END b.
++@end example
++
++Likewise Module @code{c} is almost identical, but it imports from
++module @code{b}.
++
++@example
++DEFINITION MODULE c ;
++
++END c.
++@end example
++
++@example
++IMPLEMENTATION MODULE c ;
++
++IMPORT b ;
++FROM libc IMPORT printf ;
++
++BEGIN
++   printf ("init: module c\n")
++FINALLY
++   printf ("finish: module c\n")
++END c.
++@end example
++
++The first step is to compile the modules using position
+ independent code.  This can be achieved by the following three
+ commands:
+ 
+--- a/src/gcc/doc/install.texi
++++ b/src/gcc/doc/install.texi
+@@ -346,6 +346,12 @@ documentation including the target @code{SYSTEM} definition module.
+ If Python3 is unavailable Modula-2 documentation will include a target
+ independent version of the SYSTEM modules.
+ 
++If plugins are enabled a compile time call flow analysis shared
++library @file{m2rte.so} is built.  This plugin performs a limited
++amount of compile time static analysis in an attempt to detect runtime
++Modula-2 exceptions at compile time.  The plugin @file{m2rte.so}
++depends upon @file{-lstdc++}.
++
+ @item @anchor{gccrs-prerequisite}gccrs
+ 
+ The official Rust compiler and Rust build system (cargo) are required for
+@@ -2492,7 +2498,7 @@ Linux systems and on big endian 64-bit systems where the default cpu
+ is at least power7 (i.e.@: @option{--with-cpu=power7},
+ @option{--with-cpu=power8}, or @option{--with-cpu=power9} is used).
+ 
+-If you use the @option{--with-long-double-64} configuration option,
++If you use the @option{--without-long-double-128} configuration option,
+ the @option{--with-long-double-format=ibm} and
+ @option{--with-long-double-format=ieee} options are ignored.
+ 
+--- a/src/gcc/doc/invoke.texi
++++ b/src/gcc/doc/invoke.texi
+@@ -36639,11 +36639,13 @@ all of the reciprocal approximations, except for square root.
+ Specifies the ABI type to use for vectorizing intrinsics using an external
+ library.  Supported values for @var{type} are @samp{svml} for the Intel short
+ vector math library, @samp{aocl} for the math library (LibM) from AMD
+-Optimizing CPU Libraries (AOCL) and @samp{acml} for the end-of-life AMD core
+-math library (to which AOCL-LibM is the successor).
++Optimizing CPU Libraries (AOCL), @samp{acml} for the end-of-life AMD core
++math library (to which AOCL-LibM is the successor), and @samp{hvml} for the
++HYGON vector math library (HVML).
+ To use this option, both @option{-ftree-vectorize} and
+-@option{-funsafe-math-optimizations} have to be enabled, and an SVML or ACML
+-ABI-compatible library must be specified at link time.
++@option{-funsafe-math-optimizations} have to be enabled, and an SVML, ACML,
++AOCL, or HVML ABI-compatible library must be specified at link time.
++ACML, AOCL, and HVML are supported only on 64-bit targets.
+ 
+ GCC currently emits calls to @code{vmldExp2}, @code{vmldLn2},
+ @code{vmldLog102}, @code{vmldPow2}, @code{vmldTanh2}, @code{vmldTan2},
+@@ -36686,7 +36688,64 @@ type when @option{-mveclibabi=aocl} is used, and @code{__vrd2_sin},
+ @code{__vrd2_log10}, @code{__vrs4_sinf}, @code{__vrs4_cosf},
+ @code{__vrs4_expf}, @code{__vrs4_logf}, @code{__vrs4_log2f},
+ @code{__vrs4_log10f} and @code{__vrs4_powf} for the corresponding function type
+-when @option{-mveclibabi=acml} is used.
++when @option{-mveclibabi=acml} is used, and @code{hvml_vs4_acos},
++@code{hvml_vs8_acos}, @code{hvml_vd2_acos}, @code{hvml_vd4_acos},
++@code{hvml_vd8_acos}, @code{hvml_vs4_acosh}, @code{hvml_vs8_acosh},
++@code{hvml_vd2_acosh}, @code{hvml_vd4_acosh}, @code{hvml_vs4_asin},
++@code{hvml_vs8_asin}, @code{hvml_vs16_asin}, @code{hvml_vd2_asin},
++@code{hvml_vd4_asin}, @code{hvml_vd8_asin}, @code{hvml_vs4_asinh},
++@code{hvml_vs8_asinh}, @code{hvml_vd2_asinh}, @code{hvml_vd4_asinh},
++@code{hvml_vs4_atan}, @code{hvml_vs8_atan}, @code{hvml_vs16_atan},
++@code{hvml_vd2_atan}, @code{hvml_vd4_atan}, @code{hvml_vd8_atan},
++@code{hvml_vs4_atan2}, @code{hvml_vs8_atan2}, @code{hvml_vs16_atan2},
++@code{hvml_vd2_atan2}, @code{hvml_vd4_atan2}, @code{hvml_vd8_atan2},
++@code{hvml_vs4_atanh}, @code{hvml_vs8_atanh}, @code{hvml_vs16_atanh},
++@code{hvml_vd2_atanh}, @code{hvml_vd4_atanh}, @code{hvml_vd8_atanh},
++@code{hvml_vs4_cbrt}, @code{hvml_vs8_cbrt}, @code{hvml_vs16_cbrt},
++@code{hvml_vd2_cbrt}, @code{hvml_vd4_cbrt}, @code{hvml_vd8_cbrt},
++@code{hvml_vs4_cos}, @code{hvml_vs8_cos}, @code{hvml_vs16_cos},
++@code{hvml_vd2_cos}, @code{hvml_vd4_cos}, @code{hvml_vd8_cos},
++@code{hvml_vs4_cosh}, @code{hvml_vs8_cosh}, @code{hvml_vs16_cosh},
++@code{hvml_vd2_cosh}, @code{hvml_vd4_cosh}, @code{hvml_vd8_cosh},
++@code{hvml_vs4_erf}, @code{hvml_vs16_erf}, @code{hvml_vd2_erf},
++@code{hvml_vd4_erf}, @code{hvml_vs4_erfc}, @code{hvml_vs8_erfc},
++@code{hvml_vd2_erfc}, @code{hvml_vd4_erfc}, @code{hvml_vs4_exp},
++@code{hvml_vs8_exp}, @code{hvml_vs16_exp}, @code{hvml_vd2_exp},
++@code{hvml_vd4_exp}, @code{hvml_vd8_exp}, @code{hvml_vs4_exp2},
++@code{hvml_vs8_exp2}, @code{hvml_vd2_exp2}, @code{hvml_vd4_exp2},
++@code{hvml_vd8_exp2}, @code{hvml_vs4_exp10}, @code{hvml_vs8_exp10},
++@code{hvml_vd2_exp10}, @code{hvml_vd4_exp10}, @code{hvml_vs4_expm1},
++@code{hvml_vs8_expm1}, @code{hvml_vs16_expm1}, @code{hvml_vd2_expm1},
++@code{hvml_vd4_expm1}, @code{hvml_vd8_expm1}, @code{hvml_vs4_fdim},
++@code{hvml_vs8_fdim}, @code{hvml_vd2_fdim}, @code{hvml_vd4_fdim},
++@code{hvml_vs4_fmod}, @code{hvml_vs8_fmod}, @code{hvml_vd2_fmod},
++@code{hvml_vd4_fmod}, @code{hvml_vd8_fmod}, @code{hvml_vs4_hypot},
++@code{hvml_vs8_hypot}, @code{hvml_vd2_hypot}, @code{hvml_vd4_hypot},
++@code{hvml_vs4_ln}, @code{hvml_vs8_ln}, @code{hvml_vs16_ln},
++@code{hvml_vd2_ln}, @code{hvml_vd4_ln}, @code{hvml_vd8_ln},
++@code{hvml_vs4_log1p}, @code{hvml_vs8_log1p}, @code{hvml_vs16_log1p},
++@code{hvml_vd2_log1p}, @code{hvml_vd4_log1p}, @code{hvml_vd8_log1p},
++@code{hvml_vs4_log2}, @code{hvml_vs8_log2}, @code{hvml_vd2_log2},
++@code{hvml_vd4_log2}, @code{hvml_vd8_log2}, @code{hvml_vs4_log10},
++@code{hvml_vs8_log10}, @code{hvml_vs16_log10}, @code{hvml_vd2_log10},
++@code{hvml_vd4_log10}, @code{hvml_vd8_log10}, @code{hvml_vs4_logb},
++@code{hvml_vs8_logb}, @code{hvml_vd2_logb}, @code{hvml_vd4_logb},
++@code{hvml_vs4_nextafter}, @code{hvml_vs8_nextafter},
++@code{hvml_vd2_nextafter}, @code{hvml_vd4_nextafter}, @code{hvml_vs4_pow},
++@code{hvml_vs8_pow}, @code{hvml_vs16_pow}, @code{hvml_vd2_pow},
++@code{hvml_vd4_pow}, @code{hvml_vd8_pow}, @code{hvml_vs4_remainder},
++@code{hvml_vs8_remainder}, @code{hvml_vd2_remainder},
++@code{hvml_vd4_remainder}, @code{hvml_vs4_sin}, @code{hvml_vs8_sin},
++@code{hvml_vs16_sin}, @code{hvml_vd2_sin}, @code{hvml_vd4_sin},
++@code{hvml_vd8_sin}, @code{hvml_vs4_sinh}, @code{hvml_vs8_sinh},
++@code{hvml_vs16_sinh}, @code{hvml_vd2_sinh}, @code{hvml_vd4_sinh},
++@code{hvml_vd8_sinh}, @code{hvml_vs4_tan}, @code{hvml_vs8_tan},
++@code{hvml_vs16_tan}, @code{hvml_vd2_tan}, @code{hvml_vd4_tan},
++@code{hvml_vd8_tan}, @code{hvml_vs4_tanh}, @code{hvml_vs8_tanh},
++@code{hvml_vs16_tanh}, @code{hvml_vd2_tanh}, @code{hvml_vd4_tanh},
++@code{hvml_vd8_tanh}, @code{hvml_vs4_tgamma}, @code{hvml_vs8_tgamma},
++@code{hvml_vd2_tgamma} and @code{hvml_vd4_tgamma} for the corresponding
++function type when @option{-mveclibabi=hvml} is used.
+ 
+ @opindex mabi
+ @item -mabi=@var{name}
+--- a/src/gcc/doc/md.texi
++++ b/src/gcc/doc/md.texi
+@@ -7391,7 +7391,7 @@ The operation is equivalent to:
+ 
+ @smallexample
+ int c = GET_MODE_SIZE (@var{m}) / GET_MODE_SIZE (@var{n});
+-for (j = 0; j < operand4 + operand5; j++)
++for (j = 0; j < operand4 - operand5; j++)
+   for (i = 0; i < c; i++)
+     if (operand2[j])
+       operand0[i][j] = operand1[j * c + i];
+@@ -7443,7 +7443,7 @@ The operation is equivalent to:
+ 
+ @smallexample
+ int c = GET_MODE_SIZE (@var{m}) / GET_MODE_SIZE (@var{n});
+-for (j = 0; j < operand3 + operand4; j++)
++for (j = 0; j < operand3 - operand4; j++)
+   if (operand2[j])
+     for (i = 0; i < c; i++)
+       operand0[j * c + i] = operand1[i][j];
+@@ -7490,11 +7490,11 @@ Like @samp{gather_load@var{m}@var{n}}, but takes an extra mask operand
+ (operand 7) and a bias operand (operand 8).
+ 
+ Similar to mask_len_load the instruction loads at
+-most (operand 7 + operand 8) elements from memory.
++most (operand 7 - operand 8) elements from memory.
+ Bit @var{i} of the mask is set if element @var{i} of the result should
+ be loaded from memory and clear if element @var{i} of the result should
+ be set to element @var{i} of operand 6.
+-Mask elements @var{i} with @var{i} > (operand 7 + operand 8) are ignored.
++Mask elements @var{i} with @var{i} > (operand 7 - operand 8) are ignored.
+ 
+ @mdindex mask_len_strided_load@var{m}
+ @item @samp{mask_len_strided_load@var{m}}
+@@ -7505,10 +7505,10 @@ operand 3 is mask operand, operand 4 is length operand and operand 5 is bias ope
+ The instruction can be seen as a special case of @code{mask_len_gather_load@var{m}@var{n}}
+ with an offset vector that is a @code{vec_series} with zero as base and operand 2 as step.
+ For each element the load address is operand 1 + @var{i} * operand 2.
+-Similar to mask_len_load, the instruction loads at most (operand 4 + operand 5) elements from memory.
++Similar to mask_len_load, the instruction loads at most (operand 4 - operand 5) elements from memory.
+ Element @var{i} of the mask (operand 3) is set if element @var{i} of the result should
+ be loaded from memory and clear if element @var{i} of the result should be zero.
+-Mask elements @var{i} with @var{i} > (operand 4 + operand 5) are ignored.
++Mask elements @var{i} with @var{i} > (operand 4 - operand 5) are ignored.
+ 
+ @mdindex scatter_store@var{m}@var{n}
+ @item @samp{scatter_store@var{m}@var{n}}
+@@ -7543,9 +7543,9 @@ of the result should be stored to memory.
+ @item @samp{mask_len_scatter_store@var{m}@var{n}}
+ Like @samp{scatter_store@var{m}@var{n}}, but takes an extra mask operand (operand 5),
+ a len operand (operand 6) as well as a bias operand (operand 7).  The instruction stores
+-at most (operand 6 + operand 7) elements of (operand 4) to memory.
++at most (operand 6 - operand 7) elements of (operand 4) to memory.
+ Bit @var{i} of the mask is set if element @var{i} of (operand 4) should be stored.
+-Mask elements @var{i} with @var{i} > (operand 6 + operand 7) are ignored.
++Mask elements @var{i} with @var{i} > (operand 6 - operand 7) are ignored.
+ 
+ @mdindex mask_len_strided_store@var{m}
+ @item @samp{mask_len_strided_store@var{m}}
+@@ -7556,9 +7556,9 @@ operand 3 is mask operand, operand 4 is length operand and operand 5 is bias ope
+ The instruction can be seen as a special case of @code{mask_len_scatter_store@var{m}@var{n}}
+ with an offset vector that is a @code{vec_series} with zero as base and operand 1 as step.
+ For each element the store address is operand 0 + @var{i} * operand 1.
+-Similar to mask_len_store, the instruction stores at most (operand 4 + operand 5) elements of
++Similar to mask_len_store, the instruction stores at most (operand 4 - operand 5) elements of
+ mask (operand 3) to memory.  Element @var{i} of the mask is set if element @var{i} of (operand 3)
+-should be stored.  Mask elements @var{i} with @var{i} > (operand 4 + operand 5) are ignored.
++should be stored.  Mask elements @var{i} with @var{i} > (operand 4 - operand 5) are ignored.
+ 
+ @mdindex while_ult@var{m}@var{n}
+ @item @code{while_ult@var{m}@var{n}}
+@@ -7768,7 +7768,7 @@ This pattern is not allowed to @code{FAIL}.
+ 
+ @mdindex len_load_@var{m}
+ @item @samp{len_load_@var{m}}
+-Load (operand 3 + operand 4) elements from memory operand 1
++Load (operand 3 - operand 4) elements from memory operand 1
+ into vector register operand 0.  Operands 0 and 1 have mode @var{m},
+ which must be a vector mode.  Operand 3 has whichever integer mode the
+ target prefers.  Operand 2 (the ``else value'') is of mode @var{m} and
+@@ -7781,7 +7781,7 @@ constant bias: it is either a constant 0 or a constant -1.  The predicate on
+ operand 4 must only accept the bias values that the target actually supports.
+ GCC handles a bias of 0 more efficiently than a bias of -1.
+ 
+-If (operand 3 + operand 4) exceeds the number of elements in mode
++If (operand 3 - operand 4) exceeds the number of elements in mode
+ @var{m}, the behavior is undefined.
+ 
+ If the target prefers the length to be measured in bytes rather than
+@@ -7792,7 +7792,7 @@ This pattern is not allowed to @code{FAIL}.
+ 
+ @mdindex len_store_@var{m}
+ @item @samp{len_store_@var{m}}
+-Store (operand 2 + operand 3) vector elements from vector register operand 1
++Store (operand 2 - operand 3) vector elements from vector register operand 1
+ into memory operand 0, leaving the other elements of
+ operand 0 unchanged.  Operands 0 and 1 have mode @var{m}, which must be
+ a vector mode.  Operand 2 has whichever integer mode the target prefers.
+@@ -7803,7 +7803,7 @@ constant bias: it is either a constant 0 or a constant -1.  The predicate on
+ operand 3 must only accept the bias values that the target actually supports.
+ GCC handles a bias of 0 more efficiently than a bias of -1.
+ 
+-If (operand 2 + operand 3) exceeds the number of elements in mode
++If (operand 2 - operand 3) exceeds the number of elements in mode
+ @var{m}, the behavior is undefined.
+ 
+ If the target prefers the length to be measured in bytes
+@@ -7815,23 +7815,23 @@ This pattern is not allowed to @code{FAIL}.
+ @mdindex mask_len_load@var{m}@var{n}
+ @item @samp{mask_len_load@var{m}@var{n}}
+ Perform a masked load from the memory location pointed to by operand 1
+-into register operand 0.  (operand 3 + operand 4) elements are loaded from
++into register operand 0.  (operand 4 - operand 5) elements are loaded from
+ memory and other elements in operand 0 are set to undefined values.
+ This is a combination of len_load and maskload.
+ Operands 0 and 1 have mode @var{m}, which must be a vector mode.  Operand 3
+ has whichever integer mode the target prefers.  A mask is specified in
+ operand 2 which must be of type @var{n}.  The mask has lower precedence than
+ the length and is itself subject to length masking,
+-i.e. only mask indices < (operand 4 + operand 5) are used.
++i.e. only mask indices < (operand 4 - operand 5) are used.
+ Operand 3 is an else operand similar to the one in @code{maskload}.
+-Operand 4 conceptually has mode @code{QI}.
++Operand 5 conceptually has mode @code{QI}.
+ 
+ Operand 4 can be a variable or a constant amount.  Operand 5 specifies a
+ constant bias: it is either a constant 0 or a constant -1.  The predicate on
+ operand 5 must only accept the bias values that the target actually supports.
+ GCC handles a bias of 0 more efficiently than a bias of -1.
+ 
+-If (operand 4 + operand 5) exceeds the number of elements in mode
++If (operand 4 - operand 5) exceeds the number of elements in mode
+ @var{m}, the behavior is undefined.
+ 
+ If the target prefers the length to be measured in bytes
+@@ -7843,13 +7843,13 @@ This pattern is not allowed to @code{FAIL}.
+ @mdindex mask_len_store@var{m}@var{n}
+ @item @samp{mask_len_store@var{m}@var{n}}
+ Perform a masked store from vector register operand 1 into memory operand 0.
+-(operand 3 + operand 4) elements are stored to memory
++(operand 3 - operand 4) elements are stored to memory
+ and leave the other elements of operand 0 unchanged.
+ This is a combination of len_store and maskstore.
+ Operands 0 and 1 have mode @var{m}, which must be a vector mode.  Operand 3 has whichever
+ integer mode the target prefers.  A mask is specified in operand 2 which must be
+ of type @var{n}.  The mask has lower precedence than the length and is itself subject to
+-length masking, i.e. only mask indices < (operand 3 + operand 4) are used.
++length masking, i.e. only mask indices < (operand 3 - operand 4) are used.
+ Operand 4 conceptually has mode @code{QI}.
+ 
+ Operand 2 can be a variable or a constant amount.  Operand 3 specifies a
+@@ -7857,7 +7857,7 @@ constant bias: it is either a constant 0 or a constant -1.  The predicate on
+ operand 4 must only accept the bias values that the target actually supports.
+ GCC handles a bias of 0 more efficiently than a bias of -1.
+ 
+-If (operand 2 + operand 4) exceeds the number of elements in mode
++If (operand 3 - operand 4) exceeds the number of elements in mode
+ @var{m}, the behavior is undefined.
+ 
+ If the target prefers the length to be measured in bytes
+@@ -8604,13 +8604,13 @@ for (i = 0; i < GET_MODE_NUNITS (@var{m}); i++)
+ @itemx @samp{cond_len_floor@var{mode}}
+ @itemx @samp{cond_len_round@var{mode}}
+ @itemx @samp{cond_len_rint@var{mode}}
+-When operand 1 is true and element index < operand 4 + operand 5, perform an operation on operands 1 and
++When operand 1 is true and element index < operand 4 - operand 5, perform an operation on operands 1 and
+ store the result in operand 0, otherwise store operand 2 in operand 0.
+ The operation only works for the operands are vectors.
+ 
+ @smallexample
+ for (i = 0; i < GET_MODE_NUNITS (@var{m}); i++)
+-  op0[i] = (i < ops[4] + ops[5] && op1[i]
++  op0[i] = (i < ops[4] - ops[5] && op1[i]
+             ? @var{op} op2[i]
+             : op3[i]);
+ @end smallexample
+@@ -8670,13 +8670,13 @@ form of @samp{@var{op}@var{mode}2}.
+ @itemx @samp{cond_len_ashl@var{mode}}
+ @itemx @samp{cond_len_ashr@var{mode}}
+ @itemx @samp{cond_len_lshr@var{mode}}
+-When operand 1 is true and element index < operand 5 + operand 6, perform an operation on operands 2 and 3 and
++When operand 1 is true and element index < operand 5 - operand 6, perform an operation on operands 2 and 3 and
+ store the result in operand 0, otherwise store operand 4 in operand 0.
+ The operation only works for the operands are vectors.
+ 
+ @smallexample
+ for (i = 0; i < GET_MODE_NUNITS (@var{m}); i++)
+-  op0[i] = (i < ops[5] + ops[6] && op1[i]
++  op0[i] = (i < ops[5] - ops[6] && op1[i]
+             ? op2[i] @var{op} op3[i]
+             : op4[i]);
+ @end smallexample
+@@ -8713,7 +8713,7 @@ takes 3 operands rather than two.  For example, the vector form of
+ 
+ @smallexample
+ for (i = 0; i < GET_MODE_NUNITS (@var{m}); i++)
+-  op0[i] = (i < ops[6] + ops[7] && op1[i]
++  op0[i] = (i < ops[6] - ops[7] && op1[i]
+             ? fma (op2[i], op3[i], op4[i])
+             : op5[i]);
+ @end smallexample
+--- a/src/gcc/doc/params.texi
++++ b/src/gcc/doc/params.texi
+@@ -1867,6 +1867,11 @@ the value as unknown.
+ The maximum number of infeasible edges to reject before declaring
+ a diagnostic as infeasible.
+ 
++@paindex analyzer-max-macro-alias-depth
++@item analyzer-max-macro-alias-depth
++The maximum number of macro aliases to follow when resolving named constants
++in the analyzer.
++
+ @paindex gimple-fe-computed-hot-bb-threshold
+ @item gimple-fe-computed-hot-bb-threshold
+ The number of executions of a basic block that is considered hot.
+--- a/src/gcc/doc/riscv-mcpu.texi
++++ b/src/gcc/doc/riscv-mcpu.texi
+@@ -64,6 +64,8 @@ by particular CPU name. Permissible values for this option are:
+ 
+ @samp{tt-ascalon-d8},
+ 
++@samp{tt-ascalon-xg},
++
+ @samp{xiangshan-nanhu},
+ 
+ @samp{xiangshan-kunminghu},
+--- a/src/gcc/doc/riscv-mtune.texi
++++ b/src/gcc/doc/riscv-mtune.texi
+@@ -32,6 +32,8 @@ particular CPU name.  Permissible values for this option are:
+ 
+ @samp{tt-ascalon-x},
+ 
++@samp{tt-ascalon-xg},
++
+ @samp{tt-ascalon-d8},
+ 
+ @samp{thead-c906},
+--- a/src/gcc/doc/sourcebuild.texi
++++ b/src/gcc/doc/sourcebuild.texi
+@@ -2358,8 +2358,8 @@ ARM target supports the @code{-mfloat-abi=hard} option.
+ @anchor{arm_mve}
+ ARM target supports generating MVE instructions.
+ 
+-@item arm_v8_1_lob_ok
+-@anchor{arm_v8_1_lob_ok}
++@item arm_v8_1m_lob_hw
++@anchor{arm_v8_1m_lob_hw}
+ ARM Target supports executing the Armv8.1-M Mainline Low Overhead Loop
+ instructions @code{DLS} and @code{LE}.
+ Some multilibs may be incompatible with these options.
+--- a/src/gcc/fortran/gfortran.texi
++++ b/src/gcc/fortran/gfortran.texi
+@@ -2622,6 +2622,7 @@ The following intrinsics take unsigned arguments:
+ @item @code{IPARITY}, @pxref{IPARITY}
+ @item @code{ISHFT}, @pxref{ISHFT}
+ @item @code{ISHFTC}, @pxref{ISHFTC}
++@item @code{LEADZ}, @pxref{LEADZ}
+ @item @code{MATMUL}, @pxref{MATMUL}
+ @item @code{MAX}, @pxref{MAX}
+ @item @code{MAXLOC}, @pxref{MAXLOC}
+@@ -2636,6 +2637,8 @@ The following intrinsics take unsigned arguments:
+ @item @code{MVBITS}, @pxref{MVBITS}
+ @item @code{NOT}, @pxref{NOT}
+ @item @code{OUT_OF_RANGE}, @pxref{OUT_OF_RANGE}
++@item @code{POPCNT}, @pxref{POPCNT}
++@item @code{POPPAR}, @pxref{POPPAR}
+ @item @code{PRODUCT}, @pxref{PRODUCT}
+ @item @code{RANDOM_NUMBER}, @pxref{RANDOM_NUMBER}
+ @item @code{RANGE}, @pxref{RANGE}
+@@ -2644,6 +2647,7 @@ The following intrinsics take unsigned arguments:
+ @item @code{SHIFTL}, @pxref{SHIFTL}
+ @item @code{SHIFTR}, @pxref{SHIFTR}
+ @item @code{SUM}, @pxref{SUM}
++@item @code{TRAILZ}, @pxref{TRAILZ}
+ @item @code{TRANSPOSE}, @pxref{TRANSPOSE}
+ @item @code{TRANSFER}, @pxref{TRANSFER}
+ @end itemize
+--- a/src/gcc/fortran/intrinsic.texi
++++ b/src/gcc/fortran/intrinsic.texi
+@@ -9629,7 +9629,7 @@ Elemental function
+ 
+ @item @emph{Arguments}:
+ @multitable @columnfractions .15 .70
+-@item @var{I} @tab Shall be of type @code{INTEGER}.
++@item @var{I} @tab Shall be of type @code{INTEGER} or @code{UNSIGNED}.
+ @end multitable
+ 
+ @item @emph{Return value}:
+@@ -12120,7 +12120,7 @@ Elemental function
+ 
+ @item @emph{Arguments}:
+ @multitable @columnfractions .15 .70
+-@item @var{I} @tab Shall be of type @code{INTEGER}.
++@item @var{I} @tab Shall be of type @code{INTEGER} or @code{UNSIGNED}.
+ @end multitable
+ 
+ @item @emph{Return value}:
+@@ -12168,7 +12168,7 @@ Elemental function
+ 
+ @item @emph{Arguments}:
+ @multitable @columnfractions .15 .70
+-@item @var{I} @tab Shall be of type @code{INTEGER}.
++@item @var{I} @tab Shall be of type @code{INTEGER} or @code{UNSIGNED}.
+ @end multitable
+ 
+ @item @emph{Return value}:
+@@ -15292,7 +15292,7 @@ Elemental function
+ 
+ @item @emph{Arguments}:
+ @multitable @columnfractions .15 .70
+-@item @var{I} @tab Shall be of type @code{INTEGER}.
++@item @var{I} @tab Shall be of type @code{INTEGER} or @code{UNSIGNED}.
+ @end multitable
+ 
+ @item @emph{Return value}:
+new file mode 100644
+--- /dev/null
++++ b/src/gcc/m2/gm2-libs-cor-common/README.texi
+@@ -0,0 +1,2 @@
++The @code{SYSTEM} module will have additional size based data types if
++they are supported by the target.
+new file mode 100644
+--- /dev/null
++++ b/src/gcc/m2/gm2-libs-iso-common/README.texi
+@@ -0,0 +1,5 @@
++The modules @code{ComplexMath}, @code{LongComplexMath} and
++@code{ShortComplexMath} will have instrinic procedure functions
++enabled if the target supports the required GCC builtins.  The
++@code{SYSTEM} module will have additional size based data types if
++they are supported by the target.
+new file mode 100644
+--- /dev/null
++++ b/src/gcc/m2/gm2-libs-pim-common/README.texi
+@@ -0,0 +1,6 @@
++These library modules contain access to functionality which is enabled
++if there is support in the GCC builtins.  The module
++@code{Builtins} contains access to many of the instrinsic
++procedure functions supported by GCC.  The @code{SYSTEM} module
++has been extended to include target supported data types (for example
++fixed sized @code{CARDINAL}, @code{INTEGER} and @code{REAL} types).

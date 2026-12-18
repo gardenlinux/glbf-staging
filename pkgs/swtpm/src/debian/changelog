@@ -1,0 +1,111 @@
+swtpm (0.10.2-2) unstable; urgency=medium
+
+  * Backport patch to sync sysusers.d with tpm2-tss (Closes: #1149019)
+  * Drop dependency not needed since dh-compat 14
+
+ -- Luca Boccassi <bluca@debian.org>  Thu, 08 Oct 2026 21:52:33 +0200
+
+swtpm (0.10.2-1) unstable; urgency=medium
+
+  [ Alexandre Detiste ]
+  * use dh-cruft to register & clean /var/lib/swtpm-localca on purge
+
+  [ Luca Boccassi ]
+  * d/t/control: depend on iproute2 (Closes: #1144841)
+  * Build-depend on iproute2 for unit test scripts
+  * New upstream version 0.10.2
+  * Drop priority: optional, now it's default
+  * Drop Rules-Requires-Root: no, now it's default
+  * Bump Standards-Version to 4.7.4
+  * Switch to dh-compat 14
+  * Drop patch merged upstream
+  * Add d/u/metadata file
+
+ -- Luca Boccassi <bluca@debian.org>  Sun, 23 Aug 2026 10:20:34 +0100
+
+swtpm (0.10.1+ds-1) unstable; urgency=medium
+
+  * Implement package salvaging protocol (Closes: #1113719)
+  * Mark swtpm-dev as MA: same
+  * d/control: bump Standards-Version to 4.7.2, no changes
+  * Add d/salsa-ci.yml
+  * d/rules: drop manual nocheck workaround
+  * Build with package-notes ELF stamping
+  * Add lintian overrides for spare-manual-page
+  * Drop upstream machinery to make swtpm_cert optional to install
+  * d/rules: drop manual autogen.sh
+  * Exclude upstream debian/ directory from imports
+  * New upstream version 0.10.1 (Closes: #1025738)
+  * Drop fix-typos.patch, merged upstream
+  * Drop move-conf-and-options-files-to-man5.patch, merged upstream
+  * Bump dependency on libtpms-dev
+  * d/not-installed: list upstream installed-tests
+  * Drop build dependency on fuse (Closes: #1084403)
+  * d/rules: explicitly disable selinux support
+  * d/rules: avoid cleaning up checked in source file
+  * Backport patches to fix make maintainer-clean (Closes: #1049074)
+  * Backport patch to install sysusers.d and tmpfiles.d configs and use
+    them
+  * increase-poll-timeout.patch: update header and set forwarded tag
+  * Backport patch to fix failing test
+  * Add support for nocheck profile
+
+ -- Luca Boccassi <bluca@debian.org>  Mon, 22 Sep 2025 19:31:08 +0100
+
+swtpm (0.7.1-1.5) unstable; urgency=medium
+
+  * Non-maintainer upload
+  * Drop hard-coded Depends on libtpms0 from swtpm-libs.
+    The correct, versioned dependency is automatically computed by
+    dh_shlibdeps.
+  * Remove any dependency on libglib2.0 from swtpm-libs.
+    This basically reverts 62c6de07746efd63d9ab14893854a827dd3693e5 and
+    simply drops any hard-coded reference on libglib2.0-0 from swtpm-libs.
+    The library libswtpm_libtpms does not actually use anything from glib.
+    (Closes: #1086348)
+
+ -- Michael Biebl <biebl@debian.org>  Sat, 02 Nov 2024 21:43:55 +0100
+
+swtpm (0.7.1-1.4) unstable; urgency=medium
+
+  * Non-maintainer upload
+  * Don't hard-code dependency on shared library package (Closes: #1068602)
+
+ -- Bastian Germann <bage@debian.org>  Sat, 20 Apr 2024 10:43:03 +0000
+
+swtpm (0.7.1-1.3) unstable; urgency=medium
+
+  * Non-maintainer upload
+  * Revert "Remove essential Depends: adduser"
+
+ -- Bastian Germann <bage@debian.org>  Thu, 18 May 2023 19:52:09 +0200
+
+swtpm (0.7.1-1.2) unstable; urgency=high
+
+  * Non-maintainer upload
+  * Patch: Increase poll timeout (Closes: #1036101)
+  * Add autopkgtest
+  * Remove essential Depends: adduser
+
+ -- Bastian Germann <bage@debian.org>  Thu, 18 May 2023 19:16:12 +0200
+
+swtpm (0.7.1-1.1) unstable; urgency=medium
+
+  * Non-maintainer upload
+  * swtpm-dev: Add missing Depends: swtpm-libs (#1035460)
+
+ -- Bastian Germann <bage@debian.org>  Fri, 12 May 2023 19:06:09 +0200
+
+swtpm (0.7.1-1) unstable; urgency=medium
+
+  * New upstream version 0.7.1
+  * Fix a security issue, CVE-2022-23645
+  * debian/control: Change Standards-Version to 4.6.0
+
+ -- Seunghun Han <kkamagui@gmail.com>  Tue, 22 Feb 2022 16:50:30 +0900
+
+swtpm (0.7.0-1) unstable; urgency=medium
+
+  * Initial release. (Closes: #941199)
+
+ -- Seunghun Han <kkamagui@gmail.com>  Fri, 22 Oct 2021 13:53:57 +0900

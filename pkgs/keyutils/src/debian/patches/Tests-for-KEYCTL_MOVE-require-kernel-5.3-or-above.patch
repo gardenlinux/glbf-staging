@@ -1,0 +1,107 @@
+From: Christian Kastner <ckk@kvr.at>
+Date: Mon, 10 Feb 2020 17:21:50 +0100
+Subject: Tests for KEYCTL_MOVE require kernel 5.3 or above
+
+---
+ tests/keyctl/move/bad-args/runtest.sh  | 6 ++++++
+ tests/keyctl/move/noargs/runtest.sh    | 6 ++++++
+ tests/keyctl/move/recursion/runtest.sh | 6 ++++++
+ tests/keyctl/move/valid/runtest.sh     | 6 ++++++
+ tests/prepare.inc.sh                   | 9 +++++++++
+ 5 files changed, 33 insertions(+)
+
+diff --git a/tests/keyctl/move/bad-args/runtest.sh b/tests/keyctl/move/bad-args/runtest.sh
+index b1c7e66..ff67c60 100644
+--- a/tests/keyctl/move/bad-args/runtest.sh
++++ b/tests/keyctl/move/bad-args/runtest.sh
+@@ -6,6 +6,12 @@
+ 
+ # ---- do the actual testing ----
+ 
++if [ $have_move_keys = 0 ]
++then
++    toolbox_skip_test $TEST "SKIPPING DUE TO LACK OF MOVE IN KERNEL"
++    exit 0
++fi
++
+ result=PASS
+ echo "++++ BEGINNING TEST" >$OUTPUTFILE
+ 
+diff --git a/tests/keyctl/move/noargs/runtest.sh b/tests/keyctl/move/noargs/runtest.sh
+index 29a91f1..e42b00b 100644
+--- a/tests/keyctl/move/noargs/runtest.sh
++++ b/tests/keyctl/move/noargs/runtest.sh
+@@ -6,6 +6,12 @@
+ 
+ # ---- do the actual testing ----
+ 
++if [ $have_move_keys = 0 ]
++then
++    toolbox_skip_test $TEST "SKIPPING DUE TO LACK OF MOVE IN KERNEL"
++    exit 0
++fi
++
+ result=PASS
+ echo "++++ BEGINNING TEST" >$OUTPUTFILE
+ 
+diff --git a/tests/keyctl/move/recursion/runtest.sh b/tests/keyctl/move/recursion/runtest.sh
+index 36cd5cb..920f075 100644
+--- a/tests/keyctl/move/recursion/runtest.sh
++++ b/tests/keyctl/move/recursion/runtest.sh
+@@ -6,6 +6,12 @@
+ 
+ # ---- do the actual testing ----
+ 
++if [ $have_move_keys = 0 ]
++then
++    toolbox_skip_test $TEST "SKIPPING DUE TO LACK OF MOVE IN KERNEL"
++    exit 0
++fi
++
+ result=PASS
+ echo "++++ BEGINNING TEST" >$OUTPUTFILE
+ 
+diff --git a/tests/keyctl/move/valid/runtest.sh b/tests/keyctl/move/valid/runtest.sh
+index 31b51d7..5be2124 100644
+--- a/tests/keyctl/move/valid/runtest.sh
++++ b/tests/keyctl/move/valid/runtest.sh
+@@ -6,6 +6,12 @@
+ 
+ # ---- do the actual testing ----
+ 
++if [ $have_move_keys = 0 ]
++then
++    toolbox_skip_test $TEST "SKIPPING DUE TO LACK OF MOVE IN KERNEL"
++    exit 0
++fi
++
+ result=PASS
+ echo "++++ BEGINNING TEST" >$OUTPUTFILE
+ 
+diff --git a/tests/prepare.inc.sh b/tests/prepare.inc.sh
+index 5ca629d..52ec52c 100644
+--- a/tests/prepare.inc.sh
++++ b/tests/prepare.inc.sh
+@@ -97,6 +97,7 @@ have_big_key_type=0
+ have_dh_compute=0
+ have_restrict_keyring=0
+ have_notify=0
++have_move_keys=0
+ 
+ if keyctl supports capabilities >&/dev/null
+ then
+@@ -135,6 +136,14 @@ else
+     then
+ 	have_restrict_keyring=1
+     fi
++
++    #
++    # Work out whether moving keys is supported by the kernel
++    #
++    if keyutils_at_or_later_than 1.6.1 && kernel_at_or_later_than 5.3
++    then
++	have_move_keys=1
++    fi
+ fi
+ 
+ #

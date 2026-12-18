@@ -1,0 +1,8 @@
+@@if not defined GNUPGUIDS
+@@define GNUPGUIDS @@{LOCALUIDS}
+@@endif
+!/@@{RUNUSER}/@@{GNUPGUIDS}/gnupg$ d
+!/@@{RUNUSER}/@@{GNUPGUIDS}/gnupg(/S.(dirmngr|gpg-agent(\\.(browser|extra|ssh))?|keyboxd|scdaemon))?$ s
+!/@@{RUNUSER}/@@{GNUPGUIDS}/gnupg/d\\.[0-9a-z]{24}$ d
+!/@@{RUNUSER}/@@{GNUPGUIDS}/systemd/units/invocation:gpg-agent(-ssh)?\\.socket$ l
+@@undef GNUPGUIDS

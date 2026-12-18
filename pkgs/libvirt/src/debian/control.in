@@ -1,0 +1,963 @@
+Source: libvirt
+Section: libs
+Priority: optional
+Maintainer: Debian Libvirt Maintainers <pkg-libvirt-maintainers@lists.alioth.debian.org>
+Uploaders:
+ Guido Günther <agx@sigxcpu.org>,
+ Andrea Bolognani <eof@kiyuko.org>,
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-apparmor [linux-any],
+ dh-sequence-installsysusers,
+ augeas-tools [linux-any],
+ bash-completion,
+ libacl1-dev [linux-any],
+ libapparmor-dev (>= 3.0.0) [linux-any],
+ libattr1-dev [linux-any],
+ libaudit-dev [linux-any],
+ libblkid-dev [linux-any],
+ libbsd-dev,
+ libc-dev (>= 2.31-14~),
+ libcap-ng-dev [linux-any],
+ libcurl4-gnutls-dev [linux-any],
+ libdevmapper-dev [linux-any],
+ libfuse3-dev [linux-any],
+ libglib2.0-dev,
+ libglusterfs-dev [${ARCHES_GLUSTER}],
+ libgnutls28-dev,
+ libiscsi-dev [linux-any],
+ libjson-c-dev [linux-any],
+ libnl-3-dev [linux-any],
+ libnl-route-3-dev [linux-any],
+ libnuma-dev [linux-any],
+ libparted-dev [linux-any],
+ libpcap0.8-dev [linux-any],
+ libpciaccess-dev [linux-any],
+ librados-dev [${ARCHES_CEPH}],
+ librbd-dev [${ARCHES_CEPH}],
+ libreadline-dev,
+ libsanlock-dev [linux-any],
+ libsasl2-dev,
+ libselinux1-dev [linux-any],
+ libssh-dev,
+ libssh2-1-dev,
+ libtasn1-6-dev,
+ libtirpc-dev,
+ libudev-dev [linux-any],
+ libwireshark-dev [${ARCHES_WIRESHARK}],
+ libxen-dev [${ARCHES_XEN}],
+ libxml2-dev,
+ libxml2-utils,
+ meson,
+ po-debconf,
+ python3-docutils,
+ python3:native,
+ qemu-utils [${ARCHES_QEMU}],
+ systemtap-sdt-dev [linux-any],
+ xsltproc,
+Vcs-Git: https://salsa.debian.org/libvirt-team/libvirt.git
+Vcs-Browser: https://salsa.debian.org/libvirt-team/libvirt
+Homepage: https://libvirt.org/
+Standards-Version: 4.7.4
+Rules-Requires-Root: no
+
+Package: libvirt-clients
+Section: admin
+Architecture: any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ libxml2-utils,
+ sensible-utils,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Suggests:
+ libvirt-clients-qemu (= ${source:Version}) [${ARCHES_QEMU}],
+ libvirt-daemon (= ${binary:Version}) [linux-any],
+ libvirt-login-shell (= ${binary:Version}) [linux-any],
+Breaks:
+ libvirt-daemon (<< 6.9.0-2~),
+ libvirt-daemon-driver-qemu (<< 6.9.0-2~),
+Replaces:
+ libvirt-daemon (<< 6.9.0-2~),
+Description: virtualization library - clients
+ @COMMON_DESCRIPTION@
+ .
+ This package contains virsh, a command line tool that can be used to
+ control the libvirt daemon, as well as a few additional utilities.
+ .
+ Note that libvirt is fully network aware, meaning that it's possible to use
+ the clients installed on the local machine to control a remote hypervisor
+ host.
+
+Package: libvirt-clients-qemu
+Section: admin
+Architecture: ${ARCHES_QEMU}
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ python3-cryptography,
+ python3-libvirt,
+ python3-lxml,
+ python3:any,
+ ${misc:Depends},
+Description: virtualization library - clients (QEMU specific)
+ @COMMON_DESCRIPTION@
+ .
+ This package contains a number of clients that are specifically for use with
+ the QEMU connection driver, e.g. a proxy for the QMP protocol.
+
+Package: libvirt-daemon
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon-common (= ${binary:Version}),
+ libvirt-daemon-log (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ logrotate,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ libvirt-daemon-driver-interface (= ${binary:Version}),
+ libvirt-daemon-driver-network (= ${binary:Version}),
+ libvirt-daemon-driver-nodedev (= ${binary:Version}),
+ libvirt-daemon-driver-nwfilter (= ${binary:Version}),
+ libvirt-daemon-driver-qemu (= ${binary:Version}) [${ARCHES_QEMU}],
+ libvirt-daemon-driver-secret (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt-daemon-driver-storage-disk (= ${binary:Version}),
+ libvirt-daemon-driver-storage-iscsi (= ${binary:Version}),
+ libvirt-daemon-driver-storage-logical (= ${binary:Version}),
+ libvirt-daemon-driver-storage-mpath (= ${binary:Version}),
+ libvirt-daemon-driver-storage-scsi (= ${binary:Version}),
+ libvirt-daemon-lock (= ${binary:Version}),
+ libvirt-daemon-plugin-lockd (= ${binary:Version}),
+Suggests:
+ libvirt-daemon-driver-lxc (= ${binary:Version}) [linux-any],
+ libvirt-daemon-driver-storage-gluster (= ${binary:Version}) [${ARCHES_GLUSTER}],
+ libvirt-daemon-driver-storage-iscsi-direct (= ${binary:Version}),
+ libvirt-daemon-driver-storage-rbd (= ${binary:Version}) [${ARCHES_CEPH}],
+ libvirt-daemon-driver-storage-zfs (= ${binary:Version}),
+ libvirt-daemon-driver-vbox (= ${binary:Version}) [${ARCHES_VBOX}],
+ libvirt-daemon-driver-xen (= ${binary:Version}) [${ARCHES_XEN}],
+ libvirt-daemon-system (= ${binary:Version}),
+Conflicts:
+ libvirt-daemon-system (<< 10.6.0-2~),
+Breaks:
+ libvirt-clients (<< 6.9.0-2~),
+ libvirt-daemon-driver-lxc (<< 6.9.0-2~),
+ libvirt-daemon-system-sysv (<< 10.6.0-2~),
+ libvirt-sanlock (<< 6.9.0-2~),
+Replaces:
+ libvirt-daemon-system-sysv (<< 10.6.0-2~),
+Description: virtualization daemon
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the libvirtd daemon, which needs to run on the
+ hypervisor host.
+ .
+ Note that the daemon doesn't do anything useful on its own: connection
+ drivers (e.g. libvirt-daemon-driver-qemu) have to be installed to give it
+ the ability to create domains using various virtualization technologies,
+ while secondary drivers (e.g. libvirt-daemon-driver-network) make it
+ capable of managing other related resources.
+Homepage: https://libvirt.org/daemons.html#monolithic-driver-daemon
+
+Package: libvirt-daemon-common
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ dmidecode [${ARCHES_DMIDECODE}],
+ gettext-base,
+ iproute2,
+ kmod [linux-any],
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ polkitd (>= 121+compat0.1-2),
+ sensible-utils,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ netcat-openbsd,
+Suggests:
+ apparmor,
+ auditd,
+ systemtap,
+Conflicts:
+ libvirt-daemon-system (<< 10.6.0-2~),
+Breaks:
+ libvirt-clients (<< 10.6.0-2~),
+ libvirt-daemon (<< 10.6.0-2~),
+ libvirt-daemon-system-sysv (<< 10.6.0-2~),
+Replaces:
+ libvirt-clients (<< 10.6.0-2~),
+ libvirt-daemon (<< 10.6.0-2~),
+ libvirt-daemon-system-sysv (<< 10.6.0-2~),
+Description: virtualization daemon - common files
+ @COMMON_DESCRIPTION@
+ .
+ This package contains data files needed by the various libvirt daemons.
+
+Package: libvirt-daemon-log
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Conflicts:
+ libvirt-daemon-system (<< 10.6.0-2~),
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+ libvirt-daemon-system-sysv (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+ libvirt-daemon-system-sysv (<< 10.6.0-2~),
+Description: virtualization daemon - logging daemon
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the virtlogd daemon, which handles logging.
+Homepage: https://libvirt.org/daemons.html#logging-daemon
+
+Package: libvirt-daemon-lock
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Conflicts:
+ libvirt-daemon-system (<< 10.6.0-2~),
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - locking daemon
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the virtlockd daemon, which handles storage locking.
+Homepage: https://libvirt.org/daemons.html#locking-daemon
+
+Package: libvirt-daemon-driver-qemu
+Section: admin
+Architecture: ${ARCHES_QEMU}
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon-log (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ logrotate,
+ qemu-kvm | qemu-system,
+ systemd-container | sysvinit-core,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ passt,
+ swtpm,
+ swtpm-tools,
+Suggests:
+ numad,
+Enhances:
+ qemu-kvm,
+ qemu-system,
+Breaks:
+ libvirt-clients (<< 6.9.0-2~),
+ libvirt-daemon-system (<< 10.6.0-2~),
+Replaces:
+ libvirt-clients (<< 6.9.0-2~),
+ libvirt-daemon-system (<< 10.6.0-2~),
+Description: virtualization daemon - QEMU connection driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the QEMU connection driver.
+Homepage: https://libvirt.org/drvqemu.html
+
+Package: libvirt-daemon-driver-lxc
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-network (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ logrotate,
+ systemd-container | sysvinit-core,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 6.9.0-2~),
+ libvirt-daemon-system (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 6.9.0-2~),
+ libvirt-daemon-system (<< 10.6.0-2~),
+Description: virtualization daemon - LXC connection driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the LXC connection driver.
+Homepage: https://libvirt.org/drvlxc.html
+
+Package: libvirt-daemon-driver-vbox
+Section: admin
+Architecture: ${ARCHES_VBOX}
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: virtualization daemon - VirtualBox connection driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the VirtualBox connection driver.
+Homepage: https://libvirt.org/drvvbox.html
+
+Package: libvirt-daemon-driver-xen
+Section: admin
+Architecture: ${ARCHES_XEN}
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ logrotate,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Enhances:
+ xen,
+Breaks:
+ libvirt-daemon-system (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon-system (<< 10.6.0-2~),
+Description: virtualization daemon - Xen connection driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the Xen connection driver.
+Homepage: https://libvirt.org/drvxen.html
+
+Package: libvirt-daemon-driver-storage
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ mount,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Suggests:
+ nfs-common,
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver, which includes the base
+ functionality needed to access disk images stored on a local filesystem.
+Homepage: https://libvirt.org/storage.html
+
+Package: libvirt-daemon-driver-storage-disk
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ parted,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - disk storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver that handles volumes as partitions
+ of a physical disk.
+Homepage: https://libvirt.org/storage.html#disk-pool
+
+Package: libvirt-daemon-driver-storage-gluster
+Section: admin
+Architecture: ${ARCHES_GLUSTER}
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: virtualization daemon - GlusterFS storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver for GlusterFS.
+Homepage: https://libvirt.org/storage.html#gluster-pool
+
+Package: libvirt-daemon-driver-storage-iscsi
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ open-iscsi,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - iSCSI storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver for iSCSI volumes.
+Homepage: https://libvirt.org/storage.html#iscsi-pool
+
+Package: libvirt-daemon-driver-storage-iscsi-direct
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ qemu-block-extra,
+Description: virtualization daemon - iSCSI (libiscsi) storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver for iSCSI volumes, implemented
+ using libiscsi.
+Homepage: https://libvirt.org/storage.html#iscsi-direct-pool
+
+Package: libvirt-daemon-driver-storage-logical
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ lvm2,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - Logical Volume Manager (LVM) storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver for volumes managed by Logical
+ Volume Manager (LVM).
+Homepage: https://libvirt.org/storage.html#logical-volume-pool
+
+Package: libvirt-daemon-driver-storage-mpath
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - multipath (mpath) storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver for multipath (mpath) volumes.
+Homepage: https://libvirt.org/storage.html#multipath-pool
+
+Package: libvirt-daemon-driver-storage-rbd
+Section: admin
+Architecture: ${ARCHES_CEPH}
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: virtualization daemon - RBD/RADOS/Ceph storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver for RBD/RADOS/Ceph.
+Homepage: https://libvirt.org/storage.html#rbd-pool
+
+Package: libvirt-daemon-driver-storage-scsi
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - SCSI storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver for local SCSI devices.
+Homepage: https://libvirt.org/storage.html#scsi-pool
+
+Package: libvirt-daemon-driver-storage-zfs
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ zfsutils,
+Description: virtualization daemon - ZFS storage driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the storage driver for ZFS.
+Homepage: https://libvirt.org/storage.html#zfs-pool
+
+Package: libvirt-daemon-driver-network
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ dnsmasq-base,
+ iptables | nftables,
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+ libvirt-daemon-system (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+ libvirt-daemon-system (<< 10.6.0-2~),
+Description: virtualization daemon - network driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the network driver.
+Homepage: https://libvirt.org/formatnetwork.html
+
+Package: libvirt-daemon-driver-nwfilter
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ iptables,
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - network filter (nwfilter) driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the network filter (nwfilter) driver.
+Homepage: https://libvirt.org/formatnwfilter.html
+
+Package: libvirt-daemon-driver-interface
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - interface driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the interface driver.
+
+Package: libvirt-daemon-driver-nodedev
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ mdevctl,
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - node device (nodedev) driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the node device (nodedev) driver.
+Homepage: https://libvirt.org/drvnodedev.html
+
+Package: libvirt-daemon-driver-secret
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - secret driver
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the secret driver.
+Homepage: https://libvirt.org/drvsecret.html
+
+Package: libvirt-daemon-plugin-lockd
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon-lock (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ libvirt-daemon (= ${binary:Version}),
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+Description: virtualization daemon - locking plugin (virtlockd)
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the plugin that implements disk locking using virtlockd.
+Homepage: https://libvirt.org/kbase/locking-lockd.html
+
+Package: libvirt-daemon-plugin-sanlock
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ augeas-tools,
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ libvirt-daemon (= ${binary:Version}),
+Breaks:
+ libvirt-daemon (<< 10.6.0-2~),
+ libvirt-sanlock (<< 10.6.0-2~),
+Replaces:
+ libvirt-daemon (<< 10.6.0-2~),
+ libvirt-sanlock (<< 10.6.0-2~),
+Description: virtualization daemon - locking plugin (sanlock)
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the plugin that implements disk locking using sanlock.
+Homepage: https://libvirt.org/kbase/locking-sanlock.html
+
+Package: libvirt-daemon-system
+Section: admin
+Architecture: ${ARCHES_QEMU}
+Multi-Arch: foreign
+Depends:
+ libvirt-clients (= ${binary:Version}),
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon (= ${binary:Version}),
+ libvirt-daemon-common (= ${binary:Version}),
+ libvirt-daemon-config-network (= ${source:Version}),
+ libvirt-daemon-config-nwfilter (= ${source:Version}),
+ libvirt-daemon-driver-network (= ${binary:Version}),
+ libvirt-daemon-driver-nodedev (= ${binary:Version}),
+ libvirt-daemon-driver-nwfilter (= ${binary:Version}),
+ libvirt-daemon-driver-qemu (= ${binary:Version}) [${ARCHES_QEMU}],
+ libvirt-daemon-driver-secret (= ${binary:Version}),
+ libvirt-daemon-driver-storage (= ${binary:Version}),
+ libvirt-daemon-log (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+Description: virtualization daemon - typical QEMU-based deployment
+ @COMMON_DESCRIPTION@
+ .
+ This package doesn't contain any files on its own, and is intended as a
+ convenient way to create the most common type of libvirt setup (local QEMU
+ hypervisor) in one go.
+
+Package: libvirt-daemon-config-network
+Section: admin
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ libvirt-common (<< ${source:Version}.1~),
+ libvirt-common (>= ${source:Version}),
+ libvirt-daemon-driver-network (<< ${source:Version}.1~),
+ libvirt-daemon-driver-network (>= ${source:Version}),
+ libvirt0 (<< ${source:Version}.1~),
+ libvirt0 (>= ${source:Version}),
+ ${misc:Depends},
+Breaks:
+ libvirt-daemon-system (<< 6.9.0-2~),
+Replaces:
+ libvirt-daemon-system (<< 6.9.0-2~),
+Description: virtualization daemon - configuration files (default network)
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the configuration for the 'default' libvirt network.
+
+Package: libvirt-daemon-config-nwfilter
+Section: admin
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ libvirt-common (<< ${source:Version}.1~),
+ libvirt-common (>= ${source:Version}),
+ libvirt-daemon-driver-nwfilter (<< ${source:Version}.1~),
+ libvirt-daemon-driver-nwfilter (>= ${source:Version}),
+ libvirt0 (<< ${source:Version}.1~),
+ libvirt0 (>= ${source:Version}),
+ ${misc:Depends},
+Breaks:
+ libvirt-daemon-system (<< 6.9.0-2~),
+Replaces:
+ libvirt-daemon-system (<< 6.9.0-2~),
+Description: virtualization daemon - configuration files (default network filters)
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the configuration for the default set of nwfilters.
+
+Package: libvirt0
+Architecture: any
+Multi-Arch: same
+Depends:
+ libvirt-common (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Recommends:
+ libvirt-l10n (= ${source:Version}),
+Description: virtualization library
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the shared library.
+
+Package: libvirt-common
+Architecture: any
+Multi-Arch: foreign
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-clients (<< 10.6.0-2~),
+ libvirt-daemon-system (<< 10.6.0-2~),
+ libvirt0 (<< 10.6.0-2~),
+Replaces:
+ libvirt-clients (<< 10.6.0-2~),
+ libvirt-daemon-system (<< 10.6.0-2~),
+ libvirt0 (<< 10.6.0-2~),
+Description: virtualization library - common files
+ @COMMON_DESCRIPTION@
+ .
+ This package contains data files needed by the library.
+
+Package: libvirt-l10n
+Section: localization
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ libvirt-common (<< ${source:Version}.1~),
+ libvirt-common (>= ${source:Version}),
+ libvirt0 (<< ${source:Version}.1~),
+ libvirt0 (>= ${source:Version}),
+ ${misc:Depends},
+Breaks:
+ libvirt0 (<< 8.10.0-2~),
+Replaces:
+ libvirt0 (<< 8.10.0-2~),
+Description: virtualization library - localization files
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the localization files for the library.
+
+Package: libvirt-doc
+Section: doc
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ ${misc:Depends},
+Description: virtualization library - documentation
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the documentation for the library.
+
+Package: libvirt-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+Recommends:
+ pkgconf,
+Description: virtualization library - development files
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the header files and other supporting files that are
+ needed when developing applications that use libvirt.
+
+Package: libnss-libvirt
+Section: admin
+Architecture: linux-any
+Multi-Arch: same
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: virtualization library - NSS plugins
+ @COMMON_DESCRIPTION@
+ .
+ This package contains two NSS plugins: the 'libvirt_guests' plugin resolves
+ the name of the domain to its IP address, while the 'libvirt' plugin looks
+ at the hostname configured inside the guest OS instead. Both can be enabled
+ at the same time.
+Homepage: https://libvirt.org/nss.html
+
+Package: libvirt-ssh-proxy
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: virtualization library - SSH proxy
+ @COMMON_DESCRIPTION@
+ .
+ When this package is installed, ssh will be able to connect to locally
+ running libvirt domains via VSOCK.
+Homepage: https://libvirt.org/ssh-proxy.html
+
+Package: libvirt-wireshark
+Section: admin
+Architecture: ${ARCHES_WIRESHARK}
+Multi-Arch: same
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: virtualization library - Wireshark dissector
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the Wireshark dissector.
+
+Package: libvirt-login-shell
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon-driver-lxc (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Breaks:
+ libvirt-clients (<< 6.9.0-2~),
+Replaces:
+ libvirt-clients (<< 6.9.0-2~),
+Description: isolate user sessions using LXC containers
+ @COMMON_DESCRIPTION@
+ .
+ This package contains the virt-login-shell tool, which can be set as a user's
+ login shell to isolate their sessions using LXC containers.
+
+Package: libvirt-sanlock
+Section: admin
+Architecture: linux-any
+Multi-Arch: no
+Depends:
+ libvirt-common (= ${binary:Version}),
+ libvirt-daemon-plugin-sanlock (= ${binary:Version}),
+ libvirt0 (= ${binary:Version}),
+ ${misc:Depends},
+ ${shlibs:Depends},
+Description: transitional dummy package
+ This is a transitional dummy package and can be safely removed.
+
+Package: libvirt-daemon-system-systemd
+Section: admin
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ libvirt-common (<< ${source:Version}.1~),
+ libvirt-common (>= ${source:Version}),
+ libvirt-daemon-system (<< ${source:Version}.1~),
+ libvirt-daemon-system (>= ${source:Version}),
+ libvirt0 (<< ${source:Version}.1~),
+ libvirt0 (>= ${source:Version}),
+ ${misc:Depends},
+Description: transitional dummy package
+ This is a transitional dummy package and can be safely removed.
+
+Package: libvirt-daemon-system-sysv
+Section: admin
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ libvirt-common (<< ${source:Version}.1~),
+ libvirt-common (>= ${source:Version}),
+ libvirt-daemon-system (<< ${source:Version}.1~),
+ libvirt-daemon-system (>= ${source:Version}),
+ libvirt0 (<< ${source:Version}.1~),
+ libvirt0 (>= ${source:Version}),
+ ${misc:Depends},
+Description: transitional dummy package
+ This is a transitional dummy package and can be safely removed.

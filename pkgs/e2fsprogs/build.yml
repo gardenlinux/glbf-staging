@@ -1,0 +1,9 @@
+pkg_type: debian
+build_profiles: [nocheck, nodoc, pkg.e2fsprogs.no-fuse2fs]
+build_options: [nocheck]
+runtime_depends:
+  libcom-err2: [glibc:libc6]
+  libss2: [e2fsprogs:libcom-err2, glibc:libc6]
+  libext2fs2t64: [e2fsprogs:libcom-err2, glibc:libc6]
+  logsave: [glibc:libc6]
+  e2fsprogs: [e2fsprogs:libext2fs2t64, e2fsprogs:libcom-err2, e2fsprogs:libss2, e2fsprogs:logsave, util-linux:libblkid1, util-linux:libuuid1, glibc:libc6]

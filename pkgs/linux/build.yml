@@ -1,0 +1,30 @@
+pkg_type: debian-kernel
+gen_control_pkgs: [python3, python3-dacite, python3-jinja2, dpkg-dev]
+build_profiles: [nocheck, nopython]
+build_options: [nocheck]
+signing:
+  - key_name: kernel
+    private_key_file: keys/kernel-sign.key
+    cert_file: keys/kernel-sign.crt
+runtime_depends:
+  linux-image-7.3+unreleased-cloud-amd64:
+    - linux:linux-base-7.3+unreleased-cloud-amd64
+    - linux:linux-binary-7.3+unreleased-cloud-amd64
+    - linux:linux-modules-7.3+unreleased-cloud-amd64
+    - kmod:kmod
+  linux-binary-7.3+unreleased-cloud-amd64:
+    - linux:linux-base-7.3+unreleased-cloud-amd64
+  linux-modules-7.3+unreleased-cloud-amd64:
+    - linux:linux-base-7.3+unreleased-cloud-amd64
+    - kmod:kmod
+  linux-image-7.3+unreleased-cloud-arm64:
+    - linux:linux-base-7.3+unreleased-cloud-arm64
+    - linux:linux-binary-7.3+unreleased-cloud-arm64
+    - linux:linux-modules-7.3+unreleased-cloud-arm64
+    - kmod:kmod
+  linux-binary-7.3+unreleased-cloud-arm64:
+    - linux:linux-base-7.3+unreleased-cloud-arm64
+  linux-modules-7.3+unreleased-cloud-arm64:
+    - linux:linux-base-7.3+unreleased-cloud-arm64
+    - kmod:kmod
+  linux-libc-dev: []

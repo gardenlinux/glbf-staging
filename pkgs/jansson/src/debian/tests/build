@@ -1,0 +1,19 @@
+#!/bin/sh
+
+set -e
+
+if [ -n "${DEB_HOST_GNU_TYPE:-}" ]; then
+    CROSS_COMPILE=${DEB_HOST_GNU_TYPE}-
+else
+    CROSS_COMPILE=
+fi
+
+WORKDIR=$(mktemp -d)
+trap "rm -rf $WORKDIR" 0 INT QUIT ABRT PIPE TERM
+cp -av examples/simple_parse.c "$WORKDIR/"
+cd $WORKDIR
+${CROSS_COMPILE}gcc `${CROSS_COMPILE}pkg-config --cflags jansson` -o simple_parse simple_parse.c `${CROSS_COMPILE}pkg-config --libs jansson`
+echo "build: OK"
+[ -x simple_parse ]
+./simple_parse
+echo "run: OK"

@@ -1,0 +1,79 @@
+From 191b011554a31dc21e85d60e9ec8015d7eacd52a Mon Sep 17 00:00:00 2001
+From: Nobuhiro Iwamatsu <iwamatsu@nigauri.org>
+Date: Tue, 7 Apr 2026 10:19:50 +0900
+Subject: [PATCH] tests/test-lz4-versions.py: Drop the building of 32-bit
+ binaries on 64-bit systems
+
+Signed-off-by: Nobuhiro Iwamatsu <iwamatsu@nigauri.org>
+---
+ tests/test-lz4-versions.py | 22 +++++++++++-----------
+ 1 file changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/tests/test-lz4-versions.py b/tests/test-lz4-versions.py
+index bd5fdf9f..6d049d6f 100644
+--- a/tests/test-lz4-versions.py
++++ b/tests/test-lz4-versions.py
+@@ -99,13 +99,13 @@ if __name__ == '__main__':
+     tags = [head] + get_git_tags()
+     print(tags);
+ 
+-    # Build all release lz4c and lz4c32
++    # Build all release lz4c
+     for tag in tags:
+         print("processing tag " + tag)
+         os.chdir(base_dir)
+         dst_lz4c   = '{}/lz4c.{}'  .format(tmp_dir, tag) # /path/to/lz4/test/lz4test/lz4c.<TAG>
+-        dst_lz4c32 = '{}/lz4c32.{}'.format(tmp_dir, tag) # /path/to/lz4/test/lz4test/lz4c32.<TAG>
+-        if not os.path.isfile(dst_lz4c) or not os.path.isfile(dst_lz4c32) or tag == head:
++        #dst_lz4c32 = '{}/lz4c32.{}'.format(tmp_dir, tag) # /path/to/lz4/test/lz4test/lz4c32.<TAG>
++        if not os.path.isfile(dst_lz4c) or tag == head:
+             if tag != head:
+                 r_dir = '{}/{}'.format(tmp_dir, tag)  # /path/to/lz4/test/lz4test/<TAG>
+                 os.makedirs(r_dir, exist_ok=True)
+@@ -118,19 +118,19 @@ if __name__ == '__main__':
+             make(['lz4c'], False)
+             shutil.copy2('lz4c',   dst_lz4c)
+             make(['clean'], False)
+-            make(['lz4c32'], False)
+-            shutil.copy2('lz4c32', dst_lz4c32)
++            #make(['lz4c32'], False)
++            #shutil.copy2('lz4c32', dst_lz4c32)
+ 
+-    # Compress test.dat by all released lz4c and lz4c32
+-    print('Compress test.dat by all released lz4c and lz4c32')
++    # Compress test.dat by all released lz4c
++    print('Compress test.dat by all released lz4c')
+     os.chdir(tmp_dir)
+     for lz4 in glob.glob("*.lz4"):
+         os.remove(lz4)
+     for tag in tags:
+         proc(['./lz4c.'   + tag, '-1fz', test_dat, test_dat + '_1_64_' + tag + '.lz4'])
+         proc(['./lz4c.'   + tag, '-9fz', test_dat, test_dat + '_9_64_' + tag + '.lz4'])
+-        proc(['./lz4c32.' + tag, '-1fz', test_dat, test_dat + '_1_32_' + tag + '.lz4'])
+-        proc(['./lz4c32.' + tag, '-9fz', test_dat, test_dat + '_9_32_' + tag + '.lz4'])
++        #proc(['./lz4c32.' + tag, '-1fz', test_dat, test_dat + '_1_32_' + tag + '.lz4'])
++        #proc(['./lz4c32.' + tag, '-9fz', test_dat, test_dat + '_9_32_' + tag + '.lz4'])
+ 
+     print('Full list of compressed files')
+     lz4s = sorted(glob.glob('*.lz4'))
+@@ -157,7 +157,7 @@ if __name__ == '__main__':
+     for lz4 in lz4s:
+         print(lz4 + ' : ' + repr(os.path.getsize(lz4)) + ', ' + sha1_of_file(lz4))
+ 
+-    # Decompress remained .lz4 files by all released lz4c and lz4c32
++    # Decompress remained .lz4 files by all released lz4c
+     print('Decompression tests and verifications')
+     lz4s = sorted(glob.glob('*.lz4'))
+     for dec in glob.glob("*.dec"):
+@@ -167,7 +167,7 @@ if __name__ == '__main__':
+         for tag in tags:
+             print(tag, end=" ")
+             proc(['./lz4c.'   + tag, '-df', lz4, lz4 + '_d64_' + tag + '.dec'])
+-            proc(['./lz4c32.' + tag, '-df', lz4, lz4 + '_d32_' + tag + '.dec'])
++            #proc(['./lz4c32.' + tag, '-df', lz4, lz4 + '_d32_' + tag + '.dec'])
+         print(' OK')   # well, here, decompression has worked; but file is not yet verified
+ 
+     # Compare all '.dec' files with test_dat
+-- 
+2.53.0
+

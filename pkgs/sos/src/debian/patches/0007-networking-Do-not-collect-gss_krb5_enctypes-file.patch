@@ -1,0 +1,29 @@
+From: Arif Ali <arif-ali@ubuntu.com>
+Date: Fri, 20 Nov 2026 16:57:00 +0000
+Subject: [PATCH] [networking] Do not collect gss_krb5_enctypes file
+
+On an NFS environment, if the module rpcsec_gss_krb5 is not loaded, and
+you view the file /proc/net/rpc/gss_krb5_enctypes, it will load the
+module rpcsec_gss_krb5. We decide against collecting this file.
+
+Closes: #3912
+Signed-off-by: Arif Ali <arif-ali@ubuntu.com>
+
+Forwarded: not-needed
+Origin: upstream, https://github.com/sosreport/sos/pull/4607/changes/02dbf14f36622206706045671ae85d39b5445186
+---
+ sos/report/plugins/networking.py | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/sos/report/plugins/networking.py b/sos/report/plugins/networking.py
+index 1c2a8cae..6cd5630a 100644
+--- a/sos/report/plugins/networking.py
++++ b/sos/report/plugins/networking.py
+@@ -82,6 +82,7 @@ class Networking(Plugin):
+ 
+         self.add_forbidden_path([
+             "/proc/net/rpc/use-gss-proxy",
++            "/proc/net/rpc/gss_krb5_enctypes",
+             "/proc/net/rpc/*/channel",
+             "/proc/net/rpc/*/flush",
+             # Cisco CDP

@@ -1,0 +1,27 @@
+# Similar to systemd-vconsole-setup.service from systemd
+
+[Unit]
+Description=Virtual Console Setup
+Documentation=man:setupcon(1) man:keyboard(5) man:console-setup(5)
+
+ConditionPathExists=/dev/tty0
+
+DefaultDependencies=no
+Before=sysinit.target
+Before=initrd-switch-root.target shutdown.target
+
+# This unit will be restarted by udev whenever a new vtcon device appears or is
+# triggered. Usually that happens just a handful of times during boot, but some
+# systems may have hundreds or thousands of serial consoles connected, so let's
+# just disable the limit altogether.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# This service will be restarted by udev whenever a new vtcon device appears.
+# If the previous instance is still running, it shall be interrupted without
+# error.
+SuccessExitStatus=SIGTERM
+RemainAfterExit=yes
+
+ExecStart=/bin/setupcon

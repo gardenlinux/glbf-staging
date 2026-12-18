@@ -1,0 +1,10 @@
+@@if not defined VZLOGGER_LOG
+@@define VZLOGGER_LOG var/log/vzlogger/vzlogger\\.log
+@@endif
+ /run/systemd/propagate/vzlogger\\.service$ d RecreatedDir
+ /var/log/vzlogger$ d VarDir
+ /@@{VZLOGGER_LOG}$ f                 ActLog
+ /@@{VZLOGGER_LOG}\\.1$ f             RotLog
+ /@@{VZLOGGER_LOG}\\.2\\.gz$ f        CompSerLog
+ /@@{VZLOGGER_LOG}\\.[345678]\\.gz$ f MidlSerLog
+ /@@{VZLOGGER_LOG}\\.9\\.gz$ f        LastSerLog

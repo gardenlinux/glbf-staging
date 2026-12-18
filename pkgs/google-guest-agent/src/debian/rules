@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/default.mk
+
+%:
+	dh $@ --builddirectory=_build --buildsystem=golang --with=golang
+
+override_dh_auto_build:
+	dh_auto_build -- -ldflags="-X 'main.version=$(DEB_VENDOR) $(DEB_VERSION)'"
+
+override_dh_auto_install:
+	dh_auto_install -- --no-source
+
+override_dh_installsystemd:
+	dh_installsystemd --no-start --restart-after-upgrade

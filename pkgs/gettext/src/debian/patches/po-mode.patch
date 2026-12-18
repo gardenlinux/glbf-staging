@@ -1,0 +1,51 @@
+From: gemmaro <gemmaro.dev@gmail.com>
+Subject: po-mode: Define po-subedit-mode-map before major mode.
+Bug-Debian: https://bugs.debian.org/1146909
+Forwarded: not-needed
+Last-Update: 2026-09-08
+
+Reported by gemmaro at <https://savannah.gnu.org/bugs/?68158>
+and by Vincent Lefevre <vincent@vinc17.net>
+at <https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1146909>.
+
+* gettext-tools/emacs/po-mode.el (po-subedit-mode): Previously,
+po-subedit-mode-map was defined after the call to define-derived-mode,
+so the mode did not pick up the keymap variable.  According to the
+"(elisp) Derived Modes", define-derived-mode uses an existing
+variant-map only when it is already set at the time the mode is
+defined; otherwise it silently creates a fresh sparse keymap.  Move
+the defvar earlier so that define-derived-mode finds the keymap and
+installs it as the mode's keymap as intended.
+
+--- a/gettext-tools/emacs/po-mode.el
++++ b/gettext-tools/emacs/po-mode.el
+@@ -1004,14 +1004,6 @@
+   (run-mode-hooks 'po-mode-hook)
+   (message (_"You may type 'h' or '?' for a short PO mode reminder.")))
+ 
+-(define-derived-mode po-subedit-mode text-mode
+-  ; The mode name is taken from the menu string in po-subedit-mode-menu-layout.
+-  "PO-Edit"
+-  "PO subedit mode."
+-  :group 'po
+-  (easy-menu-define po-subedit-mode-menu po-subedit-mode-map ""
+-    po-subedit-mode-menu-layout))
+-
+ (defvar po-subedit-mode-map
+   ;; Use (make-keymap) because (make-sparse-keymap) does not work on Demacs.
+   (let ((po-subedit-mode-map (make-keymap)))
+@@ -1021,6 +1013,14 @@
+     (define-key po-subedit-mode-map "\C-c\C-k" 'po-subedit-abort)
+     po-subedit-mode-map)
+   "Keymap while editing a PO mode entry (or the full PO file).")
++
++(define-derived-mode po-subedit-mode text-mode
++  ; The mode name is taken from the menu string in po-subedit-mode-menu-layout.
++  "PO-Edit"
++  "PO subedit mode."
++  :group 'po
++  (easy-menu-define po-subedit-mode-menu po-subedit-mode-map ""
++    po-subedit-mode-menu-layout))
+ 
+ ;;; Window management.
+ 

@@ -1,0 +1,28 @@
+From: Grayson Wolf <grayson.wolf@canonical.com>
+Date: Tue, 15 Sep 2026 16:35:14 -0400
+Subject: Catch AttributeError when importing urllib3.contrib.pyopenssl
+
+Python 3.14.7 no longer defines the deprecated ssl.PROTOCOL_TLSv1 constant.
+urllib3 2.7.0 references that constant unguarded at module level in
+contrib/pyopenssl.py, so importing it throws AttributeError. The try only
+guards ImportError, so add AttributeError as well.
+
+Forwarded: no
+Bug-Ubuntu: https://bugs.launchpad.net/ubuntu/+source/requests/+bug/2166950
+---
+ src/requests/help.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/requests/help.py b/src/requests/help.py
+index 9269cc7..69c21c6 100644
+--- a/src/requests/help.py
++++ b/src/requests/help.py
+@@ -25,7 +25,7 @@ except ImportError:
+ 
+ try:
+     from urllib3.contrib import pyopenssl
+-except ImportError:
++except (ImportError, AttributeError):
+     pyopenssl = None
+     OpenSSL = None
+     cryptography = None

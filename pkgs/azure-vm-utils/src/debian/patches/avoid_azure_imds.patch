@@ -1,0 +1,47 @@
+Index: azure-vm-utils/selftest/selftest.py
+===================================================================
+--- azure-vm-utils.orig/selftest/selftest.py
++++ azure-vm-utils/selftest/selftest.py
+@@ -1537,6 +1537,7 @@ class AzureVmUtilsValidator:
+         *,
+         skip_imds_validation: bool = False,
+         skip_udev_validation: bool = False,
++        avoid_imds: bool = False,
+     ) -> None:
+         self.azure_nvme_id_info = AzureNvmeIdInfo.gather()
+         self.azure_ephemeral_disk_config = AzureEphemeralDiskConfig.gather()
+@@ -1546,9 +1547,13 @@ class AzureVmUtilsValidator:
+         self.service_info = ServiceInfo.gather()
+         self.skip_imds_validation = skip_imds_validation
+         self.skip_udev_validation = skip_udev_validation
++        self.avoid_imds = avoid_imds
+ 
+         try:
+-            self.imds_metadata = get_imds_metadata()
++            if self.avoid_imds:
++                self.imds_metadata = {}
++            else:
++                self.imds_metadata = get_imds_metadata()
+         except Exception as error:
+             logger.error("failed to fetch IMDS metadata: %r", error)
+             if not self.skip_imds_validation:
+@@ -1841,6 +1846,11 @@ def main() -> None:
+         action="store_true",
+         help="Allow known version-specific compatibility behavior",
+     )
++    parser.add_argument(
++        "--avoid-imds",
++        action="store_true",
++        help="Avoid talking to the Azure IMDS",
++    )
+     args = parser.parse_args()
+     COMPAT_CHECKS_ENABLED = args.compat
+ 
+@@ -1852,6 +1862,7 @@ def main() -> None:
+     validator = AzureVmUtilsValidator(
+         skip_imds_validation=args.skip_imds_validation,
+         skip_udev_validation=args.skip_udev_validation,
++        avoid_imds=args.avoid_imds,
+     )
+     validator.validate()
+ 

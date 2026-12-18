@@ -1,0 +1,31 @@
+From: Christian Ehrhardt <christian.ehrhardt@canonical.com>
+Date: Sun, 27 Aug 2023 11:46:59 +0200
+Subject: default in iscid.conf to use iscsid.socket
+
+People do not want iscsid to run if not needed.
+To do so it is configured to be socket activated.
+Internally iscsid code has a fallback if the service is missing to run the
+command specified in iscsid.conf as "iscsid.startup".
+Set this to ensure the socket is active instead of calling the binary, which
+would not be what we want anyway as it would not be from the .service context.
+
+Bug-Ubuntu: https://bugs.launchpad.net/bugs/1755858
+Reviewed-by: Rafael David Tinoco <rafaeldtinoco@ubuntu.com>
+Last-Update: 2020-08-13
+---
+ etc/iscsid.conf | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/etc/iscsid.conf b/etc/iscsid.conf
+index 6b3beb0..66d731c 100644
+--- a/etc/iscsid.conf
++++ b/etc/iscsid.conf
+@@ -21,7 +21,7 @@
+ # iscsid.startup = /bin/systemctl start iscsid.socket iscsiuio.socket
+ #
+ # Default for Debian and Ubuntu. Uncomment to activate.
+-# iscsid.startup = /bin/systemctl start iscsid.socket
++iscsid.startup = /bin/systemctl start iscsid.socket
+ #
+ # Default if you are not using systemd. Uncomment to activate.
+ # iscsid.startup = /usr/bin/service start iscsid

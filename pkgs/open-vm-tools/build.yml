@@ -1,0 +1,26 @@
+pkg_type: debian
+# VMware guest tools (vmware/openstackCloud). Pristine control: -desktop (GTK/X11),
+# -containerinfo (grpc), -sdmp, -salt-minion are built but not shipped. Only edits:
+# --disable-vgauth (xmlsec1 not imported) and --disable-vmwgfxctrl (else the core
+# resolutionKMS plugin links libdrm, not imported; it dlopens it at runtime instead).
+# golang-github-containerd-containerd-dev build-dep dropped: its Go dep tree overflows
+# the 4G glbx build-env tmpfs; containerinfo configure then auto-disables (package empty).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  open-vm-tools:
+    - pciutils:pciutils
+    - iproute2:iproute2
+    - lsb-release-minimal:lsb-release
+    - glib2.0:libglib2.0-0t64
+    - libmspack:libmspack0t64
+    - openssl:libssl3t64
+    - curl:libcurl4t64
+    - libtirpc:libtirpc3t64
+    - fuse3:libfuse3-4
+    - pam:libpam0g
+    - systemd:libudev1
+    - xz-utils:liblzma5
+    - libxcrypt:libcrypt1
+    - gcc-16:libgcc-s1
+    - glibc:libc6

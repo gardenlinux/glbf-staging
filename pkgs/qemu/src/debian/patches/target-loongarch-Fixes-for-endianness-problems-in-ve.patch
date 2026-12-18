@@ -1,0 +1,131 @@
+From: Miao Wang <shankerwangmiao@gmail.com>
+Date: Wed, 1 Jul 2026 06:20:14 +0800
+Subject: target/loongarch: Fixes for endianness problems in vector
+ instruction emulation
+
+Forwarded: https://lore.kernel.org/qemu-devel/20260701-loong64-be-v1-0-9c7d65e00697@gmail.com/T
+---
+ target/loongarch/cpu.h                          |  2 +-
+ target/loongarch/tcg/insn_trans/trans_vec.c.inc | 39 +++++++++++++------------
+ target/loongarch/tcg/translate.c                |  6 ++--
+ 3 files changed, 25 insertions(+), 22 deletions(-)
+
+diff --git a/target/loongarch/cpu.h b/target/loongarch/cpu.h
+index 4d33380..a1f6399 100644
+--- a/target/loongarch/cpu.h
++++ b/target/loongarch/cpu.h
+@@ -276,7 +276,7 @@ typedef union VReg {
+     uint16_t UH[LASX_LEN / 16];
+     uint32_t UW[LASX_LEN / 32];
+     uint64_t UD[LASX_LEN / 64];
+-    Int128   Q[LASX_LEN / 128];
++    Int128Aligned   Q[LASX_LEN / 128];
+ } VReg;
+ 
+ typedef union fpr_t fpr_t;
+diff --git a/target/loongarch/tcg/insn_trans/trans_vec.c.inc b/target/loongarch/tcg/insn_trans/trans_vec.c.inc
+index 195b89f..3cac981 100644
+--- a/target/loongarch/tcg/insn_trans/trans_vec.c.inc
++++ b/target/loongarch/tcg/insn_trans/trans_vec.c.inc
+@@ -5036,7 +5036,7 @@ static bool gen_vreplve_vl(DisasContext *ctx, arg_vvr *a,
+     tcg_gen_andi_i64(t0, gpr_src(ctx, a->rk, EXT_NONE), (LSX_LEN / bit) - 1);
+     tcg_gen_shli_i64(t0, t0, vece);
+     if (HOST_BIG_ENDIAN) {
+-        tcg_gen_xori_i64(t0, t0, vece << ((LSX_LEN / bit) - 1));
++        tcg_gen_xori_i64(t0, t0, 16 - (bit / 8));
+     }
+ 
+     tcg_gen_trunc_i64_ptr(t1, t0);
+@@ -5099,7 +5099,7 @@ static bool gen_xvreplve0(DisasContext *ctx, arg_vv *a, MemOp mop)
+     }
+ 
+     tcg_gen_gvec_dup_mem(mop, vec_full_offset(a->vd),
+-                         vec_full_offset(a->vj), 32, 32);
++                         vec_reg_offset(a->vj, 0, mop), 32, 32);
+     return true;
+ }
+ 
+@@ -5397,7 +5397,7 @@ static bool do_vldrepl_vl(DisasContext *ctx, arg_vr_i *a,
+ 
+     addr = make_address_i(ctx, addr, a->imm);
+ 
+-    tcg_gen_qemu_ld_i64(val, addr, ctx->mem_idx, mop);
++    tcg_gen_qemu_ld_i64(val, addr, ctx->mem_idx, mop | MO_LE);
+     tcg_gen_gvec_dup_i64(mop, vec_full_offset(a->vd), oprsz, ctx->vl / 8, val);
+ 
+     return true;
+@@ -5423,7 +5423,8 @@ TRANS(xvldrepl_w, LASX, do_xvldrepl, MO_32)
+ TRANS(xvldrepl_d, LASX, do_xvldrepl, MO_64)
+ 
+ static bool do_vstelm_vl(DisasContext *ctx,
+-                         arg_vr_ii *a, uint32_t oprsz, MemOp mop)
++                         arg_vr_ii *a, uint32_t oprsz, MemOp mop,
++                         void (*func)(TCGv, TCGv_ptr, tcg_target_long))
+ {
+     TCGv addr;
+     TCGv_i64 val;
+@@ -5436,29 +5437,31 @@ static bool do_vstelm_vl(DisasContext *ctx,
+     val = tcg_temp_new_i64();
+ 
+     addr = make_address_i(ctx, addr, a->imm);
+-    tcg_gen_ld_i64(val, tcg_env, vec_reg_offset(a->vd, a->imm2, mop));
+-    tcg_gen_qemu_st_i64(val, addr, ctx->mem_idx, mop);
++    func(val, tcg_env, vec_reg_offset(a->vd, a->imm2, mop));
++    tcg_gen_qemu_st_i64(val, addr, ctx->mem_idx, mop | MO_LE);
+     return true;
+ }
+ 
+-static bool do_vstelm(DisasContext *ctx, arg_vr_ii *a, MemOp mop)
++static bool do_vstelm(DisasContext *ctx, arg_vr_ii *a, MemOp mop,
++                      void (*func)(TCGv, TCGv_ptr, tcg_target_long))
+ {
+-    return do_vstelm_vl(ctx, a, 16, mop);
++    return do_vstelm_vl(ctx, a, 16, mop, func);
+ }
+ 
+-static bool do_xvstelm(DisasContext *ctx, arg_vr_ii *a, MemOp mop)
++static bool do_xvstelm(DisasContext *ctx, arg_vr_ii *a, MemOp mop,
++                       void (*func)(TCGv, TCGv_ptr, tcg_target_long))
+ {
+-    return do_vstelm_vl(ctx, a, 32, mop);
++    return do_vstelm_vl(ctx, a, 32, mop, func);
+ }
+ 
+-TRANS(vstelm_b, LSX, do_vstelm, MO_8)
+-TRANS(vstelm_h, LSX, do_vstelm, MO_16)
+-TRANS(vstelm_w, LSX, do_vstelm, MO_32)
+-TRANS(vstelm_d, LSX, do_vstelm, MO_64)
+-TRANS(xvstelm_b, LASX, do_xvstelm, MO_8)
+-TRANS(xvstelm_h, LASX, do_xvstelm, MO_16)
+-TRANS(xvstelm_w, LASX, do_xvstelm, MO_32)
+-TRANS(xvstelm_d, LASX, do_xvstelm, MO_64)
++TRANS(vstelm_b, LSX, do_vstelm, MO_8,  tcg_gen_ld8u_i64)
++TRANS(vstelm_h, LSX, do_vstelm, MO_16, tcg_gen_ld16u_i64)
++TRANS(vstelm_w, LSX, do_vstelm, MO_32, tcg_gen_ld32u_i64)
++TRANS(vstelm_d, LSX, do_vstelm, MO_64, tcg_gen_ld_i64)
++TRANS(xvstelm_b, LASX, do_xvstelm, MO_8,  tcg_gen_ld8u_i64)
++TRANS(xvstelm_h, LASX, do_xvstelm, MO_16, tcg_gen_ld16u_i64)
++TRANS(xvstelm_w, LASX, do_xvstelm, MO_32, tcg_gen_ld32u_i64)
++TRANS(xvstelm_d, LASX, do_xvstelm, MO_64, tcg_gen_ld_i64)
+ 
+ static bool gen_lasx_memory(DisasContext *ctx, arg_vr_i *a,
+                             void (*func)(DisasContext *, int, TCGv))
+diff --git a/target/loongarch/tcg/translate.c b/target/loongarch/tcg/translate.c
+index b9ed13d..96aaf27 100644
+--- a/target/loongarch/tcg/translate.c
++++ b/target/loongarch/tcg/translate.c
+@@ -41,11 +41,11 @@ static inline int vec_full_offset(int regno)
+ 
+ static inline int vec_reg_offset(int regno, int index, MemOp mop)
+ {
+-    const uint8_t size = 1 << mop;
++    const unsigned int size = memop_size(mop);
+     int offs = index * size;
+ 
+-    if (HOST_BIG_ENDIAN && size < 8 ) {
+-        offs ^= (8 - size);
++    if (HOST_BIG_ENDIAN && size < 16) {
++        offs ^= (16 - size);
+     }
+ 
+     return offs + vec_full_offset(regno);

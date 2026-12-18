@@ -1,0 +1,71 @@
+#!/usr/bin/make -f
+
+include /usr/share/dpkg/buildflags.mk
+include /usr/share/dpkg/architecture.mk
+
+# GMP uses ASMFLAGS for assembly; keep the build directory out of the objects.
+export ASMFLAGS = --debug-prefix-map=$(CURDIR)=.
+
+confflags = --prefix=/usr --enable-cxx
+
+ifneq (,$(filter $(DEB_HOST_ARCH), amd64))
+  confflags += --disable-fat
+else
+  confflags += --enable-fat
+endif
+
+ifeq ($(DEB_BUILD_GNU_TYPE), $(DEB_HOST_GNU_TYPE))
+  AR = ar
+  confflags_build = --build $(DEB_BUILD_GNU_TYPE)
+else
+  AR = $(DEB_HOST_GNU_TYPE)-ar
+  confflags_build = --build $(DEB_BUILD_GNU_TYPE) --host $(DEB_HOST_GNU_TYPE) --target $(DEB_HOST_GNU_TYPE)
+endif
+
+ifneq (,$(findstring $(DEB_HOST_ARCH), x32))
+  confflags += ABI=x32
+endif
+
+ifneq (,$(filter $(DEB_HOST_ARCH), mips64 mips64el))
+  confflags += ABI=64
+endif
+
+confflags_ma = $(confflags) $(confflags_build) --libdir=/usr/lib/$(DEB_HOST_MULTIARCH)
+
+CC = $(DEB_HOST_GNU_TYPE)-gcc
+CXX = $(DEB_HOST_GNU_TYPE)-g++
+
+# GMP prefers -O3; dpkg-buildflags already selects -O0 for DEB_BUILD_OPTIONS=noopt.
+ifeq (,$(filter noopt,$(DEB_BUILD_OPTIONS)))
+  CFLAGS += -O3
+endif
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	mkdir -p build
+	cd build && ../configure $(confflags_ma) \
+	    AR=$(AR) CC="$(CC)" CFLAGS="$(CFLAGS)" \
+	    CXX="$(CXX)" CXXFLAGS="$(CXXFLAGS)" ASMFLAGS="$(ASMFLAGS)"
+
+override_dh_auto_build:
+	dh_auto_build --builddirectory=build
+
+override_dh_auto_test:
+ifeq ($(DEB_BUILD_GNU_TYPE), $(DEB_HOST_GNU_TYPE))
+	$(MAKE) -C build check
+endif
+
+override_dh_auto_install:
+	# Install places gmp.h in 'includeexecdir' which is non-standard and cannot be set at compile time,
+	# so override it at install.
+	$(MAKE) -C build DESTDIR=$(CURDIR)/debian/tmp \
+	    includeexecdir=/usr/include/$(DEB_HOST_MULTIARCH) install
+
+	# See 633312, http://wiki.debian.org/ReleaseGoals/LAFileRemoval
+	find debian/tmp -name '*.la' -delete
+
+	# Replace embedded build path with a placeholder string
+	sed -i -e "s,$(CURDIR),BUILDPATH,g" \
+	    debian/tmp/usr/include/$(DEB_HOST_MULTIARCH)/gmp.h

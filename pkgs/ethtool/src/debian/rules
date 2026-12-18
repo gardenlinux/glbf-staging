@@ -1,0 +1,22 @@
+#! /usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	./autogen.sh
+# Add --sbindir=/sbin if backporting to bookworm or earlier
+# Revert as well the paths in debian/ethtool.if-{pre-up,up}
+	dh_auto_configure
+
+execute_after_dh_auto_install:
+	mkdir -p debian/ethtool/etc/network/if-pre-up.d
+	install debian/ethtool.if-pre-up debian/ethtool/etc/network/if-pre-up.d/ethtool
+	mkdir -p debian/ethtool/etc/network/if-up.d
+	install debian/ethtool.if-up debian/ethtool/etc/network/if-up.d/ethtool
+
+execute_after_dh_auto_clean:
+	rm -f INSTALL Makefile.in aclocal.m4 compile configure depcomp ethtool-config.h.in install-sh missing test-driver
+
+override_dh_installchangelogs:
+	dh_installchangelogs -XChangeLog

@@ -1,0 +1,120 @@
+Source: gettext
+Section: devel
+Priority: optional
+Maintainer: Santiago Vila <sanvila@debian.org>
+Standards-Version: 4.7.4
+Build-Depends: bison,
+               debhelper-compat (= 13),
+               default-jdk [!hppa !hurd-any] <!nojava>,
+               dh-exec (>= 0.13),
+               dh-python,
+               file,
+               groff,
+               libacl1-dev,
+               libattr1-dev,
+               libncurses-dev,
+               libunistring-dev,
+               libxml2-dev,
+               maven-repo-helper [!hppa !hurd-any] <!nojava>,
+               python3:any,
+               xz-utils
+Build-Depends-Indep: dh-sequence-elpa
+Homepage: https://www.gnu.org/software/gettext/
+Vcs-Git: https://salsa.debian.org/sanvila/gettext.git
+Vcs-Browser: https://salsa.debian.org/sanvila/gettext
+
+Package: gettext-base
+Section: utils
+Priority: standard
+Architecture: any
+Multi-Arch: foreign
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: GNU Internationalization utilities for the base system
+ This package includes the gettext and ngettext programs which allow
+ other packages to internationalize the messages given by shell scripts.
+
+Package: gettext
+Architecture: any
+Multi-Arch: foreign
+Depends: gettext-base, ${misc:Depends}, ${shlibs:Depends}
+Recommends: curl | wget | lynx, ${python3:Depends}, python3-requests
+Breaks: autopoint (<= 0.17-11)
+Suggests: autopoint, gettext-doc, libasprintf-dev, libgettextpo-dev, gnulib-l10n
+Description: GNU Internationalization utilities
+ Interesting for authors or maintainers of other packages or programs
+ which they want to see internationalized.
+
+Package: gettext-el
+Section: editors
+Architecture: all
+Depends: gettext, ${elpa:Depends}, ${misc:Depends}
+Enhances: emacs
+Description: Emacs mode for editing gettext .po files
+ This package provides an Emacs major mode for editing .po files.
+
+Package: gettext-doc
+Section: doc
+Architecture: all
+Multi-Arch: foreign
+Depends: ${misc:Depends}
+Description: Documentation for GNU gettext
+ This package contains the HTML documentation for GNU gettext, as well as
+ simple "hello world" examples in several programming languages.
+
+Package: autopoint
+Architecture: all
+Multi-Arch: foreign
+Depends: xz-utils, ${misc:Depends}
+Replaces: gettext (<= 0.17-11)
+Description: tool for setting up gettext infrastructure in a source package
+ The `autopoint' program copies standard gettext infrastructure files
+ into a source package.  It extracts from a macro call of the form
+ `AM_GNU_GETTEXT_VERSION(VERSION)', found in the package's
+ `configure.in' or `configure.ac' file, the gettext version used by the
+ package, and copies the infrastructure files belonging to this version
+ into the package.
+
+Package: libgettextpo0
+Section: libs
+Architecture: any
+Multi-Arch: same
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Breaks: gettext (<< 0.18.1.1-6)
+Replaces: gettext (<< 0.18.1.1-6)
+Description: process PO files - shared library
+ This package contains the libgettextpo shared library for interfacing
+ programmatically with GNU gettext .po files.
+
+Package: libasprintf0v5
+Section: libs
+Architecture: any
+Multi-Arch: same
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Breaks: gettext-base (<< 0.18.1.1-6), libasprintf0c2
+Replaces: gettext-base (<< 0.18.1.1-6), libasprintf0c2
+Description: use fprintf and friends in C++ - shared library
+ This package contains the libasprintf shared library which makes the
+ C formatted output routines (fprintf et al.) usable in C++ programs,
+ for use with the <string> strings and the <iostream> streams.
+
+Package: libgettextpo-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: libgettextpo0 (= ${binary:Version}), ${misc:Depends}
+Suggests: gettext-doc
+Breaks: gettext (<< 0.18.1.1-10)
+Replaces: gettext (<< 0.18.1.1-10)
+Description: process PO files - static libraries and headers
+ This package contains development files for the libgettextpo library.
+
+Package: libasprintf-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: libasprintf0v5 (= ${binary:Version}), ${misc:Depends}
+Suggests: gettext-doc
+Breaks: gettext (<< 0.18.1.1-10)
+Replaces: gettext (<< 0.18.1.1-10)
+Description: use fprintf and friends in C++ - static libraries and headers
+ This package contains development files for the libasprintf library.

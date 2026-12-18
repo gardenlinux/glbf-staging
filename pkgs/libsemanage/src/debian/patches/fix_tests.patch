@@ -1,0 +1,22 @@
+From: Laurent Bigonville <bigon@debian.org>
+Date: Thu, 12 Dec 2019 11:22:26 +0100
+Subject: Fix the tests to run from the released tarball
+
+Forwarded: not-needed
+---
+ tests/Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/Makefile b/tests/Makefile
+index 241ff17..d4a5c2e 100644
+--- a/tests/Makefile
++++ b/tests/Makefile
+@@ -18,7 +18,7 @@ $(EXECUTABLE): $(OBJECTS) ../src/libsemanage.a
+ 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+ 
+ %.policy: %.cil
+-	../../secilc/secilc $*.cil -o $*.policy -f /dev/null
++	secilc $*.cil -o $*.policy -f /dev/null
+ 
+ clean distclean:
+ 	rm -rf $(OBJECTS) $(POLICIES) $(EXECUTABLE)

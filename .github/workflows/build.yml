@@ -1,0 +1,370 @@
+name: build
+
+# The distributed build of every target of the configuration, on the glbx-ci
+# substrate (https://github.com/gardenlinux/glbx-ci):
+#
+#   setup      evaluates the graph against the shared registry, computes the
+#              per-runner-type worker counts, creates the run's rendezvous
+#              session and publishes the plan;
+#   scheduler  owns the run: it assigns targets to workers as dependencies
+#              complete, publishes the live view to the frontend and writes the
+#              result;
+#   workers-*  one static matrix per runner type (architecture, label), sized
+#              by setup; each worker builds, reproducibility-checks and
+#              publishes whatever it is assigned;
+#   report     turns the scheduler's result into the run's status and summary.
+#
+# The run is also mirrored as a commit status on the built commit (the PR head
+# for pull requests): pending without a link from the start, pending with the
+# frontend link once setup has created the session, and success or failure from
+# the report. The context starts with a hair space (U+200A) so GitHub sorts it
+# above the job checks.
+#
+# This workflow is static: adding or removing packages never changes it. The
+# worker classes come from .github/glbx-ci.json; a new runner type needs a new
+# workers-<id> job below (and an entry there).
+#
+# Required repository variables: GLBX_CI_RDZV_URL and GLBX_CI_UI_URL, the
+# rendezvous and frontend services trusting this repository's OIDC identity.
+#
+# Re-running: use "Re-run all jobs" (a new run attempt creates a new run).
+# "Re-run failed jobs" is rejected by every job of the old run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      glbx-ref:
+        description: glbx ref (branch, tag, or full SHA) to build the executor from
+        default: main
+        type: string
+      glbx-ci-ref:
+        description: glbx-ci ref (branch, tag, or full SHA) to build the CI binaries from
+        default: main
+        type: string
+      id-seed-override:
+        description: >-
+          Override the global identity seed to force a full rebuild (leave empty
+          for a normal cache-honoring build)
+        default: ""
+        type: string
+  # Pushes build only on main; other branches build through their PR (or a
+  # manual dispatch).
+  push:
+    branches: [main]
+  # A pull_request build runs against the PR's merge ref, so the gate reflects the
+  # merged state rather than the branch tip. A branch pushed by the automatic
+  # GITHUB_TOKEN does not trigger this (bot-opened PR events need approval), so an
+  # update PR's build starts when a maintainer pushes to it or approves the run.
+  pull_request:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  GLBX_REGISTRY: ghcr.io/${{ github.repository }}/objstore
+  GLBX_REGISTRY_USER: ${{ github.actor }}
+  GLBX_REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # Publish SBOMs under the Garden Linux namespace (see glbx-ci-workers.yml).
+  GLBX_SBOM_NAMESPACE: gardenlinux.io
+  # Empty leaves the committed identity seed in force. Setup must see the same
+  # seed as the workers, or it would evaluate a different graph.
+  GLBX_ID_SEED_OVERRIDE: ${{ inputs.id-seed-override }}
+  GLBX_CI_STATUS_CONTEXT: "\u200AGLBX CI"
+  GLBX_CI_STATUS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+
+  build-glbx:
+    uses: ./.github/workflows/build-glbx.yml
+    with:
+      glbx-ref: ${{ inputs.glbx-ref || 'main' }}
+
+  build-glbx-ci:
+    uses: ./.github/workflows/build-glbx-ci.yml
+    with:
+      glbx-ci-ref: ${{ inputs.glbx-ci-ref || 'main' }}
+
+  status-pending:
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Mark the commit status pending
+        # A status update never fails the run (e.g. a fork PR's token cannot
+        # write statuses).
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: pending
+          DESCRIPTION: Waiting for setup
+          TARGET_URL: ""
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GLBX_CI_STATUS_SHA" \
+            -f context="$GLBX_CI_STATUS_CONTEXT" -f state="$STATE" -f description="$DESCRIPTION" \
+            ${TARGET_URL:+-f target_url="$TARGET_URL"} >/dev/null
+
+  restore-inputs:
+    needs: [build-glbx]
+    uses: ./.github/workflows/restore-inputs.yml
+
+  setup:
+    # status-pending only orders the status updates.
+    needs: [build-glbx, build-glbx-ci, status-pending]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+      statuses: write
+    outputs:
+      run-id: ${{ steps.setup.outputs.run-id }}
+      run-attempt: ${{ steps.setup.outputs.run-attempt }}
+      rdzv-url: ${{ steps.setup.outputs.rdzv-url }}
+      ui-url: ${{ steps.setup.outputs.ui-url }}
+      ui-link: ${{ steps.setup.outputs.ui-link }}
+      residual: ${{ steps.setup.outputs.residual }}
+      amd64-count: ${{ steps.setup.outputs.amd64-count }}
+      amd64-matrix: ${{ steps.setup.outputs.amd64-matrix }}
+      amd64-runs-on: ${{ steps.setup.outputs.amd64-runs-on }}
+      arm64-count: ${{ steps.setup.outputs.arm64-count }}
+      arm64-matrix: ${{ steps.setup.outputs.arm64-matrix }}
+      arm64-runs-on: ${{ steps.setup.outputs.arm64-runs-on }}
+      amd64-large-count: ${{ steps.setup.outputs.amd64-large-count }}
+      amd64-large-matrix: ${{ steps.setup.outputs.amd64-large-matrix }}
+      amd64-large-runs-on: ${{ steps.setup.outputs.amd64-large-runs-on }}
+      arm64-large-count: ${{ steps.setup.outputs.arm64-large-count }}
+      arm64-large-matrix: ${{ steps.setup.outputs.arm64-large-matrix }}
+      arm64-large-runs-on: ${{ steps.setup.outputs.arm64-large-runs-on }}
+    steps:
+      - name: Check out the config repo
+        uses: actions/checkout@v5
+      - uses: ./.github/actions/glbx-bin
+        with:
+          arch: amd64
+      - uses: ./.github/actions/glbx-ci-bin
+        with:
+          arch: amd64
+      - name: Plan the run and create its session
+        id: setup
+        run: >
+          glbx-ci-gha setup --config .github/glbx-ci.json --plan "$RUNNER_TEMP/plan.json"
+          --rdzv "${{ vars.GLBX_CI_RDZV_URL }}" --ui "${{ vars.GLBX_CI_UI_URL }}"
+      - name: Link the commit status to the frontend
+        # A status update never fails the run (e.g. a fork PR's token cannot
+        # write statuses).
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: pending
+          DESCRIPTION: Running
+          TARGET_URL: ${{ steps.setup.outputs.ui-link }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GLBX_CI_STATUS_SHA" \
+            -f context="$GLBX_CI_STATUS_CONTEXT" -f state="$STATE" -f description="$DESCRIPTION" \
+            ${TARGET_URL:+-f target_url="$TARGET_URL"} >/dev/null
+      - name: Share the plan with the scheduler
+        uses: actions/upload-artifact@v6
+        with:
+          name: glbx-ci-plan
+          path: ${{ runner.temp }}/plan.json
+          retention-days: 7
+
+  scheduler:
+    # restore-inputs gates the scheduler as well as the workers: when it fails
+    # no worker starts, and the run must end now rather than after the
+    # scheduler's no-worker grace period.
+    needs: [build-glbx, build-glbx-ci, restore-inputs, setup]
+    runs-on: ubuntu-latest
+    # The scheduler lives as long as the run; GitHub's job limit bounds it.
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    outputs:
+      result: ${{ steps.result.outputs.result }}
+    steps:
+      - name: Check out the config repo
+        uses: actions/checkout@v5
+      - uses: ./.github/actions/glbx-bin
+        with:
+          arch: amd64
+      - uses: ./.github/actions/glbx-ci-bin
+        with:
+          arch: amd64
+      - name: Reject partial reruns
+        run: glbx-ci-gha check-attempt --expected "${{ needs.setup.outputs.run-attempt }}"
+      - name: Fetch the plan
+        uses: actions/download-artifact@v7
+        with:
+          name: glbx-ci-plan
+          path: ${{ runner.temp }}/plan
+      - name: Log in to the rendezvous service
+        run: >
+          glbx-ci-gha login --url "${{ needs.setup.outputs.rdzv-url }}" --run "${{ needs.setup.outputs.run-id }}"
+          --role scheduler --env GLBX_CI_RDZV_TOKEN
+      - name: Log in to the frontend
+        # The live view is not on the critical path: without it the run still
+        # builds and reports here.
+        if: needs.setup.outputs.ui-url != ''
+        run: >
+          glbx-ci-gha login --url "${{ needs.setup.outputs.ui-url }}" --run "${{ needs.setup.outputs.run-id }}"
+          --role scheduler --env GLBX_CI_UI_TOKEN --optional
+      - name: Schedule the run
+        run: >
+          glbx-ci-scheduler --plan "$RUNNER_TEMP/plan/plan.json"
+          --rdzv "${{ needs.setup.outputs.rdzv-url }}"
+          --ui "${{ needs.setup.outputs.ui-url }}"
+          --cache "$RUNNER_TEMP/glbx-cache"
+          --result "$RUNNER_TEMP/result.json"
+          --compact-result "$RUNNER_TEMP/compact.json"
+      - name: Expose the compact result
+        id: result
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/compact.json" ]; then
+            echo "result=$(jq -c . "$RUNNER_TEMP/compact.json")" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Keep the full result
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: glbx-ci-result
+          path: ${{ runner.temp }}/result.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  # One job per runner type of .github/glbx-ci.json. A type without residual
+  # work gets count 0 and is skipped (an empty matrix is an error on GitHub).
+  workers-amd64:
+    needs: [build-glbx, build-glbx-ci, restore-inputs, setup]
+    if: needs.setup.outputs.amd64-count != '0' && needs.setup.outputs.amd64-count != ''
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      actions: read
+    uses: ./.github/workflows/glbx-ci-workers.yml
+    with:
+      runner-type: amd64
+      arch: amd64
+      runs-on: ${{ needs.setup.outputs.amd64-runs-on }}
+      matrix: ${{ needs.setup.outputs.amd64-matrix }}
+      run-id: ${{ needs.setup.outputs.run-id }}
+      run-attempt: ${{ needs.setup.outputs.run-attempt }}
+      rdzv-url: ${{ needs.setup.outputs.rdzv-url }}
+      id-seed-override: ${{ inputs.id-seed-override }}
+
+  workers-arm64:
+    needs: [build-glbx, build-glbx-ci, restore-inputs, setup]
+    if: needs.setup.outputs.arm64-count != '0' && needs.setup.outputs.arm64-count != ''
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      actions: read
+    uses: ./.github/workflows/glbx-ci-workers.yml
+    with:
+      runner-type: arm64
+      arch: arm64
+      runs-on: ${{ needs.setup.outputs.arm64-runs-on }}
+      matrix: ${{ needs.setup.outputs.arm64-matrix }}
+      run-id: ${{ needs.setup.outputs.run-id }}
+      run-attempt: ${{ needs.setup.outputs.run-attempt }}
+      rdzv-url: ${{ needs.setup.outputs.rdzv-url }}
+      id-seed-override: ${{ inputs.id-seed-override }}
+
+  workers-amd64-large:
+    needs: [build-glbx, build-glbx-ci, restore-inputs, setup]
+    if: needs.setup.outputs.amd64-large-count != '0' && needs.setup.outputs.amd64-large-count != ''
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      actions: read
+    uses: ./.github/workflows/glbx-ci-workers.yml
+    with:
+      runner-type: amd64-large
+      arch: amd64
+      label: large
+      runs-on: ${{ needs.setup.outputs.amd64-large-runs-on }}
+      matrix: ${{ needs.setup.outputs.amd64-large-matrix }}
+      run-id: ${{ needs.setup.outputs.run-id }}
+      run-attempt: ${{ needs.setup.outputs.run-attempt }}
+      rdzv-url: ${{ needs.setup.outputs.rdzv-url }}
+      id-seed-override: ${{ inputs.id-seed-override }}
+
+  workers-arm64-large:
+    needs: [build-glbx, build-glbx-ci, restore-inputs, setup]
+    if: needs.setup.outputs.arm64-large-count != '0' && needs.setup.outputs.arm64-large-count != ''
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      actions: read
+    uses: ./.github/workflows/glbx-ci-workers.yml
+    with:
+      runner-type: arm64-large
+      arch: arm64
+      label: large
+      runs-on: ${{ needs.setup.outputs.arm64-large-runs-on }}
+      matrix: ${{ needs.setup.outputs.arm64-large-matrix }}
+      run-id: ${{ needs.setup.outputs.run-id }}
+      run-attempt: ${{ needs.setup.outputs.run-attempt }}
+      rdzv-url: ${{ needs.setup.outputs.rdzv-url }}
+      id-seed-override: ${{ inputs.id-seed-override }}
+
+  report:
+    needs: [build-glbx, build-glbx-ci, restore-inputs, setup, scheduler,
+            workers-amd64, workers-arm64, workers-amd64-large, workers-arm64-large]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Fetch the result
+        if: needs.scheduler.result != 'skipped'
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: glbx-ci-result
+          path: ${{ runner.temp }}/result
+      - name: Fetch glbx-ci
+        # The report must also run when the binaries could not be built.
+        if: needs.build-glbx-ci.result == 'success'
+        uses: actions/download-artifact@v7
+        with:
+          name: glbx-ci-bin-amd64
+          path: ${{ runner.temp }}/glbx-ci-bin
+      - name: Report the build result
+        id: report
+        env:
+          GLBX_CI_NEEDS: ${{ toJSON(needs) }}
+        run: |
+          if [ ! -x "$RUNNER_TEMP/glbx-ci-bin/glbx-ci-gha" ] && [ -f "$RUNNER_TEMP/glbx-ci-bin/glbx-ci-gha" ]; then
+            chmod +x "$RUNNER_TEMP/glbx-ci-bin/glbx-ci-gha"
+          fi
+          if [ ! -f "$RUNNER_TEMP/glbx-ci-bin/glbx-ci-gha" ]; then
+            echo "::error::glbx-ci could not be built: $(jq -c 'map_values(.result)' <<<"$GLBX_CI_NEEDS")"
+            exit 1
+          fi
+          "$RUNNER_TEMP/glbx-ci-bin/glbx-ci-gha" report \
+            --result "$RUNNER_TEMP/result/result.json" \
+            --worker-jobs workers-amd64,workers-arm64,workers-amd64-large,workers-arm64-large \
+            --ui-link "${{ needs.setup.outputs.ui-link }}"
+      - name: Finalize the commit status
+        if: always()
+        # A status update never fails the run (e.g. a fork PR's token cannot
+        # write statuses).
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ steps.report.outcome == 'success' && 'success' || 'failure' }}
+          DESCRIPTION: ${{ steps.report.outcome == 'success' && 'Build succeeded' || 'Build failed' }}
+          TARGET_URL: ${{ needs.setup.outputs.ui-link }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GLBX_CI_STATUS_SHA" \
+            -f context="$GLBX_CI_STATUS_CONTEXT" -f state="$STATE" -f description="$DESCRIPTION" \
+            ${TARGET_URL:+-f target_url="$TARGET_URL"} >/dev/null

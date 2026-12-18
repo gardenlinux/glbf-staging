@@ -1,0 +1,79 @@
+From: devkontrol <dev@kontrol.dev>
+Date: Sun, 29 Nov 2026 16:10:52 -0500
+Subject: test(UEFI): use the architecture specific EFI boot path
+
+TEST-12-UEFI always installed the UKI as EFI/BOOT/BOOTX64.efi, which
+is the removable media boot path for x86_64 only. On arm64 the
+firmware looks for EFI/BOOT/BOOTAA64.EFI, finds no bootable option and
+the test fails. Pick the boot file name based on the architecture.
+
+Ubuntu ships its arm64 kernel wrapped in the stubble EFI stub, which
+carries the actual kernel in its .linux section. systemd-stub refuses
+to load stubble as the inner kernel of a UKI because it has base
+relocations. Use the kernel from the .linux section when present.
+
+Add a separate arm64 job to the daily kernel-install tests for the
+Debian and Ubuntu containers and drop the x64 suffix from the
+workflow name accordingly.
+
+Fixes: https://github.com/dracut-ng/dracut/issues/1862
+Origin: upstream, https://github.com/dracut-ng/dracut/pull/2856
+---
+ test/TEST-12-UEFI/test.sh | 23 +++++++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/test/TEST-12-UEFI/test.sh b/test/TEST-12-UEFI/test.sh
+index 213718f..21247b5 100755
+--- a/test/TEST-12-UEFI/test.sh
++++ b/test/TEST-12-UEFI/test.sh
+@@ -7,6 +7,16 @@ TEST_DESCRIPTION="UEFI boot (ukify, kernel-install)"
+ # Uncomment this to debug failures
+ #DEBUGFAIL="rd.debug rd.shell"
+ 
++# UEFI removable media boot path for the target architecture
++efi_boot_file() {
++    case "${DRACUT_ARCH:-$(uname -m)}" in
++        x86_64) echo BOOTX64.EFI ;;
++        i?86) echo BOOTIA32.EFI ;;
++        aarch64) echo BOOTAA64.EFI ;;
++        riscv64) echo BOOTRISCV64.EFI ;;
++    esac
++}
++
+ test_check() {
+     require_binaries_for_test mksquashfs
+ 
+@@ -53,6 +63,15 @@ test_setup() {
+     KVERSION=$(determine_kernel_version "$TESTDIR"/tmp-initramfs.root)
+     KIMAGE=$(determine_kernel_image "$KVERSION")
+ 
++    # Ubuntu wraps the arm64 kernel in the stubble EFI stub, which has base
++    # relocations that systemd-stub refuses to load. Use the kernel embedded
++    # in its .linux section instead.
++    if command -v objcopy &> /dev/null \
++        && objcopy -O binary --only-section=.linux "$KIMAGE" "$TESTDIR"/vmlinuz 2> /dev/null \
++        && [[ -s "$TESTDIR"/vmlinuz ]]; then
++        KIMAGE="$TESTDIR"/vmlinuz
++    fi
++
+     mksquashfs "$TESTDIR"/dracut.*/initramfs/ "$TESTDIR"/squashfs.img -quiet -no-progress
+ 
+     mkdir -p "$TESTDIR"/ESP/EFI/BOOT "$TESTDIR"/dracut.conf.d
+@@ -84,7 +103,7 @@ test_setup() {
+         mkdir -p "$BOOT_ROOT/$TOKEN/$KVERSION" "$BOOT_ROOT/loader/entries"
+         kernel-install add "$KVERSION" "$KIMAGE"
+ 
+-        mv "$TESTDIR"/EFI/Linux/*.efi "$TESTDIR"/ESP/EFI/BOOT/BOOTX64.efi
++        mv "$TESTDIR"/EFI/Linux/*.efi "$TESTDIR"/ESP/EFI/BOOT/"$(efi_boot_file)"
+ 
+         return 0
+     fi
+@@ -101,7 +120,7 @@ test_setup() {
+         --add-drivers 'squashfs' \
+         --kver "$KVERSION" \
+         --uefi \
+-        "$TESTDIR"/ESP/EFI/BOOT/BOOTX64.efi
++        "$TESTDIR"/ESP/EFI/BOOT/"$(efi_boot_file)"
+ }
+ 
+ # shellcheck disable=SC1090

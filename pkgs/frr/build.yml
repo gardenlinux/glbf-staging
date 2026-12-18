@@ -1,0 +1,21 @@
+pkg_type: debian
+# nolua/nortrlib/nopim6d drop lua5.5 + librtr/libssh (frr-rpki-rtrlib) + pim6d.
+# nodoc drops sphinx/texinfo (frr-doc). nocheck drops pytest. Only the `frr` binary
+# (daemons + vtysh) is shipped; frr-snmp/-rpki-rtrlib/-pythontools/-doc/-dev omitted.
+build_profiles: [nocheck, nodoc, pkg.frr.nolua, pkg.frr.nortrlib, pkg.frr.nopim6d]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  frr:
+    - iproute2:iproute2
+    - logrotate:logrotate
+    - libyang:libyang5
+    - json-c:libjson-c5
+    - c-ares:libcares2
+    - protobuf-c:libprotobuf-c1
+    - readline:libreadline8t64
+    - pcre2:libpcre2-8-0
+    - libcap-ng:libcap-ng0
+    - libunwind:libunwind8
+    - pam:libpam0g
+    - libxcrypt:libcrypt1
+    - glibc:libc6

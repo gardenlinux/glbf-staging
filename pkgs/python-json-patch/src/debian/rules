@@ -1,0 +1,30 @@
+#!/usr/bin/make -f
+
+UPSTREAM_GIT := https://github.com/stefankoegl/python-json-patch.git
+include /usr/share/openstack-pkg-tools/pkgos.make
+
+%:
+	dh $@ --buildsystem=pybuild --with python3
+
+override_dh_auto_clean:
+	rm -rf *.egg-info build .stestr .pybuild
+	find . -iname '*.pyc' -delete
+	for i in $$(find . -type d -iname __pycache__) ; do rm -rf $$i ; done
+
+override_dh_auto_build:
+	echo "Do nothing..."
+
+override_dh_auto_install:
+	pkgos-dh_auto_install --no-py2 --in-tmp
+
+override_dh_install:
+	dh_install
+	mv $(CURDIR)/debian/python3-jsonpatch/usr/bin/jsondiff $(CURDIR)/debian/python3-jsonpatch/usr/bin/json-patch-jsondiff
+
+override_dh_auto_test:
+	set -e ; for pyvers in $(PYTHON3S); do \
+		PYTHONPATH=$(CURDIR)/debian/tmp/usr/lib/python3/dist-packages python$$pyvers ./tests.py ; \
+	done
+
+override_dh_python3:
+	dh_python3 --shebang=/usr/bin/python3

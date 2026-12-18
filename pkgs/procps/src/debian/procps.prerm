@@ -1,0 +1,16 @@
+#!/bin/sh
+
+set -e
+
+# remove alternatives on package removal
+
+case "$1" in
+    remove)
+        [ -r /usr/bin/uptime.procps ] && update-alternatives --remove uptime /usr/bin/uptime.procps
+        [ -r /usr/bin/vmstat.procps ] && update-alternatives --remove vmstat /usr/bin/vmstat.procps
+        [ -r /usr/bin/w.procps ]      && update-alternatives --remove w      /usr/bin/w.procps
+        [ -r /usr/bin/ps.procps ]     && update-alternatives --remove ps     /bin/ps.procps
+        ;;
+esac
+
+#DEBHELPER#

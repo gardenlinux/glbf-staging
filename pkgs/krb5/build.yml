@@ -1,0 +1,9 @@
+pkg_type: debian
+# MIT krb5 client libs (sssd krb5/ad/ipa providers; samba-libs).
+build_profiles: [nocheck, nodoc]
+build_options: [nocheck, nodoc]
+runtime_depends:
+  libkrb5support0: [glibc:libc6]
+  libk5crypto3: [krb5:libkrb5support0, glibc:libc6]
+  libkrb5-3: [krb5:libkrb5support0, krb5:libk5crypto3, keyutils:libkeyutils1, e2fsprogs:libcom-err2, openssl:libssl3t64, glibc:libc6]
+  libgssapi-krb5-2: [krb5:libkrb5-3, krb5:libk5crypto3, krb5:libkrb5support0, e2fsprogs:libcom-err2, glibc:libc6]

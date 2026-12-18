@@ -1,0 +1,60 @@
+From: Julian Andres Klode <julian.klode@canonical.com>
+Date: Mon, 9 Apr 2018 10:03:42 +0200
+Subject: Patch /etc/conf.d/%p.conf to /etc/default/%p
+
+---
+ README.md                   | 4 ++--
+ networkd-dispatcher.service | 4 ++--
+ networkd-dispatcher.txt     | 2 +-
+ 3 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/README.md b/README.md
+index 8e99c3f..ccb8b09 100644
+--- a/README.md
++++ b/README.md
+@@ -84,7 +84,7 @@ Some further notes:
+ 
+ ### Systemd Service
+ 
+-There is an included systemd service file, `networkd-dispatcher.service`, which can be used to run networkd-dispatcher as a service. To specify command line options for the service, add them to a variable `networkd_dispatcher_args` in `/etc/conf.d/networkd-dispatcher.conf`. A template conf file is included.
++There is an included systemd service file, `networkd-dispatcher.service`, which can be used to run networkd-dispatcher as a service. To specify command line options for the service, add them to a variable `networkd_dispatcher_args` in `/etc/default/networkd-dispatcher`. A template conf file is included.
+ 
+ 
+ ## Installation
+@@ -113,7 +113,7 @@ Create the appropriate directory structure:
+ 
+ `$ sudo mkdir -p /etc/networkd-dispatcher/{routable,dormant,no-carrier,off,carrier,degraded,configuring,configured}.d`
+ 
+-Install networkd-dispatcher.conf to /etc/conf.d.
++Install networkd-dispatcher.conf to /etc/default as 'networkd-dispatcher'.
+ 
+ Install networkd-dispatcher.service and start it. If networkd-dispatcher was not copied to /usr/bin, then edit service file to reflect the appropriate path.
+ 
+diff --git a/networkd-dispatcher.service b/networkd-dispatcher.service
+index 4b7026f..36a42e3 100644
+--- a/networkd-dispatcher.service
++++ b/networkd-dispatcher.service
+@@ -7,8 +7,8 @@ ConditionPathExistsGlob=|/usr/lib/networkd-dispatcher/*/*
+ Type=notify
+ ExecStart=/usr/bin/networkd-dispatcher $networkd_dispatcher_args
+ 
+-# Load /etc/conf.d/networkd-dispatcher.conf
+-EnvironmentFile=-/etc/conf.d/%p.conf
++# Load /etc/default/networkd-dispatcher
++EnvironmentFile=-/etc/default/%p
+ 
+ [Install]
+ WantedBy=multi-user.target
+diff --git a/networkd-dispatcher.txt b/networkd-dispatcher.txt
+index 8c6b60c..15922d5 100644
+--- a/networkd-dispatcher.txt
++++ b/networkd-dispatcher.txt
+@@ -59,7 +59,7 @@ OPTIONS
+ CONFIGURATION FILES
+ -------------------
+ 
+-The systemd service reads '/etc/conf.d/networkd-dispatcher.conf' as an
++The systemd service reads '/etc/default/networkd-dispatcher' as an
+ environment file for additional daemon arguments.
+ 
+ The scripts to be run on network changes are in subdirectories 'routable.d/',

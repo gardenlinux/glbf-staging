@@ -1,0 +1,22 @@
+From: Reinhard Tartler <siretart@tauware.de>
+Date: Thu, 19 Mar 2026 09:15:35 -0400
+Subject: Fix format string issue
+Forwarded: not-needed
+
+---
+ integration/client/container_checkpoint_test.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/integration/client/container_checkpoint_test.go b/integration/client/container_checkpoint_test.go
+index 210eb43..0439fe7 100644
+--- a/integration/client/container_checkpoint_test.go
++++ b/integration/client/container_checkpoint_test.go
+@@ -390,7 +390,7 @@ func TestCheckpointLeaveRunning(t *testing.T) {
+ 		t.Fatal(err)
+ 	}
+ 	if status.Status != Running {
+-		t.Fatalf("expected status %q but received %q", Running, status)
++		t.Fatalf("expected status %q but received %v", Running, status)
+ 	}
+ 
+ 	if err := task.Kill(ctx, syscall.SIGKILL); err != nil {

@@ -1,0 +1,25 @@
+Author: Jeremy Sowden <jeremy@azazel.net>
+Last-Update: 2025-01-18
+Description: fix ambiguous usage error message
+ If `-6` is used without `-f`, the usage error message is "-6 used before
+ -f", which can be misconstrued as warning that both options were used but
+ in the wrong order.  Reword it.
+Bug-Debian: http://bugs.debian.org/610596
+Forwarded: https://lore.kernel.org/lvs-devel/20250115183311.3386192-3-azazel@debian.org/
+Applied-Upstream: commit:fd1836223ab54c20d67ff990d9dc059293987499
+
+---
+ ipvsadm.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+--- a/ipvsadm.c
++++ b/ipvsadm.c
+@@ -833,7 +833,7 @@
+ 				ce->svc.af = AF_INET6;
+ 				ce->svc.netmask = 128;
+ 			} else {
+-				fail(2, "-6 used before -f\n");
++				fail(2, "-6 must follow -f\n");
+ 			}
+ 			break;
+ 		case 'o':

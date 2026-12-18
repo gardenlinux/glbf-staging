@@ -1,0 +1,30 @@
+Author: Felix Lechner <felix.lechner@lease-up.com>
+Description: Test installed files (Closes: #872118).
+ The test suite seems to check the executable bit on the local build product
+ 'mdadm' but runs all programs from the system PATH. This change should test
+ the installed version.
+ .
+ I believe this change tests the installed version, but that hypothesis is not
+ supported by much else. The autopkgtest restriction isolation-machine made it
+ difficult so far to run the test suite anywhere.
+ .
+ The entire setup is untested and may require further modification in order to
+ function.
+ .
+ Incorporates a suggestion from the fdisk maintainer to specify the fdisk
+ prerequisite explicitly.
+
+diff -Naurp mdadm.orig/tests/func.sh mdadm/tests/func.sh
+--- mdadm.orig/tests/func.sh
++++ mdadm/tests/func.sh
+@@ -125,10 +125,6 @@ check_env() {
+ 		echo "test: testing can only be done as 'root'."
+ 		exit 1
+ 	}
+-	[ \! -x $mdadm ] && {
+-		echo "test: please run make everything before perform testing."
+-		exit 1
+-	}
+ 	cmds=(mdadm lsblk df udevadm losetup mkfs.ext3 fsck seq)
+ 	for cmd in ${cmds[@]}
+ 	do

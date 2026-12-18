@@ -1,0 +1,40 @@
+From: Julian Andres Klode <julian.klode@canonical.com>
+Date: Tue, 30 Dec 2025 11:45:19 -0500
+Subject: Do not use keyboxd as a default for new installs
+
+Forwarded: https://dev.gnupg.org/T7598
+
+Do not initialize a common.conf with `use-keyboxd` in it on new installs,
+keyboxd completely breaks all --keyring arguments, silently...
+---
+ README           | 3 ---
+ common/homedir.c | 2 +-
+ 2 files changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/README b/README
+index 2ab08df..7b5b183 100644
+--- a/README
++++ b/README
+@@ -141,9 +141,6 @@
+   Only public keys and X.509 certificates are managed by the keyboxd;
+   private keys are still stored as separate files.
+ 
+-  Since version 2.4.1 the keyboxd will be used by default for a fresh
+-  install; i.e. if a ~/.gnupg directory did not yet exist.
+-
+   Note that there is no automatic migration; if the use-keyboxd option
+   is enabled keys are not taken from pubring.kbx.  To migrate existing
+   keys to the keyboxd do this:
+diff --git a/common/homedir.c b/common/homedir.c
+index 9fcb90b..4ef65ef 100644
+--- a/common/homedir.c
++++ b/common/homedir.c
+@@ -168,7 +168,7 @@ w32_shgetfolderpath (HWND a, int b, HANDLE c, DWORD d)
+ static void
+ create_common_conf (const char *dname)
+ {
+-#ifdef BUILD_WITH_KEYBOXD
++#if 0
+   estream_t fp;
+   char *fcommon;
+ 

@@ -1,0 +1,20 @@
+From: Laszlo Boszormenyi (GCS) <gcs@debian.org>
+Date: Oct, 31 2026 19:08:50 +0100
+Subject: [PATCH] dynamically link to reduce size
+
+Replace full list of compiled binaries with the library name.
+
+Forwarded: no
+---
+
+--- a/main.mk
++++ b/main.mk
+@@ -1669,7 +1669,7 @@ $(libtclsqlite3.DLL): $(T.tcl.env.sh) tc
+ 	$(T.tcl.env.source); \
+ 	$(T.link.shared) -o $@ tclsqlite.o \
+ 		$$TCL_INCLUDE_SPEC $$TCL_STUB_LIB_SPEC $(LDFLAGS.libsqlite3) \
+-		$(LIBOBJ) $(libtclsqlite3.rpath-$(ENABLE_RPATH))
++		-L. -lsqlite3 $(libtclsqlite3.rpath-$(ENABLE_RPATH))
+ $(libtclsqlite3.DLL)-1: $(libtclsqlite3.DLL)
+ $(libtclsqlite3.DLL)-0 $(libtclsqlite3.DLL)-:
+ libtcl: $(libtclsqlite3.DLL)-$(HAVE_TCL)

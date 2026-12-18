@@ -1,0 +1,634 @@
+# French translation of the debianutils' man pages
+# Traduction des pages de manuel du paquet debianutils
+#
+# Copyright (C) 2004 Software in the Public Interest
+# This file is distributed under the same license as the debianutils package.
+#
+# Reprise des traduction originelles de which.1 (Laëtitia Groslong)
+#
+# Nicolas FRANÇOIS <nicolas.francois@centaliens.net>, 2004.
+# et savelog.8 (Antoine Gémis, 13 janvier 2003).
+# Bastien ROUCARIÈS <roucaries.bastien+debian@gmail.com>, 2017-2022.
+# Bastien Roucariès <rouca@debian.org>, 2022, 2024.
+msgid ""
+msgstr ""
+"Project-Id-Version: debianutils\n"
+"POT-Creation-Date: 2025-08-21 09:21+0200\n"
+"PO-Revision-Date: 2024-02-04 18:23+0000\n"
+"Last-Translator: Bastien Roucariès <rouca@debian.org>\n"
+"Language-Team: French <kde-i18n-doc@kde.org>\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Generator: Lokalize 22.12.3\n"
+
+# type: TH
+#. type: TH
+#: sensible-editor.man
+#, no-wrap
+msgid "SENSIBLE-EDITOR"
+msgstr "SENSIBLE-EDITOR"
+
+#. type: TH
+#: sensible-editor.man sensible-terminal.man
+#, no-wrap
+msgid "28 Aug 2022"
+msgstr "28 août 2022"
+
+# type: TH
+#. type: TH
+#: sensible-editor.man sensible-browser.man sensible-pager.man
+#: select-editor.man sensible-terminal.man
+#, no-wrap
+msgid "Debian"
+msgstr "Debian GNU/Linux"
+
+# type: SH
+#. type: SH
+#: sensible-editor.man sensible-browser.man sensible-pager.man
+#: select-editor.man sensible-terminal.man
+#, no-wrap
+msgid "NAME"
+msgstr "NOM"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "sensible-editor - launch sensibly chosen text editor"
+msgstr "sensible-editor - lance un éditeur choisie de manière sensible"
+
+# type: SH
+#. type: SH
+#: sensible-editor.man sensible-browser.man sensible-pager.man
+#: select-editor.man sensible-terminal.man
+#, no-wrap
+msgid "SYNOPSIS"
+msgstr "SYNOPSIS"
+
+# type: Plain text
+#. type: Plain text
+#: sensible-editor.man
+#, fuzzy
+#| msgid "B<sensible-editor> [OPTIONS...]"
+msgid "B<sensible-editor> [I<OPTIONS>...]"
+msgstr "B<sensible-editor> [OPTIONS...]"
+
+# type: SH
+#. type: SH
+#: sensible-editor.man sensible-browser.man sensible-pager.man
+#: select-editor.man sensible-terminal.man
+#, no-wrap
+msgid "DESCRIPTION"
+msgstr "DESCRIPTION"
+
+# type: Plain text
+#. type: Plain text
+#: sensible-editor.man
+msgid ""
+"B<sensible-editor> makes sensible decisions on which editor to call.  "
+"Programs in Debian can invoke this script to get a good default editor."
+msgstr ""
+"B<sensible-editor> prend des décisions sensées sur le choix de l'éditeur "
+"qu'il faut appeler. Les programmes de la distribution Debian peuvent "
+"utiliser ce scripts comme leur éditeur par défaut"
+
+#. type: Plain text
+#: sensible-editor.man
+#, fuzzy
+#| msgid ""
+#| "B<sensible-editor> looks for an appropriate choice of editor in a series "
+#| "of places, and uses the first candidate that works.  It starts by "
+#| "checking environment variables, followed by a variable defined via "
+#| "B<select-editor,> then tries the default editor command defined by the "
+#| "alternatives system, with a series of hard-coded command names as "
+#| "fallbacks."
+msgid ""
+"B<sensible-editor> looks for an appropriate choice of editor in a series of "
+"places, and uses the first candidate that works.  It starts by checking "
+"environment variables, followed by a variable defined via B<select-editor>, "
+"then tries the default editor command defined by the alternatives system, "
+"with a series of hard-coded command names as fallbacks."
+msgstr ""
+"B<sensible-editor> détermine un éditeur approprié en parcourant une liste "
+"d'éditeur et utilise le premier candidat de la liste qui fonctionne. Il "
+"commence par regarder dans des variables d'environnement, puis une variable "
+"définie par la commande B<select-editor>, puis essaye l'éditeur par défaut "
+"définie par l'alternative système, puis une serie de commande codée en dur "
+"comme liste de secours."
+
+#. type: Plain text
+#: sensible-editor.man
+msgid ""
+"Variables will be skipped if unset or null, but may include extra whitespace-"
+"separated parameters such as a B<--verbose> flag.  Once B<sensible-editor> "
+"has a candidate commandline, it will try to run it (passing on the arguments "
+"it was given as the files to be edited).  If this fails because the command "
+"couldn't be executed (exit code 126)  or was not found (exit code 127), it "
+"tries the next candidate."
+msgstr ""
+"Les variables ne sont pas utilisé, si elles sont déactivée ou vide, mais "
+"elle peuvent inclure des paramètres supplémentaires séparés par des espace "
+"comme des drapeaux B<--verbose>. Une fois que le script B<sensible-editor> "
+"récupère une ligne de commande candidate, il la lancera (passant ses propres "
+"arguments comme fichier à éditer). Si ce lancement échoue à cause d'une "
+"commande qui ne peut être exécuté (code de sortie 126) ou non trouvée (code "
+"de sortie 127), le script passera au candidat suivant."
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "The specific candidates B<sensible-editor> tries, in order, are:"
+msgstr ""
+"Les candidats spécifiques que sensible-editor essaye, sont dans l'ordre:"
+
+#. type: IP
+#: sensible-editor.man
+#, no-wrap
+msgid "\\(bu"
+msgstr "\\(bu"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "B<$VISUAL> \\(en see B<environ>(7)"
+msgstr "B<$VISUAL> \\(voir B<environ>(7)"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "B<$EDITOR> \\(en see B<environ>(7)"
+msgstr "B<$EDITOR> \\(voir B<environ>(7)"
+
+# type: TH
+#. type: Plain text
+#: sensible-editor.man
+msgid "B<$SENSIBLE_EDITOR>"
+msgstr "B<$SENSIBLE-EDITOR>"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "B<$SELECTED_EDITOR> \\(en see B<select-editor>(1)"
+msgstr "B<$SELECTED_EDITOR> \\(voir B<select-editor>(1)"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "B<editor> \\(en see B<editor>(1), B<update-alternatives>(1)"
+msgstr "B<editor> \\(voir B<editor>(1), B<update-alternatives>(1)"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "B<nano>(1)"
+msgstr "B<nano>(1)"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "B<nano-tiny>(1)"
+msgstr "B<nano-tiny>(1)"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid "B<vi>(1)"
+msgstr "B<vi>(1)"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid ""
+"If all of these fail, B<sensible-editor> errors out.  This system is "
+"designed to make it easy for individual users to set a personal and/or "
+"temporary default, overriding the system-wide defaults."
+msgstr ""
+"Si tous échoue,  sensible-editor affiche une erreur.  Ce script est destiné "
+"à facilement permettre pour un utilisateur individuel de positionner une "
+"préférence personnelle/ou temporaire comme défaut, surchargeant le défaut du "
+"système."
+
+# type: SH
+#. type: SH
+#: sensible-editor.man sensible-browser.man sensible-pager.man
+#: select-editor.man
+#, no-wrap
+msgid "SEE ALSO"
+msgstr "VOIR AUSSI"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid ""
+"B<sensible-browser>(1), B<sensible-pager>(1), B<select-editor>(1), "
+"B<environ>(7), B<editor>(1), B<\\%update-alternatives>(1)"
+msgstr ""
+"B<sensible-browser(1),> B<sensible-pager(1),> B<select-editor(1),> "
+"B<environ(7),> B<editor(1),> B<\\%update-alternatives(1)>"
+
+#. type: SH
+#: sensible-editor.man
+#, no-wrap
+msgid "CONFORMING TO"
+msgstr "CONFORMITÉ"
+
+#. type: Plain text
+#: sensible-editor.man
+msgid ""
+"The behavior of B<sensible-utils> under a Debian system is documented in "
+"section 11.4 of Debian-Policy, available under /usr/share/doc/debian-policy "
+"if debian-policy is installed, or online at https://www.debian.org/doc/"
+"debian-policy/"
+msgstr ""
+"La documentation du comportement du paquet sensible-utils pour un système "
+"debian est disponible au titre 11.4 du manuel de la politique debian qui est "
+"usuellement installé sous /usr/share/doc/debian-policy (il convient "
+"d'installer le paquet debian-policy)"
+
+# type: TH
+#. type: TH
+#: sensible-browser.man
+#, no-wrap
+msgid "SENSIBLE-BROWSER"
+msgstr "SENSIBLE-BROWSER"
+
+#. type: TH
+#: sensible-browser.man sensible-pager.man
+#, no-wrap
+msgid "12 Jan 2020"
+msgstr "12 Janvier 2020"
+
+#. type: Plain text
+#: sensible-browser.man
+msgid "sensible-browser - sensible web browsing"
+msgstr "sensible-browser - navigateur web pratique"
+
+# type: Plain text
+#. type: Plain text
+#: sensible-browser.man
+msgid "B<sensible-browser> url"
+msgstr "B<sensible-browser> url"
+
+# type: Plain text
+#. type: Plain text
+#: sensible-browser.man
+msgid ""
+"B<sensible-browser> makes sensible decisions on which web browser to call.  "
+"Programs in Debian can use this script as their default web browser or "
+"emulate their behavior."
+msgstr ""
+"B<sensible-browser> prend des décisions sensées sur le choix du navigateur "
+"qu'il faut appeler. Les programmes de la distribution Debian peuvent "
+"utiliser ce scripts comme leur navigateur web par défaut"
+
+#. type: Plain text
+#: sensible-browser.man
+msgid ""
+"B<BROWSER> environment variable could be set, and will be used if set.  Any "
+"string acceptable as a command_string operand to the B<sh -c> command shall "
+"be valid (this is the same behavior of the B<EDITOR> variable as documented "
+"in B<\\%environ>(7))."
+msgstr ""
+"La variable d'environnement B<BROWSER> peut être positionnée et sera utilisé "
+"si positionnée. Toute chaîne de caractère acceptable comme chaîne de "
+"commande pour la commande B<sh -c> est valide (ce qui est le même "
+"comportement que la variable B<EDITOR> comme documenté dans B<\\"
+"%environ>(7))."
+
+#. type: Plain text
+#: sensible-browser.man
+msgid "B<environ>(7)"
+msgstr "B<environ>(7)"
+
+#. type: SH
+#: sensible-browser.man sensible-pager.man sensible-terminal.man
+#, no-wrap
+msgid "STANDARD"
+msgstr "STANDARD"
+
+#. type: Plain text
+#: sensible-browser.man
+msgid ""
+"Documentation of behavior of sensible-utils under a debian system is "
+"available under section 11.4 of debian-policy usually installed under /usr/"
+"share/doc/debian-policy (you might need to install debian-policy)"
+msgstr ""
+"La documentation du comportement du paquet sensible-utils pour un système "
+"debian est disponible au titre 11.4 du manuel de la politique debian qui est "
+"usuellement installé sous /usr/share/doc/debian-policy (il convient "
+"d'installer le paquet debian-policy)"
+
+# type: TH
+#. type: TH
+#: sensible-pager.man
+#, no-wrap
+msgid "SENSIBLE-PAGER"
+msgstr "SENSIBLE-PAGER"
+
+#. type: Plain text
+#: sensible-pager.man
+msgid "sensible-pager - sensible paging"
+msgstr "sensible-editor - outil de mise en page (« pageur ») pratique"
+
+# type: Plain text
+#. type: Plain text
+#: sensible-pager.man
+#, fuzzy
+#| msgid "B<sensible-pager> [OPTIONS...]"
+msgid "B<sensible-pager> [I<OPTIONS>...]"
+msgstr "B<sensible-pager> [OPTIONS...]"
+
+# type: Plain text
+#. type: Plain text
+#: sensible-pager.man
+msgid ""
+"B<sensible-pager> makes sensible decisions on which pager to call.  Programs "
+"in Debian can use this script as their default pager, or emulate their "
+"behavior."
+msgstr ""
+"B<sensible-page> prend des décisions sensées sur le choix de l'outil de mise "
+"en page (« pageur ») qu'il faut appeler. Les programmes de la distribution "
+"Debian peuvent utiliser ce scripts comme leur outil de mise en page par "
+"défaut"
+
+#. type: Plain text
+#: sensible-pager.man
+msgid "Documentation of the B<PAGER> variable in B<environ>(7)"
+msgstr ""
+"Documentation de la variable d'environnement B<PAGER> dans B<environ>(7)"
+
+#. type: Plain text
+#: sensible-pager.man
+msgid ""
+"Documentation of behavior of B<sensible-utils> under a debian system is "
+"available under section 11.4 of debian-policy usually installed under /usr/"
+"share/doc/debian-policy (you might need to install debian-policy)"
+msgstr ""
+"La documentation du comportement du paquet B<sensible-utils> pour un système "
+"debian est disponible au titre 11.4 du manuel de la politique debian qui est "
+"usuellement installé sous /usr/share/doc/debian-policy (il convient "
+"d'installer le paquet debian-policy)"
+
+# type: TH
+#. type: TH
+#: select-editor.man
+#, no-wrap
+msgid "SELECT-EDITOR"
+msgstr "SELECT-EDITOR"
+
+#. type: TH
+#: select-editor.man
+#, no-wrap
+msgid "21 May 2008"
+msgstr "21 Mai 2008"
+
+#. type: Plain text
+#: select-editor.man
+msgid ""
+"select-editor - select your default sensible-editor from all installed "
+"editors"
+msgstr ""
+"select-editor - selectionne votre editeur sensible-editor à partir de la "
+"liste de tous les éditeurs installés"
+
+#. type: Plain text
+#: select-editor.man
+msgid "B<select-editor>"
+msgstr "B<select-editor>"
+
+#. type: Plain text
+#: select-editor.man
+msgid ""
+"B<select-editor> provides a coherent mechanism for selecting and storing a "
+"preferred sensible-editor on a per-user basis.  It lists the available "
+"editors on a system and interactively prompts the user to select one.  The "
+"results are stored as B<SELECTED_EDITOR> variable in \\%"
+"\\s+3~\\s-3/.selected_editor, which is sourced and used by B<sensible-"
+"editor>(1)  command.  \\%SELECTED_EDITOR variable is overridden by the "
+"B<VISUAL> and B<EDITOR> environment variables."
+msgstr ""
+"B<select-editor> fournie un mécanisme cohérent pour sélectionner et stocker "
+"un B<sensible-editor> préféré par utilisateur.  Il liste les editeurs "
+"disponibles sur le système et interactivement demande à un utilisateur d'en "
+"selectionner un.  Le resultat est stocké sous la variable B<SELECTED_EDITOR> "
+"dans le fichier \\%"
+"\\s+3~\\s-3/.selected_editor, qui est lu comme "
+"source et utilise par la commande B<sensible-editor>(1).  La variable \\"
+"%SELECTED_EDITOR est écrasée par les variables d'environement B<VISUAL> and "
+"B<EDITOR>."
+
+#. type: SH
+#: select-editor.man
+#, no-wrap
+msgid "AUTHOR"
+msgstr "AUTEUR"
+
+#. type: Plain text
+#: select-editor.man
+msgid ""
+"B<select-editor> was written by Dustin Kirkland "
+"E<lt>kirkland@canonical.comE<gt>."
+msgstr ""
+"B<select-editor> a été écrit by Dustin Kirkland "
+"E<lt>kirkland@canonical.comE<gt>."
+
+# type: Plain text
+#. type: Plain text
+#: select-editor.man
+msgid "B<sensible-editor>(1)"
+msgstr "B<sensible-editor>(1)"
+
+# type: TH
+#. type: TH
+#: sensible-terminal.man
+#, no-wrap
+msgid "SENSIBLE-TERMINAL"
+msgstr "SENSIBLE-TERMINAL"
+
+#. type: Plain text
+#: sensible-terminal.man
+msgid "sensible-terminal - sensible terminal emulator"
+msgstr ""
+"sensible-terminal - lance un émulateur de terminal choisie de manière "
+"sensible."
+
+# B<sensible-terminal-emulator> [-T title] [--wait] [-e cmd...]
+#. type: Plain text
+#: sensible-terminal.man
+msgid "B<sensible-terminal> [-TI<title]>[--wait]I<[-e>cmd...]"
+msgstr "B<sensible-terminal> [-TI<title]>[--wait]I<[-e> cmd...]"
+
+#. type: Plain text
+#: sensible-terminal.man
+msgid ""
+"B<sensible-terminal-emulator> makes sensible decisions on which terminal "
+"emulator to call.  Programs in Debian can use this script as their default "
+"terminal emulator or emulate their behavior.  B<TERMINAL_EMULATOR> "
+"environment variable could be set, and will be used if set.  Any string "
+"acceptable as a command_string operand to the B<sh -c> command shall be "
+"valid."
+msgstr ""
+"B<sensible-terminal-emulator> prend des décisions sensées sur le choix du "
+"terminal qu'il faut appeler. Les programmes de la distribution Debian "
+"peuvent utiliser ce scripts comme leur émulateur de terminal par défaut ou "
+"émuler ce comportement.  La variable d'environement B<TERMINAL_EMULATOR> "
+"peut être positionné, et sera utilisé si positioné. Toute chaine acceptable "
+"comme opérateur de la commande B<sh -c> est valide comme commande"
+
+#. type: Plain text
+#: sensible-terminal.man
+msgid ""
+"Documentation of behavior of B<sensible-utils> under a debian system is "
+"available under sections 11.4-11.8 of debian-policy usually installed under /"
+"usr/share/doc/debian-policy (you might need to install debian-policy)"
+msgstr ""
+"La documentation du comportement du paquet B<sensible-utils> pour un système "
+"debian est disponible au titre 11.4-11.8 du manuel de la politique debian "
+"qui est usuellement installé sous /usr/share/doc/debian-policy (il convient "
+"d'installer le paquet debian-policy)"
+
+#, no-wrap
+#~ msgid "BUGS"
+#~ msgstr "BOGUES"
+
+#~ msgid ""
+#~ "This command takes precautions against launching itself in an infinite "
+#~ "loop if a user sets B<\\%EDITOR=sensible-editor> but indirect loops are "
+#~ "still possible."
+#~ msgstr ""
+#~ "Cette commande est protégé afin d'éviter de se lancer elle-même dans une "
+#~ "boucle infinie quand l'utilisateur positionne B<\\\\%EDITOR=sensible-"
+#~ "editor>, cependant des boucles indirectes sont encore possibles."
+
+#~ msgid "BROWSER environment variable could be set, and will be used if set."
+#~ msgstr ""
+#~ "La varible d'environement BROWSER peut être positionnée, et sera utilisée "
+#~ "si elle est positionnée."
+
+#, no-wrap
+#~ msgid "14 Nov 2018"
+#~ msgstr "14 novembre 2018"
+
+#~ msgid ""
+#~ "B<sensible-editor> looks for an editor in various places in the following "
+#~ "order:"
+#~ msgstr ""
+#~ "B<sensible-editor> recherche un éditeur à plusieurs endroit dans l'ordre "
+#~ "suivant:"
+
+#, no-wrap
+#~ msgid "\\n[step]"
+#~ msgstr "\\n[step]"
+
+#~ msgid ""
+#~ "if the B<VISUAL> environment variable exists, execute B<$VISUAL "
+#~ "[OPTIONS...];> if this fails, it continues to the next step"
+#~ msgstr ""
+#~ "si la variable d'environement B<VISUAL> existe, exécute B<VISUAL "
+#~ "[OPTIONS...]>; si cela échoue, continue vers l'étape suivante"
+
+#, no-wrap
+#~ msgid "\\n+[step]"
+#~ msgstr "\\n+[step]"
+
+#~ msgid ""
+#~ "if the B<EDITOR> environment variable exists, execute B<$EDITOR "
+#~ "[OPTIONS...];> if this fails, it continues to the next step"
+#~ msgstr ""
+#~ "si la variable d'environement B<EDITOR> existe, exécute B<EDITOR "
+#~ "[OPTIONS...]>; si cela échoue, continue vers l'étape suivante"
+
+#~ msgid ""
+#~ "if the B<SENSIBLE_EDITOR> environment variable exists, execute "
+#~ "B<$SENSIBLE_EDITOR [OPTIONS...];> if this fails, it continues to next step"
+#~ msgstr ""
+#~ "si la variable d'environement B<SENSIBLE_EDITOR> existe, exécute "
+#~ "B<SENSIBLE_EDITOR [OPTIONS...]>; si cela échoue, continue vers l'étape "
+#~ "suivante"
+
+#~ msgid ""
+#~ "source the contents of file I<~/.selected_editor> and, if the "
+#~ "B<SELECTED_EDITOR> environment variable exists, execute "
+#~ "B<$SELECTED_EDITOR [OPTIONS...];> if this fails, it continues to the next "
+#~ "step"
+#~ msgstr ""
+#~ "lit en tant que fichier source, le ficher I<~/.selected_editor> et, si la "
+#~ "variable d'environement B<SELECTED_EDITOR> existe, exécute "
+#~ "B<SELECTED_EDITOR [OPTIONS...]>; si cela échoue, continue vers l'étape "
+#~ "suivante"
+
+#~ msgid ""
+#~ "run the B<editor [OPTIONS...]> command; if this fails, it continues to "
+#~ "the next step command"
+#~ msgstr ""
+#~ "Exécute la commande B<editor [OPTIONS...]>; si cela échoue, continue vers "
+#~ "l'étape suivante"
+
+#~ msgid ""
+#~ "run the B<nano [OPTIONS...]> command; if this fails, it continues to the "
+#~ "next step"
+#~ msgstr ""
+#~ "Exécute la commande B<nano [OPTIONS...]>; si cela échoue, continue vers "
+#~ "l'étape suivante"
+
+#~ msgid ""
+#~ "run the B<nano-tiny [OPTIONS...]> command; if this fails, it continues to "
+#~ "the next step"
+#~ msgstr ""
+#~ "Exécute la commande B<nano-tiny [OPTIONS...]>; si cela échoue, continue "
+#~ "vers l'étape suivante"
+
+#~ msgid ""
+#~ "finally run the B<vi [OPTIONS...]> command; if this fails, it errors out."
+#~ msgstr ""
+#~ "Exécute la commande B<vi [OPTIONS...]>; si cela échoue, continue vers "
+#~ "l'étape suivante\""
+
+#, no-wrap
+#~ msgid "NOTES"
+#~ msgstr "NOTES"
+
+#~ msgid ""
+#~ "When B<sensible-editor> runs a command, variable substitutions are "
+#~ "unquoted, but the script's arguments are passed on as individually double-"
+#~ "quoted strings, as specified by B<environ>(7).  Technically, B<sensible-"
+#~ "editor> script executes I<sh\\ -c \"$CMD \\\\\"\\\\$@\\\\\"\" \"CMD\" "
+#~ "\"$@\"> where any string acceptable as a command-string operand to the "
+#~ "I<sh\\ -c> command is valid as I<$CMD.> The subshell I<$0> variable will "
+#~ "contain the name of the variable used, whether that's B<VISUAL,> "
+#~ "B<EDITOR,> or B<SENSIBLE_EDITOR.>"
+#~ msgstr ""
+#~ "Quand B<sensible-editor> exécute une commande, les substitutions de "
+#~ "variables ne sont pas protégé par des guillemets, mais les arguments du "
+#~ "script sont passés indivuellement comme des chaines protégés par "
+#~ "guillemets, comme spécifié par B<environ(7)>. Techniquement,  le script "
+#~ "B<sensible-editor> exécutes Ioù toute chaine acceptable comme opérateur "
+#~ "de la commande I<sh\\\\ -c> est valide comme I<$CMD.> Le sous shell "
+#~ "contiendra comme variable I<$0> le nom de l'éditeur utilisé, soit "
+#~ "B<VISUAL,> B<EDITOR,> ou B<SENSIBLE_EDITOR.>"
+
+#~ msgid ""
+#~ "An exit status of 126 (command is found but is not executable) or 127 "
+#~ "(given command is not found within your B<$PATH)> are considered as "
+#~ "indicating the failure of a command, for the purposes of sensible-editor."
+#~ msgstr ""
+#~ "Une valeur de sortie de commande de 126 (commande non trouvée ou non "
+#~ "exécutable) ou 127 (la commande n'est pas trouvé dans B<$PATH)> sont "
+#~ "considéré comme des échec de commande en ce qui conscerne le script "
+#~ "sensible-editor."
+
+#~ msgid ""
+#~ "B<environ>(7)  for documentation of the B<EDITOR,> B<VISUAL> variables"
+#~ msgstr "B<environ>(7) pour la documentation des variables EDITOR et VISUAL"
+
+#~ msgid "B<select-editor>(1)  for changing a user's default editor."
+#~ msgstr ""
+#~ "B<select-editor>(1) pour changer l'éditeur par défaut d'un utilisateur"
+
+#~ msgid "B<editor>(1)  for default system wide editor."
+#~ msgstr "B<editor>(1) pour l'éditeur du système par défauts"
+
+#~ msgid "run B<editor [OPTIONS]> command"
+#~ msgstr "exécute la commande B<editor [OPTIONS]>"
+
+#~ msgid "finally run B<nano-tiny [OPTIONS]> command"
+#~ msgstr "enfin exécute la commande B<nano-tiny [OPTIONS]>"
+
+# type: Plain text
+#~ msgid ""
+#~ "sensible-editor, sensible-pager, sensible-browser - sensible editing, "
+#~ "paging, and web browsing"
+#~ msgstr ""
+#~ "sensible-editor, sensible-pager, sensible-browser - outils pratiques "
+#~ "d'édition, de mise en page et de navigation sur le web"

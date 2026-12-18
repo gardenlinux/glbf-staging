@@ -1,0 +1,8 @@
+pkg_type: debian
+# nopython drops python3-seccomp (cython/python build-deps); we ship only the
+# libseccomp2 runtime lib (needed by runc's seccomp sandbox).
+build_profiles: [nocheck, nodoc, nopython]
+build_options: [nocheck, nodoc, nopython]
+runtime_depends:
+  libseccomp2:
+    - glibc:libc6
