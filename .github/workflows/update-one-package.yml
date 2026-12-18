@@ -42,6 +42,10 @@ jobs:
       AUTO_MERGE: ${{ inputs.auto-merge }}
       COOKIE: ${{ inputs.cookie }}
     steps:
+      # glbx resolve-conflicts regenerates debian/control in the glbx sandbox,
+      # which needs unprivileged user namespaces with capabilities.
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Mint a GitHub App installation token
         id: app-token
         uses: actions/create-github-app-token@v3
