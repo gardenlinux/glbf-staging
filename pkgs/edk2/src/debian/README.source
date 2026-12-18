@@ -9,9 +9,9 @@ We need to customize our orig.tar.xz for a couple reasons:
    are consumed by our build to minimize false positives in security scans.
    This was requested by the Ubuntu security team during the initial MIR.
 
-Note: The "upstream/master" branch referenced here is a local branch that I use to track the upstream master branch. It is not pushed to salsa.
+Note: The "local/tianocore/master" branch referenced here is a local branch that I use to track the upstream master branch. It is not pushed to salsa.
 
-  * `git checkout upstream/master`
+  * `git checkout local/tianocore/master`
   * `git reset --hard edk2-stable<newver>`
 
 Check to see if upstream has added any new git submodules. If they have, we may need to add them to the list of submodules we vendor in `debian/rules`. I usually try a build without adding new submodules to see if any of our variants require them, then go back and add them if they do.
@@ -32,12 +32,11 @@ This will run scripts to remove known binaries and look new ones. `debian/remove
 
 ## Merge the new upstream release
 
-Checkout the `debian/latest` branch and apply any changes you made to the `debian` directory:
+Checkout the `debian/latest` branch and stash the changes you made to the `debian` directory:
 
 ```bash
 rm -rf /tmp/debian && mv debian /tmp
 git checkout debian/latest
-rm -rf debian && mv /tmp/debian debian
 ```
 
 Import the new upstream tarball:
@@ -46,7 +45,7 @@ Import the new upstream tarball:
 gbp import-orig \
   --merge-mode replace \
   --merge --pristine-tar \
-  --upstream-branch=upstream/master \
+  --upstream-branch=local/tianocore/master \
   --debian-branch=upstream/latest \
   --upstream-vcs-tag=edk2-stable<newver> \
   ../edk2_<new.ver>+ds.orig.tar.xz
@@ -69,6 +68,12 @@ Commit the merge:
 
 ```bash
 git merge --continue
+```
+
+Restore the changes you stashed to the debian directory:
+
+```bash
+rm -rf debian && mv /tmp/debian debian
 ```
 
 Apply patches one-by-one so we can see if any of them need refreshing:
