@@ -1,0 +1,52 @@
+From: Nis Martensen <nis.martensen@web.de>
+Date: Fri, 5 Feb 2016 22:55:17 +0100
+Subject: feat: create fsck flag files in non-systemd mode
+
+When / and /usr are successfully checked in the initramfs, indicate
+this in flag files. The main init system can then skip the fsck for
+these file systems.
+
+This is not needed in systemd mode, since systemd will preserve its
+knowledge about fsck status when switching to the main system.
+
+Bug-Debian: https://bugs.debian.org/813847
+Origin: upstream, https://github.com/dracut-ng/dracut/pull/2815
+---
+ modules.d/74rootfs-block/mount-root.sh | 4 +++-
+ modules.d/77usrmount/mount-usr.sh      | 1 +
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/modules.d/74rootfs-block/mount-root.sh b/modules.d/74rootfs-block/mount-root.sh
+index eaf143b..7168bdf 100755
+--- a/modules.d/74rootfs-block/mount-root.sh
++++ b/modules.d/74rootfs-block/mount-root.sh
+@@ -4,7 +4,7 @@ command -v getarg > /dev/null || . /lib/dracut-lib.sh
+ command -v det_fs > /dev/null || . /lib/fs-lib.sh
+ 
+ mount_root() {
+-    local _rflags_ro
++    local _ret _rflags_ro
+     # sanity - determine/fix fstype
+     rootfs=$(det_fs "${root#block:}" "$fstype")
+ 
+@@ -74,6 +74,8 @@ mount_root() {
+         && ! getargbool 0 rd.skipfsck; then
+         umount "$NEWROOT"
+         fsck_single "${root#block:}" "$rootfs" "$rflags" "$fsckoptions"
++        _ret=$?
++        [ $_ret -eq 0 ] && : > /run/initramfs/fsck-root
+     fi
+ 
+     echo "${root#block:} $NEWROOT $rootfs ${rflags:-defaults} 0 ${rootfsck:-0}" >> /etc/fstab
+diff --git a/modules.d/77usrmount/mount-usr.sh b/modules.d/77usrmount/mount-usr.sh
+index 883b0741..657b371 100755
+--- a/modules.d/77usrmount/mount-usr.sh
++++ b/modules.d/77usrmount/mount-usr.sh
+@@ -74,6 +74,7 @@ mount_usr() {
+                 fsck_usr "$_dev" "$_fs" "$_opts"
+                 _fsck_ret=$?
+                 [ $_fsck_ret -ne 255 ] && echo $_fsck_ret > /run/initramfs/usr-fsck
++                [ $_fsck_ret -eq 0 ] && : > /run/initramfs/fsck-usr
+             fi
+         fi
+ 

@@ -1,0 +1,59 @@
+From: devkontrol <dev@kontrol.dev>
+Date: Sat, 12 Dec 2026 13:25:08 -0500
+Subject: fix(i18n): require all kbd data subdirectories
+
+The loop that searches for the kbd data directory is meant to accept
+a directory only if it contains all of consolefonts, consoletrans,
+keymaps and unimaps. But the inner loop only reports the result of
+checking the last subdirectory, so a directory with just unimaps is
+accepted.
+
+On Ubuntu, hxtools ships some files in /usr/share/kbd/consolefonts,
+/usr/share/kbd/keymaps and /usr/share/kbd/unimaps, but there is no
+/usr/share/kbd/consoletrans. /usr/share/kbd is wrongly picked as kbd
+data directory and installing the default font fails:
+
+```
+dracut-install: ERROR: installing '/usr/share/kbd/consolefonts/eurlatgr.*'
+```
+
+Check every subdirectory in a helper function and only accept a
+directory that has all of them.
+
+Bug-Ubuntu: https://launchpad.net/bugs/2152146
+Fixes: https://github.com/dracut-ng/dracut/issues/2930
+Origin: upstream, https://github.com/dracut-ng/dracut/pull/2933
+---
+ modules.d/20i18n/module-setup.sh | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+diff --git a/modules.d/20i18n/module-setup.sh b/modules.d/20i18n/module-setup.sh
+index ec49adb..a106d08 100755
+--- a/modules.d/20i18n/module-setup.sh
++++ b/modules.d/20i18n/module-setup.sh
+@@ -323,14 +323,19 @@ install() {
+         return 0
+     }
+ 
++    # check that the given directory contains all kbd data subdirectories
++    is_kbddir() {
++        local dir
++
++        for dir in "${KBDSUBDIRS[@]}"; do
++            [[ -d "${dracutsysrootdir-}$1/${dir}" ]] || return 1
++        done
++        return 0
++    }
++
+     checks() {
+         for kbddir in ${kbddir} /usr/lib/kbd /lib/kbd /usr/share /usr/share/kbd; do
+-            if [[ -d "${dracutsysrootdir-}${kbddir}" ]]; then
+-                for dir in "${KBDSUBDIRS[@]}"; do
+-                    [[ -d "${dracutsysrootdir-}${kbddir}/${dir}" ]] && continue
+-                    false
+-                done && break
+-            fi
++            is_kbddir "${kbddir}" && break
+             kbddir=''
+         done
+ 

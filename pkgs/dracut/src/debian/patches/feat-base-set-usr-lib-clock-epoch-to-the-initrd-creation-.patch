@@ -1,0 +1,74 @@
+From: devkontrol <dev@kontrol.dev>
+Date: Sun, 6 Dec 2026 20:38:54 -0500
+Subject: feat(base): set /usr/lib/clock-epoch to the initrd creation time
+
+Systems without a battery-backed RTC (e.g. Raspberry Pi) boot with the
+clock set to systemd's build time. Files created later during the image
+build then appear to be in the future, which breaks timestamp based
+caches like the console-setup keymap cache.
+
+systemd sets the system clock to at least the modification time of
+/usr/lib/clock-epoch. Create this file in the initrd so that the clock
+starts at the initrd creation time (or SOURCE_DATE_EPOCH for
+reproducible builds). For non-systemd initrds, let init.sh apply the
+same logic. The chrony module depends on systemd, so chronyd starts
+with the clock already set to the epoch.
+
+Fixes https://github.com/dracut-ng/dracut/issues/2878
+Bug-Ubuntu: https://launchpad.net/bugs/2170178
+Origin: upstream, https://github.com/dracut-ng/dracut/pull/2909
+---
+ modules.d/80base/init.sh         | 11 +++++++++++
+ modules.d/80base/module-setup.sh | 10 ++++++++++
+ 2 files changed, 21 insertions(+)
+
+diff --git a/modules.d/80base/init.sh b/modules.d/80base/init.sh
+index 3664814..c9cb9f3 100755
+--- a/modules.d/80base/init.sh
++++ b/modules.d/80base/init.sh
+@@ -107,6 +107,17 @@ fi
+ [ -f /usr/lib/initrd-release ] && . /usr/lib/initrd-release
+ [ -n "$VERSION_ID" ] && info "$NAME-$VERSION_ID"
+ 
++# Do the same as systemd: do not let the system clock be older than the
++# modification time of /usr/lib/clock-epoch (the initrd creation time).
++if [ -f /usr/lib/clock-epoch ] && command -v date > /dev/null; then
++    clock_epoch=$(date -r /usr/lib/clock-epoch +%s 2> /dev/null)
++    if [ -n "$clock_epoch" ] && [ "$(date +%s)" -lt "$clock_epoch" ]; then
++        info "System clock is older than /usr/lib/clock-epoch, setting it to @$clock_epoch"
++        date -s "@$clock_epoch" > /dev/null
++    fi
++    unset clock_epoch
++fi
++
+ source_conf /etc/conf.d
+ 
+ if getarg "rd.cmdline=ask"; then
+diff --git a/modules.d/80base/module-setup.sh b/modules.d/80base/module-setup.sh
+index 836eb6b..7899bb0 100755
+--- a/modules.d/80base/module-setup.sh
++++ b/modules.d/80base/module-setup.sh
+@@ -98,6 +98,8 @@ install() {
+ 
+     if ! dracut_module_included "systemd"; then
+         inst_multiple switch_root || dfatal "Failed to install switch_root"
++        # used by init.sh to apply /usr/lib/clock-epoch
++        inst_multiple -o date
+         inst_script "$moddir/init.sh" "/init"
+         inst_hook cmdline 01 "$moddir/parse-kernel.sh"
+         inst_hook cmdline 10 "$moddir/parse-root-opts.sh"
+@@ -117,6 +119,14 @@ install() {
+ 
+     echo "dracut-$DRACUT_VERSION" > "$initdir/lib/dracut/dracut-$DRACUT_VERSION"
+ 
++    # The modification time of /usr/lib/clock-epoch is the earliest time the
++    # system clock is set to during boot. systemd reads it natively, init.sh
++    # reads it for non-systemd initrds. Use the initrd creation time (or
++    # SOURCE_DATE_EPOCH for reproducible builds) to avoid booting with a clock
++    # that is older than the initrd on systems without a working RTC.
++    mkdir -p "${initdir}/usr/lib"
++    touch "${initdir}/usr/lib/clock-epoch"
++
+     ## save host_devs which we need bring up
+     if [[ $hostonly_cmdline == "yes" ]]; then
+         if [[ -n ${host_devs[*]} ]] || [[ -n ${user_devs[*]} ]]; then
