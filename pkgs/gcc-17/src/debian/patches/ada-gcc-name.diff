@@ -1,0 +1,97 @@
+Description: always call gcc with an explicit target and version
+ When gnat tools call each other, they should use the same prefix
+ and/or suffix in order to ensure the same target and version.
+ .
+ On Debian, the TARGET-TOOL-VERSION commands are always available, so
+ Osint.Program_Name simply prepends Sdefault.Target_Name and appends
+ Gnatvsn.Library_Version, independently of the current program name.
+ .
+ Log for bug 903694 carries regression tests for both bugs.
+ Also see pr79724.
+Forwarded: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=87777
+Bug-Debian: https://bugs.debian.org/814977
+Bug-Debian: https://bugs.debian.org/814978
+Bug-Debian: https://bugs.debian.org/856274
+Bug-Debian: https://bugs.debian.org/881938
+Bug-Debian: https://bugs.debian.org/903694
+Author: Ludovic Brenta <lbrenta@debian.org>
+Author: Nicolas Boulenguez <nicolas@debian.org>
+Author: Svante Signell <svante.signell@gmail.com>
+Author: YunQiang Su <wzssyqa@gmail.com>
+
+--- a/src/gcc/ada/osint.ads
++++ b/src/gcc/ada/osint.ads
+@@ -144,14 +144,9 @@ package Osint is
+    --  path) in Name_Buffer, with the length in Name_Len.
+ 
+    function Program_Name (Nam : String; Prog : String) return String_Access;
+-   --  In the native compilation case, creates a string containing Nam. In the
+-   --  cross compilation case, looks at the prefix of the current program being
+-   --  run and prepends it to Nam. For instance if the program being run is
+-   --  <target>-gnatmake and Nam is "gcc", the returned value will be a pointer
+-   --  to "<target>-gcc". This function clobbers Name_Buffer and Name_Len.
+-   --  Also looks at any suffix, e.g. gnatmake-4.1 -> "gcc-4.1". Prog is the
+-   --  default name of the current program being executed, e.g. "gnatmake",
+-   --  "gnatlink".
++   --  On Debian, this function ignores Prog and returns
++   --  Sdefault.Target_Name - Nam - Gnatvsn.Library_Version
++   --  with the final slash removed from Target_Name.
+ 
+    procedure Write_Program_Name;
+    --  Writes name of program as invoked to the current output (normally
+--- a/src/gcc/ada/osint.adb
++++ b/src/gcc/ada/osint.adb
+@@ -2275,46 +2275,15 @@ package body Osint is
+    ------------------
+ 
+    function Program_Name (Nam : String; Prog : String) return String_Access is
+-      End_Of_Prefix   : Natural := 0;
+-      Start_Of_Prefix : Positive := 1;
+-      Start_Of_Suffix : Positive;
++      pragma Unreferenced (Prog);
++      Prefix : Types.String_Ptr := Sdefault.Target_Name;
++      Result : constant System.OS_Lib.String_Access := new String'
++        (Prefix.all (Prefix'First .. Prefix'Last - 1) & '-' & Nam & '-'
++         & Gnatvsn.Library_Version);
+ 
+    begin
+-      --  Get the name of the current program being executed
+-
+-      Find_Program_Name;
+-
+-      --  Find the target prefix if any, for the cross compilation case.
+-      --  For instance in "powerpc-elf-gcc" the target prefix is
+-      --  "powerpc-elf-"
+-      --  Ditto for suffix, e.g. in "gcc-4.1", the suffix is "-4.1"
+-
+-      for J in reverse 1 .. Name_Len loop
+-         if Is_Directory_Separator (Name_Buffer (J))
+-           or else Name_Buffer (J) = ':'
+-         then
+-            Start_Of_Prefix := J + 1;
+-            exit;
+-         end if;
+-      end loop;
+-
+-      --  Find End_Of_Prefix
+-
+-      for J in Start_Of_Prefix .. Name_Len - Prog'Length + 1 loop
+-         if Name_Buffer (J .. J + Prog'Length - 1) = Prog then
+-            End_Of_Prefix := J - 1;
+-            exit;
+-         end if;
+-      end loop;
+-
+-      Start_Of_Suffix := End_Of_Prefix + Prog'Length + 1;
+-
+-      --  Create the new program name
+-
+-      return new String'
+-        (Name_Buffer (Start_Of_Prefix .. End_Of_Prefix)
+-         & Nam
+-         & Name_Buffer (Start_Of_Suffix .. Name_Len));
++      Types.Free (Prefix);
++      return Result;
+    end Program_Name;
+ 
+    ------------------------------
