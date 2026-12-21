@@ -1,0 +1,7 @@
+# DP: updates from the 16 branch upto 20261129 (9310c75d7df).
+
+LANG=C git diff --no-renames --src-prefix=a/src/ --dst-prefix=b/src/ \
+	78d4ac73dd391005b895a6148cd9831e28e1208b 9310c75d7df7765e4c1aa5b2bf66c064e6220f82 \
+	| awk '/^diff .*\.texi/ {skip=1; next} /^diff / { skip=0 } skip==0' \
+	| grep -v -E '^(diff|index)'
+
