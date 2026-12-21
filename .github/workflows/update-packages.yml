@@ -15,7 +15,7 @@ on:
       glbx-ref:        { type: string,  default: "main",                            description: "glbx ref (branch, tag, or full SHA) to build the executor from" }
       repo:            { type: string,  default: "https://deb.debian.org/debian",   description: "APT repository URL to pull from" }
       target-branch:   { type: string,  default: "main",                            description: "branch to check updates for and open PRs against" }
-      update-lockfile: { type: boolean, default: false,                             description: "also bump the build-deps lockfile on the clean path" }
+      update-lockfile: { type: boolean, default: true,                              description: "also bump the build-deps lockfile on the clean path" }
       update-tag:      { type: string,  default: "debian:testing",                  description: "auto_update tag to select packages by AND to write into imports" }
       auto-merge:      { type: boolean, default: false,                             description: "auto-merge each opened PR once its build is green (default on for the cron, off for a manual dispatch)" }
   # Daily cron at 00:00 UTC. The params job below supplies the cron's parameters
@@ -37,6 +37,9 @@ jobs:
   # auto-merge's fallback is 'true' on purpose: the cron run (empty inputs) opts
   # into auto-merge, while a manual dispatch carries its own 'false' default and so
   # overrides it — a human-driven run opens PRs without merging them unattended.
+  # update-lockfile defaults to true on both triggers; it keys on the event name
+  # rather than on emptiness because a dispatched boolean false compares equal to
+  # '' in expressions, which would turn an explicit false back into the default.
   params:
     runs-on: ubuntu-latest
     outputs:
@@ -55,7 +58,7 @@ jobs:
             echo "update-tag=${{       inputs.update-tag      || 'debian:testing' }}"
             echo "repo=${{             inputs.repo            || 'https://deb.debian.org/debian' }}"
             echo "dist=${{             inputs.dist            || 'testing' }}"
-            echo "update-lockfile=${{  inputs.update-lockfile == '' && 'false' || inputs.update-lockfile }}"
+            echo "update-lockfile=${{  github.event_name == 'schedule' && 'true' || inputs.update-lockfile }}"
             echo "glbx-ref=${{         inputs.glbx-ref        || 'main' }}"
             echo "auto-merge=${{       inputs.auto-merge      == '' && 'true'  || inputs.auto-merge }}"
           } >> "$GITHUB_OUTPUT"
