@@ -112,7 +112,7 @@ $(binary_stamp)-diag: $(install_jit_stamp)
 		$(PF)/bin/$(cmd_prefix)sarif-replay$(pkg_ver) $(PF)/bin/sarif-replay$(pkg_ver)
 
 	if which help2man >/dev/null 2>&1; then \
-	  LD_LIBRARY_PATH=$(CURDIR)/$(d_diaglib)/$(usr_lib):/usr/lib/$(DEB_HOST_MULTIARCH)/libfakeroot${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} \
+	  LD_LIBRARY_PATH=$(CURDIR)/$(d_diaglib)/$(usr_lib):$(CURDIR)/build-jit/gcc:/usr/lib/$(DEB_HOST_MULTIARCH)/libfakeroot${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} \
 	    help2man --no-discard-stderr --help-option=--usage --no-info \
 	    --version-string=$(BASE_VERSION) \
 	    --name="Replay results from one or more .sarif files as if they were GCC diagnostics" \
