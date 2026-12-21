@@ -1,3 +1,20 @@
+From: YuPeng <yupeng@kylinos.cn>
+Date: Sun, 20 Sep 2026 02:37:07 +0000
+Subject: Add support for LoongArch64 (loongarch64)
+ Add LoongArch64 (EM_LOONGARCH 258) support to the audit library,
+ following the pattern used by aarch64 and riscv.
+ .
+ The LoongArch64 architecture uses the generic syscall ABI (same as
+ riscv64), so the syscall table is derived from the riscv64 table
+ minus RISC-V-specific syscalls.
+ .
+ Rebased on 4.2.2, where lib/Makefile.am now includes gen_tables.mk.
+Origin: other, https://github.com/linux-audit/audit-userspace/commit/019452a94b0ae0f219dd6c2a80b31329b04e9954
+Forwarded: https://github.com/linux-audit/audit-userspace/pull/559
+Bug-Debian: https://bugs.debian.org/1148418
+Bug-Debian: https://bugs.debian.org/1136731
+Last-Update: 2026-12-14
+
 --- a/auparse/interpret.c
 +++ b/auparse/interpret.c
 @@ -965,7 +965,7 @@ static const char *print_arch(const char
@@ -49,10 +66,10 @@
 +if USE_LOONGARCH64
 +noinst_PROGRAMS += gen_loongarch64_tables_h
 +endif
+ include $(top_srcdir)/lib/gen_tables.mk
+ 
  gen_actiontabs_h_SOURCES = gen_tables.c gen_tables.h actiontab.h
- gen_actiontabs_h_CFLAGS = '-DTABLE_H="actiontab.h"'
- $(gen_actiontabs_h_OBJECTS): CC=$(CC_FOR_BUILD)
-@@ -142,6 +148,13 @@ riscv32_tables.h: gen_riscv32_tables_h M
+@@ -104,6 +110,13 @@ riscv32_tables.h: gen_riscv32_tables_h M
  	./gen_riscv32_tables_h --lowercase --i2s --s2i riscv32_syscall > $@
  endif
  
@@ -65,7 +82,7 @@
 +
  gen_errtabs_h_SOURCES = gen_tables.c gen_tables.h errtab.h
  gen_errtabs_h_CFLAGS = '-DTABLE_H="errtab.h"'
- $(gen_errtabs_h_OBJECTS): CC=$(CC_FOR_BUILD)
+ errtabs.h: gen_errtabs_h Makefile
 --- a/lib/libaudit.c
 +++ b/lib/libaudit.c
 @@ -1450,6 +1450,8 @@ int audit_determine_machine(const char *
@@ -87,7 +104,7 @@
  			if (bits && bits != __AUDIT_ARCH_64BIT)
 --- a/lib/libaudit.h
 +++ b/lib/libaudit.h
-@@ -192,7 +192,8 @@ typedef enum {
+@@ -212,7 +212,8 @@ typedef enum {
  	MACH_PPC64LE,
  	MACH_IO_URING,
  	MACH_RISCV32,
