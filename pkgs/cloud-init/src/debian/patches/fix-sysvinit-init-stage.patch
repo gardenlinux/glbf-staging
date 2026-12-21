@@ -1,0 +1,65 @@
+Description: Make cloud-init-main run the init stage under sysvinit
+ The update-sysvinit.patch introduced cloud-init-main as a deliberate
+ no-op stub (changelog 24.3.1-1: "Add no-op /etc/init.d/cloud-init-main
+ to ensure corresponding init scripts exist for each systemd unit") and
+ deleted the working sysvinit/debian/cloud-init script without
+ preserving its functionality: the 'init' (network) stage never runs
+ under sysvinit, so user/group creation, ssh host key generation and
+ authorized_keys setup silently fail on first boot. It also dropped
+ "Provides: cloud-init", breaking cloud-config's Required-Start
+ dependency (insserv: FATAL: service cloud-init has to be enabled to
+ use service cloud-config).
+ .
+ Restore the original execution model Debian intended to keep: invoke
+ "cloud-init init" directly from the stub. Re-add "cloud-init" to
+ Provides, and add $local_fs + cloud-init-local to Required-Start so
+ the local stage completes first.
+ .
+ Verified end-to-end on Devuan Freia (sysvinit) cloud template clones.
+Bug-Debian: https://bugs.debian.org/1126941
+Forwarded: not-needed
+Author: Matt Gregoire <herman@0010.ca>
+Last-Update: 2026-09-02
+---
+Index: cloud-init/sysvinit/debian/cloud-init-main
+===================================================================
+--- cloud-init.orig/sysvinit/debian/cloud-init-main
++++ cloud-init/sysvinit/debian/cloud-init-main
+@@ -1,12 +1,12 @@
+ #! /bin/sh
+ ### BEGIN INIT INFO
+-# Provides:          cloud-init-main
+-# Required-Start:    $remote_fs $syslog
++# Provides:          cloud-init-main cloud-init
++# Required-Start:    $local_fs $remote_fs $syslog cloud-init-local
+ # Required-Stop:     $remote_fs
+ # X-Start-Before:    sshd
+ # Default-Start:     2 3 4 5
+ # Default-Stop:      0 1 6
+-# Short-Description: Cloud init
++# Short-Description: Cloud init (init/network stage)
+ # Description:       Cloud configuration initialization
+ ### END INIT INFO
+ 
+@@ -14,9 +14,10 @@
+ #          Thomas Goirand <zigo@debian.org>
+ 
+ PATH=/sbin:/usr/sbin:/bin:/usr/bin
+-DESC="Cloud service: Single Process"
++DESC="Cloud service: init (network) stage"
+ NAME=cloud-init
+ DAEMON=/usr/bin/$NAME
++DAEMON_ARGS="init"
+ SCRIPTNAME=/etc/init.d/cloud-init-main
+ 
+ # Exit if the package is not installed
+@@ -52,8 +53,7 @@
+ 		exit 0
+ 	fi
+ 
+-	# This is currently a no-op under sysvinit
+-	:
++	$DAEMON ${DAEMON_ARGS}
+ 
+ 	case "$?" in
+ 	    0|1) log_end_msg 0 ;;

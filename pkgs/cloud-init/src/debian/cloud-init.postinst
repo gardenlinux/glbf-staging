@@ -120,6 +120,30 @@ handle_preseed_local_cloud_config() {
    db_unregister "${debconf_name}" || :
 }
 
+fix_openstack_config_drive_redact_password() {
+    local oldver="$1" last_bad_ver="25.1.4-1+deb13u1" redacted sensitive_item
+    dpkg --compare-versions "$oldver" le-nl "$last_bad_ver" || return 0
+    [ -f /run/cloud-init/instance-data.json ] || return 0
+    [ -f /var/lib/cloud/instance/obj.pkl ] || return 0
+    [ "$(cloud-id)" = "configdrive" ] || return 0
+    for sensitive_item in admin_pass user-script operator-script vendor_data password user-defined startup-script; do
+	if grep -q "$sensitive_item" /run/cloud-init/instance-data.json; then
+	    redacted=1
+	fi
+    done
+    if [ -n "$redacted" ]; then
+        echo "INFO: redacting exposed instance-data for non-root users"
+        echo "INFO: This system was impacted by CVE-2026-122155."
+        # Load cached datasource, and rewrite instance-data.json which
+        # redacts any sensitive fields.
+        python3 -c 'from cloudinit.sources import pkl_load; pkl_load("/var/lib/cloud/instance/obj.pkl").persist_instance_data()'
+    fi
+}
+
+if [ "$1" = "configure" ]; then
+    fix_openstack_config_drive_redact_password "$2"
+fi
+
 if [ "$1" = "configure" ] && [ -z "$2" ]; then
    # if there are maas settings pre-seeded apply them
    handle_preseed_maas
