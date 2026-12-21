@@ -268,7 +268,7 @@ endif
 
 # set CFLAGS/LDFLAGS for the configure step only, maybe be modifed for some target
 # all other flags are passed to the make step.
-pass_vars = $(foreach v,$(1),$(if $($(v)),$(v)="$($(v))"))
+pass_vars = $(foreach v,$(1),$(if $(strip $($(v))),$(v)="$($(v))"))
 flags_to_pass := CFLAGS CXXFLAGS LIBCFLAGS LIBCXXFLAGS LDFLAGS FCFLAGS
 
 docdir		= usr/share/doc
