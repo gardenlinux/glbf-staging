@@ -1,4 +1,4 @@
-package Debian::AdduserStatefile 3.157;
+package Debian::AdduserStatefile 3.160;
 use 5.36.0;
 use utf8;
 
@@ -22,6 +22,8 @@ use vars qw(@EXPORT);
     'get_state_value',
     'get_state_user_data',
     'delete_state_user',
+    'set_global_value',
+    'get_global_value',
 );
 
 use strict;
@@ -30,6 +32,7 @@ use warnings;
 our $STATE_DIR = '/var/lib/adduser';
 our $STATE_FILE = "$STATE_DIR/state";
 our $LOCK_FILE = "$STATE_DIR/state.lock";
+our $GLOBAL_RECORD = '@global';
 
 # init_state_file()
 #
@@ -67,21 +70,23 @@ sub init_state_file {
 sub set_state_value {
     my ($username, $key, $value) = @_;
 
-    my $lock_fh = _acquire_lock();
-    my %data = _read_state();
+    die "Invalid user name" if ($username eq $GLOBAL_RECORD);
 
-    $data{$username} ||= {};
+    my $lock_fh = _acquire_lock();
+    my ($data, $globals) = _read_state();
+
+    $data->{$username} ||= {};
     if (!defined $value || $value eq '') {
-        delete $data{$username}{$key};
-        if (keys %{$data{$username}} == 0) {
-            delete $data{$username};
+        delete $data->{$username}{$key};
+        if (keys %{$data->{$username}} == 0) {
+            delete $data->{$username};
         }
     } else {
         die "Invalid value" if $value =~ /[:\n]/;
-        $data{$username}{$key} = $value;
+        $data->{$username}{$key} = $value;
     }
 
-    _write_state(\%data);
+    _write_state($data, $globals);
     _release_lock($lock_fh);
 }
 
@@ -105,15 +110,14 @@ sub get_state_value {
     # Return undef/empty hash if state file doesn't exist yet
     return undef unless -f $STATE_FILE;
 
-    my %data = _read_state();
-
+    my ($data, $globals) = _read_state();
     # Return undef/empty hash if user doesn't exist
-    if (!exists $data{$username}) {
+    if (!exists $data->{$username}) {
         return defined $key ? undef : {};
     }
 
     # Return specific key or all data
-    return defined $key ? $data{$username}{$key} : $data{$username};
+    return defined $key ? $data->{$username}{$key} : $data->{$username};
 }
 
 # get_user_data($username)
@@ -149,10 +153,55 @@ sub delete_state_user {
 
     # Acquire lock, read, modify, write, release lock
     my $lock_fh = _acquire_lock();
-    my %data = _read_state();
-    delete $data{$username};
-    _write_state(\%data);
+    my ($data, $globals) = _read_state();
+    delete $data->{$username};
+    _write_state($data, $globals);
     _release_lock($lock_fh);
+}
+
+# set_global_value($key, $value)
+#
+# Set a key-value pair that does not belong to any user account.
+#
+# Parameters:
+#   $key   - The key name (cannot contain '=', ':', or newlines)
+#   $value - The value to store (cannot contain ':' or newlines)
+#            If empty or undefined, the key is deleted
+sub set_global_value {
+    my ($key, $value) = @_;
+
+    die "Invalid key" if (!defined($key) || $key =~ /[=:\n]/);
+
+    my $lock_fh = _acquire_lock();
+    my ($data, $globals) = _read_state();
+
+    if (!defined $value || $value eq '') {
+        delete $globals->{$key};
+    } else {
+        die "Invalid value" if $value =~ /[:\n]/;
+        $globals->{$key} = $value;
+    }
+
+    _write_state($data, $globals);
+    _release_lock($lock_fh);
+}
+
+# get_global_value($key)
+#
+# Retrieve a value that does not belong to any user account.
+#
+# Parameters:
+#   $key - The key name to retrieve
+#
+# Returns:
+#   The value if found, undef otherwise
+sub get_global_value {
+    my ($key) = @_;
+
+    return undef unless -f $STATE_FILE;
+
+    my ($data, $globals) = _read_state();
+    return $globals->{$key};
 }
 
 # _acquire_lock()
@@ -205,15 +254,15 @@ sub _release_lock {
 # Empty lines and lines starting with '#' are ignored.
 #
 # Returns:
-#   A hash where keys are usernames and values are hash references
-#   containing the key-value pairs for that user
+#   Two hash references: the first maps user names to their key-value
+#   pairs, the second holds the values that belong to no user
 #
 # Dies if the file cannot be opened.
 sub _read_state {
-    my %data;
+    my (%data, %globals);
 
     # Return empty hash if state file doesn't exist yet
-    return %data unless -f $STATE_FILE;
+    return (\%data, \%globals) unless -f $STATE_FILE;
 
     open(my $fh, '<', $STATE_FILE) or die "Cannot read $STATE_FILE: $!";
 
@@ -231,41 +280,54 @@ sub _read_state {
         my @fields = split(/:/, $line);
         next unless @fields >= 1;
 
-        my $username = shift @fields;
-        $data{$username} = {};
-
-        # Parse each key=value pair
+        my $record = shift @fields;
+        my %pairs;
         foreach my $pair (@fields) {
             my ($key, $value) = split(/=/, $pair, 2);
-            $data{$username}{$key} = $value if defined $key && defined $value;
+            $pairs{$key} = $value if defined $key && defined $value;
+        }
+
+        if ($record eq $GLOBAL_RECORD) {
+            %globals = (%globals, %pairs);
+        } else {
+            $data{$record} = \%pairs;
         }
     }
 
     close($fh);
 
-    return %data;
+    return (\%data, \%globals);
 }
 
-# _write_state(\%data)
+# _write_state($data_ref, $globals_ref)
 #
 # Internal function to write the entire state file atomically.
 # MUST be called while holding the lock via _acquire_lock().
 # Uses a temporary file and rename() to ensure atomicity.
 #
 # Parameters:
-#   $data_ref - A hash reference in the format returned by _read_state()
+#   $data_ref    - A hash reference mapping user names to their key-value pairs
+#   $globals_ref - A hash reference with the values that belong to no user
 #
 # The output is sorted by username and by key within each username
 # for consistent, diff-friendly output.
 #
 # Dies if the file cannot be written or renamed.
 sub _write_state {
-    my ($data_ref) = @_;
+    my ($data_ref, $globals_ref) = @_;
 
     # Use a process-specific temporary file name
     my $temp_file = "$STATE_FILE.tmp.$$";
 
     open(my $fh, '>', $temp_file) or die "Cannot write to $temp_file: $!";
+
+    if (%$globals_ref) {
+        my @pairs;
+        foreach my $key (sort keys %$globals_ref) {
+            push @pairs, "$key=$globals_ref->{$key}";
+        }
+        print $fh "$GLOBAL_RECORD:", join(':', @pairs), "\n";
+    }
 
     # Write each user's data, sorted for consistency
     foreach my $username (sort keys %$data_ref) {
@@ -273,8 +335,7 @@ sub _write_state {
 
         # Build key=value pairs, sorted by key
         foreach my $key (sort keys %{$data_ref->{$username}}) {
-            my $value = $data_ref->{$username}{$key};
-            push @pairs, "$key=$value";
+            push @pairs, "$key=$data_ref->{$username}{$key}";
         }
 
         # Write the line: username:key1=value1:key2=value2:...

@@ -7,10 +7,14 @@ use strict;
 use warnings;
 use Encode;
 use I18N::Langinfo qw(langinfo CODESET);
-use File::Path qw(remove_tree);
+use File::Path qw(make_path remove_tree);
 use Test::More;
 
 our @EXPORT = qw(
+    reset_state_file
+    assert_no_state_file
+    assert_state_global
+    assert_state_user
     egetgrnam
     egetpwnam
     in_range
@@ -104,10 +108,20 @@ BEGIN {
             'etc/login.defs',
             'etc/passwd',
             'etc/shadow',
+            'var/lib/adduser/state',
         );
 
-        mkdir('/var/cache/adduser/tests');
-        system('/bin/tar', 'cf', '/var/cache/adduser/tests/state.tar', '--directory=/', @conffiles);
+        make_path('/var/lib/adduser');
+        if (! -e '/var/lib/adduser/state') {
+            open(my $fh, '>', '/var/lib/adduser/state')
+                or die "cannot create /var/lib/adduser/state: $!";
+            close($fh);
+        }
+
+        make_path('/var/cache/adduser/tests');
+        system('/bin/tar', 'cf', '/var/cache/adduser/tests/state.tar',
+               '--directory=/', @conffiles) == 0
+            or die "cannot create the test state snapshot";
     }
 }
 
@@ -141,6 +155,66 @@ our @skelfiles = (
     "ŞĞÇaŞ-tst",
     "Masaüstü/ŞĞÇaŞ-tst",
 );
+
+our $STATE_FILE = '/var/lib/adduser/state';
+our $STATE_GLOBAL = '@global';
+
+sub _read_state_file {
+    my %state;
+
+    open(my $fh, '<', $STATE_FILE) or return %state;
+    while (my $line = <$fh>) {
+        chomp $line;
+        next if ($line =~ /^\s*$/ || $line =~ /^\s*#/);
+        my ($record, @pairs) = split(/:/, $line);
+        next unless defined $record;
+        foreach my $pair (@pairs) {
+            my ($key, $value) = split(/=/, $pair, 2);
+            $state{$record}{$key} = $value if (defined $key && defined $value);
+        }
+    }
+    close($fh);
+
+    return %state;
+}
+
+sub _assert_state_record {
+    my ($record, $key, $expected, $desc) = @_;
+    my $name = "state file: $desc has $key=$expected";
+
+    if (! -e $STATE_FILE) {
+        fail($name);
+        diag("state file $STATE_FILE does not exist");
+        return;
+    }
+
+    my %state = _read_state_file();
+    if (!exists $state{$record}) {
+        fail($name);
+        diag("no record `$record' in $STATE_FILE");
+        return;
+    }
+
+    is($state{$record}{$key}, $expected, $name);
+}
+
+sub reset_state_file {
+    unlink($STATE_FILE);
+}
+
+sub assert_no_state_file {
+    ok(! -e $STATE_FILE, "state file does not exist");
+}
+
+sub assert_state_global {
+    my ($key, $expected) = @_;
+    _assert_state_record($STATE_GLOBAL, $key, $expected, "global record");
+}
+
+sub assert_state_user {
+    my ($user, $key, $expected) = @_;
+    _assert_state_record($user, $key, $expected, "user $user");
+}
 
 sub egetgrnam {
     my ($name) = @_;
@@ -614,7 +688,7 @@ sub user_uid_exists {
 }
 
 sub assert_user_has_disabled_password {
-    # this should be changed to check against the varios ways of
+    # this should be changed to check against the various ways of
     # checking an account: !, * in shadow, and expiry. It should change
     # to a two-argument variant that checks for certain kind of lock
     my $user = shift;

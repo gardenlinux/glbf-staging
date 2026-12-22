@@ -27,6 +27,10 @@ my $prefix;
 
 sub cleanup {
     my $prefix=$_[0] || '';
+    # the id counter (REUSE_IDS=no) must not leak from one test group
+    # into the next one, each of which expects to start from its own
+    # configured first id.
+    reset_state_file();
     foreach $userbase( @unames ) {
         $user=$prefix.$userbase;
         system("/usr/sbin/deluser @quiet --remove-home $user 2>/dev/null");
@@ -36,6 +40,8 @@ sub cleanup {
     assert_user_does_not_exist($prefix.$unamex);
     system("/usr/sbin/deluser @quiet --remove-home $prefix$funame 2>/dev/null");
     assert_user_does_not_exist($prefix.$funame);
+    system("/usr/sbin/deluser @quiet --remove-home $prefix$fgname 2>/dev/null");
+    assert_user_does_not_exist($prefix.$fgname);
     $uidcount=0;
     foreach $groupbase( @gnames ) {
         $group=$prefix.$groupbase;
@@ -45,7 +51,7 @@ sub cleanup {
     system("/usr/sbin/delgroup @quiet $prefix$gnamex 2>/dev/null");
     assert_group_does_not_exist($prefix.$gnamex);
     system("/usr/sbin/delgroup @quiet $prefix$fgname 2>/dev/null");
-    assert_user_does_not_exist($prefix.$fgname);
+    assert_group_does_not_exist($prefix.$fgname);
     $gidcount=0;
 }
 cleanup();
@@ -125,6 +131,9 @@ sub assert_intersection_search_failure {
 #     to join with --gid GID -- only meaningful in combination with
 #     system, since only adduser --system supports the --gid form
 #     of this feature),
+#   other_name (bool: if true, the new user is not named like the
+#     group, so the group is a shared group and its gid must not be
+#     preferred; by default the new user is named like the group),
 #   occupy_gid_as_uid (bool: if true, first create a fixed user
 #     occupying the group's gid as a uid, to provoke the fallback
 #     path),
@@ -149,15 +158,16 @@ sub assert_preferred_uid {
         assert_user_has_uid($prefix.$funame, $a->{fgid});
     }
     my @joinopt = $a->{join_by_gid} ? ('--gid', $a->{fgid}) : ('--ingroup', $prefix.$fgname);
+    my $newuser = $a->{other_name} ? $prefix.$unames[0] : $prefix.$fgname;
     assert_command_success('/usr/sbin/adduser', @quiet,
         @sysopt,
         @joinopt,
         '--comment', '""', '--disabled-password', '--no-create-home',
         '--firstuid', $a->{firstuid}, '--lastuid', $a->{lastuid},
-        $prefix.$unames[0]);
-    assert_user_exists($prefix.$unames[0]);
-    assert_primary_group_membership_exists($prefix.$unames[0], $prefix.$fgname);
-    assert_user_has_uid($prefix.$unames[0], $a->{expect_uid});
+        $newuser);
+    assert_user_exists($newuser);
+    assert_primary_group_membership_exists($newuser, $prefix.$fgname);
+    assert_user_has_uid($newuser, $a->{expect_uid});
     cleanup($prefix);
 }
 
@@ -165,10 +175,9 @@ sub assert_preferred_uid {
 # --firstgid (the last one's gid is captured as $gidcount and
 # returned), plus one fixed-gid group; then create @unames joining
 # the first of those groups via --ingroup, using --firstuid; the
-# first such user may get the group's gid preferred as its uid (if
-# it is free and in range -- it always is here, since no
-# --lastuid/--lastgid is given), the rest get sequential uids from
-# firstuid; finally create one fixed-uid user outside any group
+# users are not named like that group, so its gid is not preferred
+# and all of them get sequential uids from firstuid; finally create
+# one fixed-uid user outside any group
 # loop. Used by the U2A/U3A/U4A/S2A/S3A/S4A-style tests, which only
 # differ in whether the ranges come from the command line, the
 # config file, or both, and in whether --system is used throughout.
@@ -207,6 +216,9 @@ sub assert_usergroup_loop {
     assert_group_has_gid($prefix.$fgname, $a->{fgid});
 
     my $uidcount = $firstuid;
+    while (defined(getpwuid($uidcount))) {
+        $uidcount++;
+    }
     my $user_index = 0;
     foreach my $userbase ( @unames ) {
         my $user = $prefix.$userbase;
@@ -218,26 +230,19 @@ sub assert_usergroup_loop {
             $user);
         assert_user_exists($user);
         assert_primary_group_membership_exists($user, $prefix.$gnames[0]);
-        if ($user_index == 0) {
-            # The group's GID is free as a UID and inside the search
-            # range, so adduser prefers it as the new user's UID.
-            # Query the group's actual GID to be robust against it
-            # having landed somewhere other than $firstgid.
-            my $group_gid = (getgrnam($prefix.$gnames[0]))[2];
-            assert_user_has_uid($user, $group_gid);
-            # Seed $uidcount for subsequent users: the preferred GID
-            # is now taken, so adduser falls back to scanning from
-            # $firstuid, skipping anything already occupied.
-            $uidcount = $firstuid;
-            while (defined(getpwuid($uidcount))) {
-                $uidcount++;
-            }
-        } else {
-            assert_user_has_uid($user, $uidcount);
+        if ($user_index == 0 && !$via_cli) {
+            # With the range taken from the config file, the id
+            # counter (REUSE_IDS=no) decides where the scan for the
+            # first user starts. What is checked here is the range,
+            # the counter itself is tested in id_counter.t.
+            $uidcount = (getpwnam($user))[2];
+            cmp_ok($uidcount, '>=', $firstuid,
+                "uid of $user is inside the configured range");
+        }
+        assert_user_has_uid($user, $uidcount);
+        $uidcount++;
+        while (defined(getpwuid($uidcount))) {
             $uidcount++;
-            while (defined(getpwuid($uidcount))) {
-                $uidcount++;
-            }
         }
         $user_index++;
     }
@@ -431,8 +436,6 @@ sub assert_usergroup_loop_dynamic {
     assert_uid_does_not_exist($a->{fgid});
 
     my $uidcount = 0;
-    my $first_group_gid = ((getgrnam($prefix.$gnames[0]))[2]);
-    my $user_index = 0;
     foreach my $userbase ( @unames ) {
         my $user = $prefix.$userbase;
         assert_command_success('/usr/sbin/adduser', @quiet,
@@ -442,28 +445,22 @@ sub assert_usergroup_loop_dynamic {
             $user);
         assert_user_exists($user);
         assert_primary_group_membership_exists($user, $prefix.$fgname);
-        if ($user_index == 0) {
-            # the group's gid is free as a uid and inside the default
-            # search range, so it is preferred over the lowest free uid
-            assert_user_has_uid($user, $a->{fgid});
-        } else {
-            if ($uidcount == 0) {
-                # capture the second user's real uid: after the first
-                # user took the preferred gid, the fallback scan
-                # restarts from FIRST_UID, which may not be sequential
-                # with respect to the first user's uid at all
-                $uidcount = ((getpwnam($user))[2]);
-            }
-            assert_user_has_uid($user, $uidcount);
-            if ($system) {
-                while (defined(getpwuid($uidcount))) {
-                    $uidcount++;
-                }
-            } else {
+        # the users are not named like the group, so its gid is not
+        # preferred as their uid: capture the first user's real uid
+        # and expect the following ones to be sequential
+        if ($uidcount == 0) {
+            $uidcount = ((getpwnam($user))[2]);
+        }
+        assert_user_has_uid($user, $uidcount);
+        isnt($uidcount, $a->{fgid},
+            "uid of $user is not taken from the gid of the shared group");
+        if ($system) {
+            while (defined(getpwuid($uidcount))) {
                 $uidcount++;
             }
+        } else {
+            $uidcount++;
         }
-        $user_index++;
     }
     assert_command_success('/usr/sbin/adduser', @quiet,
         @sysopt,
@@ -553,7 +550,7 @@ assert_usergroup_loop({prefix => 'u3a', system => 0, firstuid => 6100, firstgid 
 assert_command_success("true u3a2: FIRST_UID=6100 FIRST_GID=6150");
 assert_plain_usergroup_loop({prefix => 'u3a2', system => 0, firstuid => 6100, expected_uidgid => 6150, via_cli => 0});
 
-# test group U4A: ranges requested by config, overriden by command line
+# test group U4A: ranges requested by config, overridden by command line
 
 assert_usergroup_loop({prefix => 'u4a', system => 0, firstuid => 6200, firstgid => 6250, fuid => 6940, fgid => 6950});
 
@@ -587,7 +584,7 @@ assert_usergroup_loop({prefix => 's3a', system => 1, firstuid => 730, firstgid =
 
 assert_plain_usergroup_loop({prefix => 's3a2', system => 1, firstuid => 730, via_cli => 0});
 
-# test group S4A: ranges requested by config, overriden by command line
+# test group S4A: ranges requested by config, overridden by command line
 
 assert_usergroup_loop({prefix => 's4a', system => 1, firstuid => 760, firstgid => 780, fuid => 890, fgid => 900});
 
@@ -615,7 +612,7 @@ apply_config_hash(\%confhash);
 assert_command_success("true firstuid=2090 firstgid=2190 lastuid=2093 lastgid=2193");
 assert_usergroup_loop_to_exhaustion({prefix => 'u3l', system => 0, firstuid => 2090, lastuid => 2093, firstgid => 2190, lastgid => 2193, fuid => 3750, fgid => 3761, via_cli => 0});
 
-# test group U4L: ranges requested by config, overriden by command line
+# test group U4L: ranges requested by config, overridden by command line
 
 assert_usergroup_loop_to_exhaustion({prefix => 'u4l', system => 0, firstuid => 2290, lastuid => 2293, firstgid => 2390, lastgid => 2393, fuid => 3750, fgid => 3761});
 
@@ -638,7 +635,7 @@ apply_config_hash(\%confhash);
 assert_command_success("true firstsysuid=410 firstsysgid=510 lastsysuid=413 lastsysgid=513");
 assert_usergroup_loop_to_exhaustion({prefix => 's3l', system => 1, firstuid => 410, lastuid => 413, firstgid => 510, lastgid => 513, fuid => 710, fgid => 760, via_cli => 0});
 
-# test group S4L: ranges requested by config, overriden by command line
+# test group S4L: ranges requested by config, overridden by command line
 
 assert_usergroup_loop_to_exhaustion({prefix => 's4l', system => 1, firstuid => 320, lastuid => 323, firstgid => 520, lastgid => 523, fuid => 720, fgid => 770});
 
@@ -695,20 +692,23 @@ assert_intersection_search_failure({prefix => 'u7a', system => 0, firstuid => 44
 # two fully independent searches and could create a system user
 # whose uid and gid did not match at all.
 
-assert_intersection_search_success({prefix => 's5a', system => 1, firstuid => 920, lastuid => 930, firstgid => 925, lastgid => 935, expect_first => 925});
+assert_intersection_search_success({prefix => 's5a', system => 1, firstuid => 820, lastuid => 830, firstgid => 825, lastgid => 835, expect_first => 825});
 
 # test group S6A: --system --group with non-overlapping uid/gid
 # ranges must fail outright, same as the regular-user case.
 
-assert_intersection_search_failure({prefix => 's6a', system => 1, firstuid => 936, lastuid => 940, firstgid => 950, lastgid => 955});
+assert_intersection_search_failure({prefix => 's6a', system => 1, firstuid => 836, lastuid => 840, firstgid => 850, lastgid => 855});
 
 # ============================================================
-# Feature tests: --ingroup now prefers the requested group's GID
-# as the new user's UID, if that number is also free as a UID,
-# instead of unconditionally taking the lowest free UID in range.
-# If the GID is not free as a UID (or falls outside the UID
-# range), behavior falls back to the previous lowest-free-uid
-# scan. This applies to both adduser and adduser --system.
+# Feature tests: --ingroup prefers the requested group's GID
+# as the new user's UID, if the group is named like the user (it
+# is the user's own usergroup, merely created beforehand) and that
+# number is also free as a UID, instead of unconditionally taking
+# the lowest free UID in range. If the GID is not free as a UID
+# (or falls outside the UID range), behavior falls back to the
+# previous lowest-free-uid scan. A group with another name is a
+# shared group, its GID is never taken over. This applies to both
+# adduser and adduser --system.
 # ============================================================
 
 # test group U8A: adduser --ingroup GROUP, where GROUP's gid is
@@ -728,11 +728,11 @@ assert_preferred_uid({prefix => 'u9a', system => 0, firstuid => 5000, lastuid =>
 
 # test group S7A: same as U8A, but for adduser --system --ingroup.
 
-assert_preferred_uid({prefix => 's7a', system => 1, firstuid => 941, lastuid => 950, fgid => 945, join_by_gid => 0, occupy_gid_as_uid => 0, expect_uid => 945});
+assert_preferred_uid({prefix => 's7a', system => 1, firstuid => 841, lastuid => 850, fgid => 845, join_by_gid => 0, occupy_gid_as_uid => 0, expect_uid => 845});
 
 # test group S8A: same as U9A, but for adduser --system --ingroup.
 
-assert_preferred_uid({prefix => 's8a', system => 1, firstuid => 951, lastuid => 960, fgid => 955, join_by_gid => 0, occupy_gid_as_uid => 1, expect_uid => 951});
+assert_preferred_uid({prefix => 's8a', system => 1, firstuid => 851, lastuid => 860, fgid => 855, join_by_gid => 0, occupy_gid_as_uid => 1, expect_uid => 851});
 
 # test group S9A: same hit-case as S7A, but using --gid GID (a
 # numeric primary group) instead of --ingroup GROUPNAME. addsysuser
@@ -742,14 +742,14 @@ assert_preferred_uid({prefix => 's8a', system => 1, firstuid => 951, lastuid => 
 # free uid in that range, so a match proves the preferred-id logic
 # fired for the --gid path specifically, not just --ingroup.
 
-assert_preferred_uid({prefix => 's9a', system => 1, firstuid => 961, lastuid => 970, fgid => 965, join_by_gid => 1, occupy_gid_as_uid => 0, expect_uid => 965});
+assert_preferred_uid({prefix => 's9a', system => 1, firstuid => 861, lastuid => 870, fgid => 865, join_by_gid => 1, occupy_gid_as_uid => 0, expect_uid => 865});
 
 # test group S10A: same fallback-case as S8A, but using --gid GID
 # instead of --ingroup GROUPNAME: the group's gid is already taken
 # as a uid by another user, so adduser --system --gid must fall
 # back to the lowest free uid in the requested range instead.
 
-assert_preferred_uid({prefix => 's10a', system => 1, firstuid => 971, lastuid => 980, fgid => 975, join_by_gid => 1, occupy_gid_as_uid => 1, expect_uid => 971});
+assert_preferred_uid({prefix => 's10a', system => 1, firstuid => 871, lastuid => 880, fgid => 875, join_by_gid => 1, occupy_gid_as_uid => 1, expect_uid => 871});
 
 # test group U10A: --ingroup preferred-uid logic must respect the
 # requested --firstuid/--lastuid range: if the group's gid lies
@@ -757,6 +757,21 @@ assert_preferred_uid({prefix => 's10a', system => 1, firstuid => 971, lastuid =>
 # and the lowest free uid inside the range must be picked instead.
 
 assert_preferred_uid({prefix => 'u10a', system => 0, firstuid => 5300, lastuid => 5399, fgid => 5450, join_by_gid => 0, occupy_gid_as_uid => 0, expect_uid => 5300});
+
+# test group U11A: same setup as U8A, but the user is not named like
+# the group. The group is a shared group, so its gid, although free
+# as a uid, must not be taken over: the lowest free uid in the
+# requested range is used.
+
+assert_preferred_uid({prefix => 'u11a', system => 0, firstuid => 5500, lastuid => 5599, fgid => 5550, join_by_gid => 0, other_name => 1, occupy_gid_as_uid => 0, expect_uid => 5500});
+
+# test group S11A: same as U11A, but for adduser --system --ingroup.
+
+assert_preferred_uid({prefix => 's11a', system => 1, firstuid => 881, lastuid => 890, fgid => 885, join_by_gid => 0, other_name => 1, occupy_gid_as_uid => 0, expect_uid => 881});
+
+# test group S12A: same as S11A, but using --gid GID.
+
+assert_preferred_uid({prefix => 's12a', system => 1, firstuid => 891, lastuid => 899, fgid => 895, join_by_gid => 1, other_name => 1, occupy_gid_as_uid => 0, expect_uid => 891});
 
 done_testing();
 
