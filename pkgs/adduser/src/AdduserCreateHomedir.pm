@@ -1,12 +1,12 @@
-package Debian::AdduserCreateHomedir 3.157;
+package Debian::AdduserCreateHomedir 3.160;
 use 5.36.0;
 use utf8;
 
 use strict;
 use warnings;
-use Debian::AdduserLogging 3.157;
-use Debian::AdduserCommon 3.157;
-use Debian::AdduserRetvalues 3.157;
+use Debian::AdduserLogging 3.160;
+use Debian::AdduserCommon 3.160;
+use Debian::AdduserRetvalues 3.160;
 
 # Adduser module to create home dir and to copy skel
 #
