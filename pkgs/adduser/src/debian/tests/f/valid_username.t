@@ -166,7 +166,7 @@ test_name("\\}b", FAIL, FAIL|BAD, FAIL|ABAD, FAIL|FBAD, FAIL|ALL,
 # windows conventions
 test_name('machine$', PASS,
             $pat{ieee}, PASS);
-# useradd 4.17.2 doesnt accept \ any more
+# useradd 4.17.2 doesn't accept \ any more
 test_name('DOMAIN\user', FAIL, FAIL|BAD, FAIL|FBAD, FAIL|ABAD, FAIL|ALL,
          $pat{min}, FAIL);
 
@@ -193,7 +193,7 @@ test_name("test/slash", FAIL,
             $pat{min}, FAIL, FAIL|BAD, FAIL|ABAD, FAIL|FBAD, FAIL|ALL);
 
 # some stranger choices
-# useradd 4.17.2 does not acccept *, > and % any more
+# useradd 4.17.2 does not accept *, > and % any more
 test_name('*',          FAIL|BAD, FAIL|ABAD, FAIL|FBAD, FAIL|ALL, $pat{min}, FAIL);
 test_name('3>6',  FAIL, FAIL|BAD, FAIL|ABAD, FAIL|FBAD, FAIL|ALL, $pat{min}, FAIL);
 test_name('.com', FAIL, PASS|BAD, PASS|ABAD, PASS|FBAD, PASS|ALL, $pat{min}, PASS);

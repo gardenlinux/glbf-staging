@@ -1,4 +1,4 @@
-package Debian::AdduserLogging 3.157;
+package Debian::AdduserLogging 3.160;
 use 5.36.0;
 use utf8;
 

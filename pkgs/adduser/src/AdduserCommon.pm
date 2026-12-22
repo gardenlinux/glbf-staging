@@ -1,4 +1,4 @@
-package Debian::AdduserCommon 3.157;
+package Debian::AdduserCommon 3.160;
 use 5.36.0;
 use utf8;
 
@@ -29,12 +29,12 @@ use parent qw(Exporter);
 use Fcntl qw(:flock SEEK_END);
 my $codeset;
 
-use Debian::AdduserLogging 3.157;
-use Debian::AdduserRetvalues 3.157;
-use Debian::AdduserStatefile 3.157;
+use Debian::AdduserLogging 3.160;
+use Debian::AdduserRetvalues 3.160;
+use Debian::AdduserStatefile 3.160;
 BEGIN {
-    if ( Debian::AdduserLogging->VERSION != version->declare('3.157') ||
-         Debian::AdduserRetvalues->VERSION != version->declare('3.157') ) {
+    if ( Debian::AdduserLogging->VERSION != version->declare('3.160') ||
+         Debian::AdduserRetvalues->VERSION != version->declare('3.160') ) {
            die "wrong module version in adduser, check your packaging or path";
     }
     local $ENV{PERL_DL_NONLAZY}=1;
@@ -154,6 +154,14 @@ use constant {
     'existing_user_status',
     'existing_group_status',
     'range_intersection',
+    'highest_used_id',
+    'id_floor',
+    'id_floor_uidgid',
+    'id_counter_keys',
+    'record_id_used',
+    'used_ids',
+    'contiguous_used_id',
+    'reset_3_160_stale_id_counters',
     'first_avail_uid',
     'first_avail_gid',
     'first_avail_uid_gid',
@@ -218,6 +226,247 @@ sub range_intersection {
     return ($floor, $ceiling);
 }
 
+# highest_used_id: return the highest id in use within a range, looking
+#     at both users and groups
+# parameters:
+#   min, max: the range
+# return values:
+#   the highest id in use, or undef if no id of the range is in use
+sub highest_used_id {
+    my ($min, $max) = @_;
+    my $highest;
+
+    setpwent();
+    while (my @pw = getpwent()) {
+        my $id = $pw[2];
+        next if ($id < $min || $id > $max);
+        $highest = $id if (!defined($highest) || $id > $highest);
+    }
+    endpwent();
+
+    setgrent();
+    while (my @gr = getgrent()) {
+        my $id = $gr[2];
+        next if ($id < $min || $id > $max);
+        $highest = $id if (!defined($highest) || $id > $highest);
+    }
+    endgrent();
+
+    return $highest;
+}
+
+my %id_floor_warned;
+
+# id_floor: raise the lower bound of an id range so that ids which have
+#     already been handed out by adduser are not handed out again
+# parameters:
+#   min, max: the range from the configuration
+#   key: the state file key holding the counter for this range
+#   config: reference to the configuration hash
+# return values:
+#   the lower bound to actually use
+sub id_floor {
+    my ($min, $max, $key, $config) = @_;
+
+    return $min if (!defined($key));
+    return $min if (($config->{"reuse_ids"} // "no") =~ /yes/i);
+
+    my $last = get_global_value($key);
+
+    if (!defined($last)) {
+        # no counter yet: this is the first time on this system
+        if (($config->{"id_counter_init"} // "first_free") eq "highest") {
+            my $highest = highest_used_id($min, $max);
+            $last = $highest if (defined($highest));
+        }
+        return $min if (!defined($last));
+    }
+
+    my $floor = ($last + 1 > $min) ? $last + 1 : $min;
+    log_trace("id_floor: counter %s is %s, range %s-%s starts at %s",
+        $key, $last, $min, $max, $floor);
+
+    if (!$id_floor_warned{$key}) {
+        # uid and gid floors are raised separately, warn only once
+        $id_floor_warned{$key} = 1;
+        if ($floor > $max) {
+            log_warn(mtx("All ids up to %d have already been assigned and REUSE_IDS is set to no."),
+                $last);
+        } elsif (($max - $floor + 1) <= (($max - $min + 1) / 10)) {
+            log_warn(mtx("Only %d ids are left in the range %d-%d with REUSE_IDS set to no."),
+                $max - $floor + 1, $min, $max);
+        }
+    }
+
+    return $floor;
+}
+
+# id_counter_keys: name the state file counters that belong to the
+#     configured uid and gid ranges
+# If the uid range and the gid range are the same (which is the default),
+# uids and gids come from one pool and share one counter, so that an id
+# handed out as a gid is not handed out again as a uid. If the ranges
+# differ, an id of one range says nothing about the other: a gid in the
+# gid range could be above the whole uid range and would make the uid
+# range look exhausted. Then each of them has its own counter.
+# parameters:
+#   config: reference to the configuration hash
+#   system: true for the system uid/gid ranges
+# return values:
+#   (uid counter key, gid counter key)
+sub id_counter_keys {
+    my ($config, $system) = @_;
+    my $p = $system ? 'system_' : '';
+    my $same = 1;
+    foreach my $b ('first', 'last') {
+        $same = 0 if (($config->{"${b}_${p}uid"} // '') ne ($config->{"${b}_${p}gid"} // ''));
+    }
+    return $system ? ('last_sys_id', 'last_sys_id') : ('last_id', 'last_id') if ($same);
+    return $system ? ('last_sys_uid', 'last_sys_gid') : ('last_uid', 'last_gid');
+}
+
+# id_floor_uidgid: the range in which a uid and a gid that have to be
+#     identical can be searched, with the counters of both applied
+# parameters:
+#   first_uid, last_uid: the uid range
+#   first_gid, last_gid: the gid range
+#   uid_key, gid_key: the counters, see id_counter_keys; undef if the
+#     range was forced by the admin
+#   config: reference to the configuration hash
+# return values:
+#   (first, last) of the intersection of the two ranges
+sub id_floor_uidgid {
+    my ($first_uid, $last_uid, $first_gid, $last_gid, $uid_key, $gid_key, $config) = @_;
+    $first_uid = id_floor($first_uid, $last_uid, $uid_key, $config);
+    $first_gid = id_floor($first_gid, $last_gid, $gid_key, $config);
+    return range_intersection($first_uid, $last_uid, $first_gid, $last_gid);
+}
+
+# record_id_used: remember the highest id handed out by adduser in a range
+# parameters:
+#   id: the id that has just been assigned
+#   key: the state file key holding the counter for this range
+#   config: reference to the configuration hash
+# return values:
+#   none
+sub record_id_used {
+    my ($id, $key, $config) = @_;
+
+    return if (!defined($key));
+
+    return if (($config->{"reuse_ids"} // "no") =~ /yes/i);
+
+    my $last = get_global_value($key) // -1;
+    return if ($id <= $last);
+
+    log_trace("record_id_used: setting counter %s to %s", $key, $id);
+    set_global_value($key, $id);
+}
+
+# used_ids: collect the ids that are in use on this system
+# parameters:
+#   none
+# return values:
+#   references to two hashes, one with the uids and one with the gids
+#   that are in use, each id being a key with the value 1
+sub used_ids {
+    my (%uids, %gids);
+
+    setpwent();
+    while (my @pw = getpwent()) {
+        $uids{$pw[2]} = 1;
+    }
+    endpwent();
+
+    setgrent();
+    while (my @gr = getgrent()) {
+        $gids{$gr[2]} = 1;
+    }
+    endgrent();
+
+    return (\%uids, \%gids);
+}
+
+# contiguous_used_id: find the end of the unbroken run of ids in use
+#     that starts at the beginning of a range
+# parameters:
+#   min, max: the range
+#   used: reference to a hash that has the ids in use as keys
+# return values:
+#   the highest id of the run, or undef if min itself is not in use
+sub contiguous_used_id {
+    my ($min, $max, $used) = @_;
+
+    return undef if (!$used->{$min});
+    my $id = $min;
+    $id++ while ($id < $max && $used->{$id + 1});
+    return $id;
+}
+
+# reset_3_160_stale_id_counters: repair id counters that sit at the end of
+#     their range, which makes adduser believe that the range is used up.
+#
+#     THIS EXISTS ONLY TO REPAIR THE DAMAGE OF THE ADDUSER 3.160 BUG and is
+#     only called from the postinst script when upgrading from 3.160. It can
+#     be removed, together with its test and the postinst snippet, as soon
+#     as an upgrade from 3.160 is no longer possible.
+#
+#     adduser 3.160 recorded an id as used even if it was taken over from
+#     the gid of the --ingroup group instead of coming out of the counter,
+#     so a group with gid 999 moved the counter of the system range to the
+#     end of the range. Such a counter is set to the end of the unbroken
+#     run of ids in use that starts at the beginning of the range, or
+#     removed if the first id of the range is not in use. The ids of
+#     users that have been deleted from behind that run can be handed out
+#     again, as they could before the counter existed.
+# parameters:
+#   config: reference to the configuration hash
+#   uids, gids: references to hashes with the ids in use, as returned by
+#     used_ids. Those are collected from the system if not given.
+# return values:
+#   the number of counters that have been changed
+sub reset_3_160_stale_id_counters {
+    my ($config, $uids, $gids) = @_;
+    my $changed = 0;
+
+    ($uids, $gids) = used_ids() if (!defined($uids) || !defined($gids));
+
+    foreach my $system (0, 1) {
+        my $p = $system ? 'system_' : '';
+        my ($ukey, $gkey) = id_counter_keys($config, $system);
+
+        # one counter for uids and gids if both ranges are identical
+        my @counters = ($ukey eq $gkey)
+            ? ([$ukey, $config->{"first_${p}uid"}, $config->{"last_${p}uid"}, $uids, $gids])
+            : ([$ukey, $config->{"first_${p}uid"}, $config->{"last_${p}uid"}, $uids],
+               [$gkey, $config->{"first_${p}gid"}, $config->{"last_${p}gid"}, $gids]);
+
+        foreach my $c (@counters) {
+            my ($key, $min, $max, @maps) = @$c;
+            next if (!defined($min) || !defined($max));
+
+            my $last = get_global_value($key);
+            next if (!defined($last) || $last < $max);
+
+            my %used = map { $_ => 1 } map { keys %$_ } @maps;
+            my $new = contiguous_used_id($min, $max, \%used);
+
+            if (!defined($new)) {
+                log_info(mtx("Removing the id counter %s, which was %s, as the first id %s of its range is not in use."),
+                    $key, $last, $min);
+                set_global_value($key, undef);
+                $changed++;
+            } elsif ($new < $last) {
+                log_info(mtx("Resetting the id counter %s from %s to %s."),
+                    $key, $last, $new);
+                set_global_value($key, $new);
+                $changed++;
+            }
+        }
+    }
+    return $changed;
+}
+
 # first_avail_uid: return the first available uid in given range
 # parameters:
 #   min, max: the range
@@ -231,12 +480,18 @@ sub range_intersection {
 #   reserved_uid_pool: hashref of ids reserved by other pending
 #     UID_POOL entries, keyed by id. May be undef or omitted, which
 #     is treated the same as an empty hashref.
+#   floor: optional lower bound for the scan of the range, as raised
+#     by id_floor() when REUSE_IDS=no. It does NOT apply to the
+#     preferred id: the GID of an existing group is already in use
+#     as a GID, so using it as UID too does not hand out an id that
+#     the counter has not yet passed. If omitted, min is used.
 # return values:
 #   -1 if no free uid is available
 #  otherwise the choosen uid
 sub first_avail_uid {
-    my ($min, $max, $pool_id, $preferred, $reserved_uid_pool) = @_;
+    my ($min, $max, $pool_id, $preferred, $reserved_uid_pool, $floor) = @_;
     $reserved_uid_pool //= {};
+    $floor = $min if (!defined($floor) || $floor < $min);
     if (defined ($pool_id)) {
         return $pool_id if (!defined(getpwuid($pool_id)));
         return -1;
@@ -246,9 +501,9 @@ sub first_avail_uid {
         log_trace( "first_avail_uid: preferred id %d is free, using it", $preferred );
         return $preferred;
     }
-    log_info( mtx("Selecting UID from range %d to %d ...\n"),$min,$max);
+    log_info( mtx("Selecting UID from range %d to %d ...\n"),$floor,$max);
 
-    my $t = $min;
+    my $t = $floor;
     while ($t <= $max) {
        return $t if (!exists($reserved_uid_pool->{$t}) and !defined(getpwuid($t)));
        $t++;
@@ -345,7 +600,7 @@ sub read_configfile {
 
     my $conffh;
     unless( open ($conffh, q{<}, $conf_file) ) {
-       log_fatal( mtx("Can not open configuration file %s: `%s'\n"), $conf_file, $! );
+       log_fatal( mtx("Cannot open configuration file %s: `%s'\n"), $conf_file, $! );
        exit( RET_CONFFILE );
     }
     while (<$conffh>) {
@@ -647,6 +902,8 @@ sub read_config {
         uid_pool         => "",
         gid_pool         => "",
         reserve_uid_pool => "yes",
+        reuse_ids        => "no",
+        id_counter_init  => "first_free",
         reserve_gid_pool => "yes",
         loggerparms      => "",
         stdoutmsglevel   => "warn",

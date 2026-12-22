@@ -31,15 +31,15 @@ use utf8;
 
 use Getopt::Long;
 
-use Debian::AdduserCommon 3.157;
-use Debian::AdduserLogging 3.157;
-use Debian::AdduserRetvalues 3.157;
-use Debian::AdduserStatefile 3.157;
-use Debian::AdduserCreateHomedir 3.157;
+use Debian::AdduserCommon 3.160;
+use Debian::AdduserLogging 3.160;
+use Debian::AdduserRetvalues 3.160;
+use Debian::AdduserStatefile 3.160;
+use Debian::AdduserCreateHomedir 3.160;
 BEGIN {
-    if ( Debian::AdduserCommon->VERSION != version->declare('3.157') ||
-         Debian::AdduserLogging->VERSION != version->declare('3.157') ||
-         Debian::AdduserRetvalues->VERSION != version->declare('3.157') ) {
+    if ( Debian::AdduserCommon->VERSION != version->declare('3.160') ||
+         Debian::AdduserLogging->VERSION != version->declare('3.160') ||
+         Debian::AdduserRetvalues->VERSION != version->declare('3.160') ) {
            die "wrong module version in adduser, check your packaging or path";
     }
 }
@@ -350,6 +350,11 @@ if (@authorized_keys && $action ne "adduser") {
     @authorized_keys = ();
 }
 
+# an explicitly requested range overrides everything: the account gets the
+# first free id in that range and the counter is neither read nor updated
+my $range_forced = defined($new_firstuid) || defined($new_lastuid)
+                || defined($new_firstgid) || defined($new_lastgid);
+
 # $new_firstuid = $new_firstuid || $config{"first_uid"} || 1000;
 # $new_lastuid = $new_lastuid || $config{"last_uid"} || 59999;
 # $new_firstgid = $new_firstgid || $config{"first_gid"} || 1000;
@@ -467,6 +472,10 @@ $SIG{'INT'} = $SIG{'QUIT'} = $SIG{'HUP'} = 'handler';
 if ($action eq "addsysgroup") {
 
     acquire_lock();
+    my $counter_key;
+
+    # an id given by the admin does not take part in the reuse counter
+    my $gid_forced = defined($gid_option);
 
     log_trace( "addsysuser %s, uid %s", $new_name, $new_uid );
     # Check if requested group already exists and we can exit safely
@@ -496,6 +505,8 @@ if ($action eq "addsysgroup") {
     if (!defined($gid_option)) {
         $first_gid = $new_firstgid || $config{"first_system_gid"};
         $last_gid = $new_lastgid || $config{"last_system_gid"};
+        $counter_key = (id_counter_keys(\%config, 1))[1] unless ($range_forced);
+        $first_gid = id_floor($first_gid, $last_gid, $counter_key, \%config);
         $gid_option = &first_avail_gid($first_gid,
                            $last_gid,
                            $gid_pool{$new_name}{'id'},
@@ -515,6 +526,8 @@ if ($action eq "addsysgroup") {
     if( $ga_ret == RET_INVALID_NAME_FROM_USERADD ) {
         $returnvalue = RET_INVALID_NAME_FROM_USERADD;
     }
+    record_id_used($gid_option, $counter_key, \%config)
+        unless ($gid_forced || $returnvalue != RET_OK);
     release_lock(0);
     exit( $returnvalue );
 }
@@ -525,6 +538,9 @@ if ($action eq "addsysgroup") {
 ##############
 if ($action eq "addgroup") {
     acquire_lock();
+    my $counter_key;
+
+    my $gid_forced = defined($gid_option);
     if (defined egetgrnam(encode($charset, $new_name))) {
         log_fatal( mtx("The group `%s' already exists."), $new_name);
         exit( RET_OBJECT_EXISTS );
@@ -536,6 +552,8 @@ if ($action eq "addgroup") {
     if (!defined($gid_option)) {
         $first_gid = $new_firstgid || $config{"first_gid"};
         $last_gid = $new_lastgid || $config{"last_gid"};
+        $counter_key = (id_counter_keys(\%config, 0))[1] unless ($range_forced);
+        $first_gid = id_floor($first_gid, $last_gid, $counter_key, \%config);
         log_debug( "Searching for gid with first_gid=%s, last_gid=%s, new_name=%s, gid_pool=%s",
                 $first_gid,
                 $last_gid,
@@ -561,6 +579,8 @@ if ($action eq "addgroup") {
     if( $ga_ret == RET_INVALID_NAME_FROM_USERADD ) {
         $returnvalue = RET_INVALID_NAME_FROM_USERADD;
     }
+    record_id_used($gid_option, $counter_key, \%config)
+        unless ($gid_forced || $returnvalue != RET_OK);
     release_lock(0);
     exit( $returnvalue );
 }
@@ -599,6 +619,10 @@ if ($action eq 'addusertogroup') {
 ################
 if ($action eq "addsysuser") {
     acquire_lock();
+    my $counter_key;
+    my $gid_counter_key;
+
+    my $uid_forced = defined($new_uid);
 
     log_trace( "addsysuser %s, uid %s", $new_name, $new_uid );
     my $ret = existing_user_status(\%config, $new_name, $new_uid);
@@ -637,6 +661,10 @@ if ($action eq "addsysuser") {
         my $last_sys_gid  = $new_lastgid  || $config{"last_system_gid"};
         my ($first_uidgid, $last_uidgid) = &range_intersection(
             $first_sys_uid, $last_sys_uid, $first_sys_gid, $last_sys_gid);
+        ($counter_key, $gid_counter_key) = id_counter_keys(\%config, 1) unless ($range_forced);
+        ($first_uidgid, $last_uidgid) = id_floor_uidgid(
+            $first_sys_uid, $last_sys_uid, $first_sys_gid, $last_sys_gid,
+            $counter_key, $gid_counter_key, \%config);
         # TODO: Check what happens when those ranges do not overlap
         $new_uid = &first_avail_uid_gid( $first_uidgid,
                                          $last_uidgid,
@@ -657,30 +685,44 @@ if ($action eq "addsysuser") {
     elsif (!defined($new_uid) && !$make_group_also) {
         my $first_sys_uid = $new_firstuid || $config{"first_system_uid"};
         my $last_sys_uid  = $new_lastuid  || $config{"last_system_uid"};
+        $counter_key = (id_counter_keys(\%config, 1))[0] unless ($range_forced);
+        my $floor_sys_uid = id_floor($first_sys_uid, $last_sys_uid, $counter_key, \%config);
         # if the primary group is already known by GID (--gid) or by
-        # name (--ingroup), and that GID happens to also be free as a
-        # UID, prefer it, so the user ends up with matching UID/GID
-        # even though it was not created as a usergroup. Falls back
-        # to the lowest free UID in range if the GID is not free as
-        # a UID (or is outside the UID range).
+        # name (--ingroup), is named like the user (that is, it is the
+        # user's own usergroup, which merely was created beforehand),
+        # and its GID happens to also be free as a UID, prefer it, so
+        # the user ends up with matching UID/GID. A group with another
+        # name is a shared group, whose GID says nothing about the UID
+        # the user should have. Falls back to the lowest free UID in
+        # range if the GID is not free as a UID (or is outside the
+        # UID range).
         my $preferred_uid;
         if (defined($gid_option)) {
-            $preferred_uid = $gid_option;
-        } elsif ($ingroup_name) {
+            my $gname = getgrgid($gid_option);
+            $preferred_uid = $gid_option
+                if (defined($gname) && $gname eq $new_name);
+        } elsif ($ingroup_name && $ingroup_name eq $new_name) {
             $preferred_uid = egetgrnam($ingroup_name);
         }
         $new_uid = &first_avail_uid($first_sys_uid,
                                     $last_sys_uid,
                                     $uid_pool{$new_name}{'id'},
                                     $preferred_uid,
-                                    \%reserved_uid_pool);
+                                    \%reserved_uid_pool,
+                                    $floor_sys_uid);
         if ($new_uid == -1) {
             log_warn( mtx("No UID is available in the range %d-%d (FIRST_SYS_UID - LAST_SYS_UID)."),
-                $first_sys_uid,
+                $floor_sys_uid,
                 $last_sys_uid );
             log_fatal( mtx("The user `%s' was not created."), $new_name);
             exit( RET_NO_ID_IN_RANGE );
         }
+        # a UID taken over from the primary group's GID did not come out
+        # of the id counter, so it must not advance the counter either:
+        # a group with a high GID (e.g. 999) would otherwise exhaust the
+        # range for all subsequent users.
+        undef($counter_key)
+            if (defined($preferred_uid) && $new_uid == $preferred_uid);
         if (defined($gid_option)) {
             $ingroup_name = getgrgid($gid_option);
         } elsif ($ingroup_name) {
@@ -747,6 +789,11 @@ if ($action eq "addsysuser") {
         $returnvalue = RET_INVALID_NAME_FROM_USERADD;
     }
 
+    record_id_used($new_uid, $counter_key, \%config)
+        unless ($uid_forced || $returnvalue != RET_OK);
+    record_id_used($new_uid, $gid_counter_key, \%config)
+        unless ($uid_forced || $returnvalue != RET_OK);
+
     release_lock(0);
 
     if (defined($comment_tainted)) {
@@ -779,6 +826,11 @@ if ($action eq "addsysuser") {
 #############
 if ($action eq "adduser") {
     acquire_lock();
+    my $counter_key;
+    my $gid_counter_key;
+
+    # an id given by the admin does not take part in the reuse counter
+    my $uid_forced = defined($new_uid);
 
     $primary_gid=-1;
     my @supplemental_groups=();
@@ -879,25 +931,44 @@ if ($action eq "adduser") {
         $first_gid = $new_firstgid || $config{"first_gid"};
         $last_gid = $new_lastgid || $config{"last_gid"};
         #}
+
     log_trace( "first_uid %s, last_uid %s, first_gid %s, last_gid %s", $first_uid, $last_uid, $first_gid, $last_gid );
     log_info (gtx("Adding user `%s' ..."),$new_name);
 
     if (!defined($new_uid)) {
         if ( defined $ingroup_name ) {
-            # if the requested group's GID happens to also be free as a
-            # UID, prefer it, so the user ends up with matching UID/GID
-            # even though it was not created as a usergroup. Falls back
-            # to the lowest free UID in range if the GID is not free as
-            # a UID (or is outside the UID range).
-            my $ingroup_gid = egetgrnam($ingroup_name);
+            # if the requested group is named like the user (it is the
+            # user's own usergroup, which merely was created beforehand)
+            # and its GID happens to also be free as a UID, prefer it, so
+            # the user ends up with matching UID/GID. A group with another
+            # name is a shared group, whose GID says nothing about the UID
+            # of the user. Falls back to the lowest free UID in range if
+            # the GID is not free as a UID (or is outside the UID range).
+            $counter_key = (id_counter_keys(\%config, 0))[0] unless ($range_forced);
+            my $floor_uid = id_floor($first_uid, $last_uid, $counter_key, \%config);
+            my $preferred_uid;
+            $preferred_uid = egetgrnam($ingroup_name)
+                if ($ingroup_name eq $new_name);
             $new_uid = &first_avail_uid( $first_uid,
                                              $last_uid,
                                              $uid_pool{$new_name}{'id'},
-                                             $ingroup_gid,
-                                             \%reserved_uid_pool);
+                                             $preferred_uid,
+                                             \%reserved_uid_pool,
+                                             $floor_uid);
+            # a UID taken over from the primary group's GID did not come
+            # out of the id counter, so it must not advance the counter
+            # either (see addsysuser).
+            undef($counter_key)
+                if (defined($preferred_uid) && $new_uid == $preferred_uid);
         } else {
             my ($first_uidgid, $last_uidgid) = &range_intersection(
                 $first_uid, $last_uid, $first_gid, $last_gid);
+            ($counter_key, $gid_counter_key) = id_counter_keys(\%config, 0) unless ($range_forced);
+            # the gid is only consumed if the group is created here
+            undef($gid_counter_key) unless ($make_group_also);
+            ($first_uidgid, $last_uidgid) = id_floor_uidgid(
+                $first_uid, $last_uid, $first_gid, $last_gid,
+                $counter_key, $gid_counter_key, \%config);
             # TODO: Check what happens when those ranges do not overlap
             $new_uid = &first_avail_uid_gid( $first_uidgid,
                                              $last_uidgid,
@@ -1093,6 +1164,10 @@ if ($action eq "adduser") {
 
     systemcall('/usr/local/sbin/adduser.local', $new_name, $new_uid,
             $primary_gid, $home_dir) if (-x "/usr/local/sbin/adduser.local");
+    record_id_used($new_uid, $counter_key, \%config)
+        unless ($uid_forced || $returnvalue != RET_OK);
+    record_id_used($new_uid, $gid_counter_key, \%config)
+        unless ($uid_forced || $returnvalue != RET_OK);
     release_lock(0);
 
     exit( $returnvalue );
@@ -1202,8 +1277,8 @@ sub sanitize_name {
     log_trace("sanitize name %s called. name_regex_var %s, name_regex %s, Now testing all numeric. ", $name, $name_regex_var, $name_regex);
     if ($name =~ qr/^-?[\d]+$/) {
         # this check cannot be turned off
-        log_err( mtx("To avoid ambiguity with numerical UIDs, usernames which " .
-            "resemble numbers or negative numbers are not allowed.") );
+        log_err( mtx("To avoid ambiguity with numerical UIDs, usernames which" .
+            " resemble numbers or negative numbers are not allowed.") );
         exit( RET_INVALID_CHARS_IN_INPUT );
     }
 
@@ -1224,10 +1299,10 @@ sub sanitize_name {
     log_trace("sanitize_name testing %s against insane chars %s", $name, def_min_regex);
     if ($name !~ def_min_regex) {
         # this check cannot be turned off
-        log_err( mtx("To avoid problems, the username must not start with a " .
-            "dash, plus sign, or tilde, and it must not contain any of the " .
-            "following: colon, comma, slash, or any whitespace characters " .
-            "including spaces, tabs, and newlines.") );
+        log_err( mtx("To avoid problems, the username must not start with a" .
+            " dash, plus sign, or tilde, and it must not contain any of the" .
+            " following: colon, comma, slash, or any whitespace characters" .
+            " including spaces, tabs, and newlines.") );
         exit( RET_INVALID_CHARS_IN_INPUT );
     }
 
@@ -1239,22 +1314,22 @@ sub sanitize_name {
 
     log_trace("sanitize_name checking %s ieee_regex %s", $name, def_ieee_name_regex);
     if ($name !~ def_ieee_name_regex && $name_check_level < 2) {
-        log_err( mtx("To avoid problems, the username should consist only of " .
-            "letters, digits, underscores, periods, at signs and dashes, and " .
-            "not start with a dash (as defined by IEEE Std 1003.1-2001). For " .
-            "compatibility with Samba machine accounts, \$ is also supported " .
-            "at the end of the username.  (Use the `--allow-all-names' option " .
-            "to bypass this restriction.)") );
+        log_err( mtx("To avoid problems, the username should consist only of" .
+            " letters, digits, underscores, periods, at signs and dashes, and" .
+            " not start with a dash (as defined by IEEE Std 1003.1-2001). For" .
+            " compatibility with Samba machine accounts, \$ is also supported" .
+            " at the end of the username.  (Use the `--allow-all-names' option" .
+            " to bypass this restriction.)") );
         exit( RET_INVALID_CHARS_IN_INPUT );
     }
 
     if ($name_check_level) {
         log_info( mtx("Allowing use of questionable username.") );
     } else {
-        log_err( mtx("Please enter a username matching the regular expression " .
-            "configured via the %s configuration variable.  Use the " .
-            "`--allow-bad-names' option to relax this check or reconfigure " .
-            "%s in configuration."), $name_regex_var, $name_regex_var );
+        log_err( mtx("Please enter a username matching the regular expression" .
+            " configured via the %s configuration variable.  Use the" .
+            " `--allow-bad-names' option to relax this check or reconfigure" .
+            " %s in configuration."), $name_regex_var, $name_regex_var );
         exit( RET_INVALID_CHARS_IN_INPUT );
     }
 

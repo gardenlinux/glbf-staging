@@ -217,8 +217,10 @@ If \fB\-\-ingroup\fP is given
 to add the new user to an already existing group
 instead of a new usergroup,
 this combined search does not apply.
-Instead,
-if the requested group's GID happens to also be free as a UID
+If the requested group has the same name as the new user,
+that is, it is the user's own usergroup
+which has merely been created beforehand,
+and its GID happens to also be free as a UID
 within the configured UID range,
 \fBadduser\fP prefers that number for the new user's UID,
 so the user still ends up with a UID matching the group's GID
@@ -228,6 +230,10 @@ or falls outside the UID range,
 \fBadduser\fP falls back to choosing
 the first available UID from the UID range,
 as it always did.
+A group with a different name is a shared group
+whose GID has no relation to the user,
+so for such a group the UID is always chosen from the UID range
+and never taken from the group.
 .PP
 Finally, the UID and/or GID can each be set fully manually
 with the \fB\-\-uid\fP and \fB\-\-gid\fP options,
@@ -266,7 +272,7 @@ To set up an encrypted home directory for the new user, add the
 .B \-\-encrypt\-home
 option.
 For more information, refer to the \-b option of
-.BR ecryptfs-setup-private(1).
+.BR ecryptfs-setup-private (1).
 
 .SS "Add a system user"
 If called with one non-option argument and the \fB\-\-system\fP option,
@@ -313,8 +319,8 @@ rather than assigning the user and group different numbers.
 If instead \fB\-\-gid\fP or \fB\-\-ingroup\fP is used
 to assign an already existing group as primary group,
 this combined search does not apply.
-Instead,
-if that group's GID happens to also be free as a UID
+If that group has the same name as the new system user,
+and its GID happens to also be free as a UID
 within the configured UID range,
 \fBadduser\fP prefers that number for the new system user's UID.
 Note that for a non-system user (see above),
@@ -325,6 +331,8 @@ or falls outside the UID range,
 \fBadduser\fP falls back to choosing
 the first available UID from the UID range,
 as it always did.
+The same applies to a group with a different name,
+which is a shared group whose GID has no relation to the user.
 .PP
 If no home directory is specified,
 the default home directory for a new system user

@@ -1,3 +1,43 @@
+adduser (3.161) unstable; urgency=medium
+
+  adduser no longer hands out an id a second time. It keeps a counter of
+  the highest id it has handed out in /var/lib/adduser/state, separately
+  for the system and the normal range, and 1155920never allocates an id below
+  it. That way the uid or gid of a deleted account is not given to a new
+  account, which could otherwise inherit files, processes or permissions
+  that were left behind. The ids of accounts that were deleted before the
+  counter existed are not known and cannot be protected, unless you set
+  ID_COUNTER_INIT=highest in /etc/adduser.conf before the first id is
+  allocated: then the counter starts above the highest id in use.
+
+  If you prefer the old behavior, where adduser always takes the lowest
+  free id of the range, set REUSE_IDS=yes in /etc/adduser.conf. Explicit
+  ranges on the command line (--firstuid and friends) and ids requested
+  with --uid or --gid do not use the counter. The new options are
+  documented in adduser.conf(5).
+
+  adduser --ingroup GROUP prefers the GID of GROUP as UID of the new
+  user, if that number is free as a UID and GROUP has the same name as
+  the new user, which is the case this was made for: a usergroup that has
+  been created beforehand. A group with another name is probably a
+  shared group, and its GID says nothing about the UID that the user
+  should have. Such users now get an id from the range as usual.
+
+  adduser 3.160, which was only in unstable for a few days, recorded
+  such a preferred id in the counter. A group with a high gid, for
+  example 999, moved the counter of the system range to the end of the
+  range, so that adduser --system complained that all ids up to 999 had
+  been assigned and refused to create any more system users. This has
+  been fixed. If you upgrade from 3.160, the package repairs a counter
+  that sits at the end of its range by setting it to the end of the
+  unbroken run of ids in use that starts at the first id of the range.
+  The ids of accounts deleted behind that run can be handed out again.
+  The counter is the line starting with "@global:" in
+  /var/lib/adduser/state; if the repair does not suit your system, you
+  can edit or remove the line, or remove the whole file to start over.
+
+ -- Marc Haber <mh+debian-packages@zugschlus.de>  Tue, 01 Dec 2026 12:00:00 +0100
+
 adduser (3.155) unstable; urgency=medium
 
   The GROUPHOMES, LETTERHOMES, SGID_HOME and QUOTAUSER options were
@@ -57,13 +97,13 @@ adduser (3.130) unstable; urgency=low
   installations are probably using a directory service like LDAP and Active
   Directory to manage their users and do not use adduser anyway. If you're
   using one of these options and want them to stay, please write that to
-  #1025623 and let us know. Some kind of help and committment, for example
+  #1025623 and let us know. Some kind of help and commitment, for example
   verified autopkgtest scripts, would be appreciated and make it easier for
   us to keep the feature around.
 
   We are planning to deprecate and remove the QUOTAUSER configuration
   option. If you're using this, please write that to #1026898 and let us
-  know. Some kind of help and committment, for example verified autopkg
+  know. Some kind of help and commitment, for example verified autopkg
   testscripts, would be appreciated and make it easier for us to keep
   the feature around.
 

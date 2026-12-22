@@ -91,6 +91,20 @@ Defaults to \fI1000\fP - \fI59999\fP.
 .B GID_POOL
 See \fBUID_POOL\fP.
 .TP
+.B ID_COUNTER_INIT
+Where the id counter starts on a system that does not have one yet.
+With \fIfirst_free\fP,
+the counter only comes into existence when \fBadduser\fR(8) hands out an id,
+so ids below the highest one already in use remain available.
+With \fIhighest\fP,
+the counter starts above the highest id currently in use in the range,
+which also protects the ids of accounts that were deleted
+before the counter existed,
+at the price of never filling the gaps below it.
+This option has no effect once the counter exists,
+or if \fBREUSE_IDS\fP is set to \fIyes\fP.
+Defaults to \fIfirst_free\fP.
+.TP
 .B LAST_SYSTEM_GID
 .TQ
 .B LAST_GID
@@ -116,6 +130,26 @@ Controls whether the UID and GID values that are listed in the pool
 files are truly reserved.
 See UID AND GID POOLS in the NOTES section.
 Defaults to \fIyes\fR.
+.TP
+.B REUSE_IDS
+Controls whether an id that has already been handed out by \fBadduser\fR(8)
+may be handed out again after the account has been deleted.
+With \fIno\fP,
+a counter is kept in \fI/var/lib/adduser/state\fP
+and no id below it is allocated again,
+so a uid or gid is used at most once on this system.
+An explicit range given on the command line
+(\fB\-\-firstuid\fP, \fB\-\-lastuid\fP, \fB\-\-firstgid\fP, \fB\-\-lastgid\fP)
+overrides the counter:
+the first free id of that range is used
+and the counter is neither read nor updated.
+Ids requested with \fB\-\-uid\fP or \fB\-\-gid\fP never take part in the counter.
+The same holds for a uid that is taken over from the gid
+of an existing primary group (see \fB\-\-ingroup\fP in \fBadduser\fR(8)):
+it is not counted, so a group with a high gid
+does not make the range look used up.
+See \fBID_COUNTER_INIT\fP.
+Defaults to \fIno\fR.
 .TP
 .B SKEL
 The directory from which
@@ -226,6 +260,8 @@ by accounts that are not in the pool.
 
 .SH FILES
 .I /etc/adduser.conf
+.br
+.I /var/lib/adduser/state
 .SH SEE ALSO
 .BR deluser.conf (5),
 .BR addgroup (8),

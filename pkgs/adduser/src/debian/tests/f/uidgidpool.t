@@ -206,6 +206,7 @@ $confhash{"FIRST_UID"}="$firstuid";
 $confhash{"FIRST_GID"}="$firstgid";
 $confhash{"RESERVE_UID_POOL"}="no";
 $confhash{"RESERVE_GID_POOL"}="no";
+$confhash{"REUSE_IDS"}="yes";
 apply_config_hash(\%confhash);
 
 # test not reserved uid in pool
@@ -281,6 +282,7 @@ $confhash{"FIRST_UID"}="$firstuid";
 $confhash{"FIRST_GID"}="$firstgid";
 $confhash{"RESERVE_UID_POOL"}="no";
 $confhash{"RESERVE_GID_POOL"}="no";
+$confhash{"REUSE_IDS"}="yes";
 apply_config_hash(\%confhash);
 
 # test not reserved uid in pool

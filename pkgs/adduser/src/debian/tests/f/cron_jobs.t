@@ -2,7 +2,7 @@
 
 # Ref: https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1006899
 
-# this test is skipped if /usr/bin/crontab is not foudn 
+# this test is skipped if /usr/bin/crontab is not found 
 
 use diagnostics;
 use strict;
