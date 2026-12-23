@@ -1,3 +1,119 @@
+glibc (2.44-6) unstable; urgency=medium
+
+  [ Samuel Thibault ]
+  * debian/testsuite-xfail-debian.mk: Update hurd results.
+
+ -- Aurelien Jarno <aurel32@debian.org>  Wed, 16 Dec 2026 23:33:22 +0100
+
+glibc (2.44-5) experimental; urgency=medium
+
+  [ Aurelien Jarno ]
+  * debian/patches/git-updates.diff: update from upstream stable branch:
+    - Fix tst-nscd-basic with toolchain defaulting to --no-as-needed
+    - Fix tst-nscd-basic with local resolver running on 127.0.0.1
+
+ -- Aurelien Jarno <aurel32@debian.org>  Mon, 14 Dec 2026 06:41:06 +0100
+
+glibc (2.44-4) experimental; urgency=medium
+
+  * Merge sid changes.
+
+ -- Aurelien Jarno <aurel32@debian.org>  Tue, 08 Dec 2026 22:55:22 +0100
+
+glibc (2.44-3) experimental; urgency=medium
+
+  [ Aurelien Jarno ]
+  * debian/rules.d/build.mk: only pass --enable-cet=permissive on Linux.
+  * debian/patches/git-updates.diff: update from upstream stable branch:
+    - Remove POSIX aliases to some spawn functions added in the initial
+      2.44 release.
+    - Fix intermittent nptl/tst-cancel32 failure on LoongArch.
+
+  [ Samuel Thibault ]
+  * debian/patches/hurd-i386/git-xfail-setpshared.diff: Fix xfailing tests
+    using setpshared.
+
+ -- Aurelien Jarno <aurel32@debian.org>  Sun, 04 Oct 2026 14:05:32 +0200
+
+glibc (2.44-2) experimental; urgency=medium
+
+  [ Samuel Thibault ]
+  * debian/testsuite-xfail-debian.mk: Update hurd results.
+  * debian/patches/hurd-i386/git-tst-backtrace.diff: Fix tst-backtrace[56].
+
+  [ Aurelien Jarno ]
+  * debian/patches/git-updates.diff: update from upstream stable branch:
+    - Do not load cache extensions from an old-format ld.so.cache
+    - Drop nonnull attribute for fchmodat, faccessat, fchownat, openat,
+      openat2's path argument
+    - Fix tst-shstk-legacy-1{f,g} with a toolchain defaulting to --as-needed
+  * debian/rules.d/build.mk: configure with --enable-cet=permissive when
+    dpkg-buildflags has -fcf-protection.  Closes: #1114518.
+
+ -- Aurelien Jarno <aurel32@debian.org>  Sun, 20 Sep 2026 15:39:36 +0200
+
+glibc (2.44-1) experimental; urgency=medium
+
+  [ Aurelien Jarno ]
+  * New upstream release:
+    - debian/patches/localedata/sort-UTF8-first.diff: rebased.
+    - debian/patches/hurd-i386/local-enable-ldconfig.diff: rebased.
+    - debian/patches/hurd-i386/tg-libc_rwlock_recursive.diff: dropped,
+      obsolete.
+    - debian/patches/hurd-i386/git-fork-gdb.diff: upstreamed.
+    - debian/patches/hurd-i386/git-sig-sig-mmx-fix.diff: upstreamed.
+    - debian/patches/hurd-i386/git-cancel-sig.diff: upstreamed.
+    - debian/patches/hurd-i386/git-mach_send_eintr.diff: upstreamed.
+    - debian/patches/hurd-i386/git-itimer-lock.diff: upstreamed.
+    - debian/patches/hurd-i386/git-posix-timers.diff: upstreamed.
+    - debian/patches/hurd-i386/git-sig-alarm.diff: upstreamed.
+    - debian/patches/hurd-i386/git-libio-mtsafe.diff: upstreamed.
+    - debian/patches/hurd-i386/git-timedrwlock-unlock.diff: upstreamed.
+    - debian/patches/hurd-i386/git-sigtimedwait-timeout.diff: upstreamed.
+    - debian/patches/hurd-i386/git-MSG_EXAMINE.diff: upstreamed.
+    - debian/patches/hurd-i386/git-interrupt-EINTR.diff: upstreamed.
+    - debian/patches/hurd-i386/git-SEM_FAILED.diff: upstreamed.
+    - debian/patches/hurd-i386/git-tst-fix.diff: upstreamed.
+    - debian/patches/hurd-i386/git-SO_TIMESTAMP.diff: upstreamed.
+    - debian/patches/hurd-i386/git-path_mounted.diff: upstreamed.
+    - debian/patches/any/local-ldconfig-multiarch.diff: refreshed.
+    - debian/symbols.wildcards: add 2.44.
+    - debian/sysdeps/arm64.mk: stop passing --enable-memory-tagging to
+      configure, support for it was removed upstream.
+  * debian/patches/git-updates.diff: update from upstream stable branch.
+
+  [ Samuel Thibault ]
+  * debian/patches/hurd-i386/submitted-net.diff: rebased.
+
+ -- Aurelien Jarno <aurel32@debian.org>  Mon, 10 Aug 2026 15:02:03 +0200
+
+glibc (2.43-10) unstable; urgency=medium
+
+  [ Samuel Thibault ]
+  * debian/testsuite-xfail-debian.mk: Update hurd results.
+
+  [ Aurelien Jarno ]
+  * debian/patches/git-updates.diff: update from upstream stable branch:
+    - Drop debian/patches/local-CVE-2026-136270-fix.patch (upstreamed).
+    - Drop debian/patches/local-CVE-2026-136270-test.patch (upstreamed).
+    - Restore the caller's cancellation state in sem_open.
+    - Fix MB_CUR_MAX in locales with stateful converters (CVE-2026-146838).
+      Closes: #1157142.
+    - Fix double free in re_copy_regs (CVE-2026-145112).  Closes: #1157145.
+    - Fix inconsistent tie rounding in AdvSIMD pow/powf/powr/powrf functions.
+    - Fix check_matching return value on allocation failure.
+    - Fix a context leak and assert on crafted response from a DNS server with
+      RES_NOAAAA.
+    - Fix out-of-bound read with overlong server responses with RES_NOAAAA
+      response from a DNS server with RES_NOAAAA (CVE-2026-148716).  Closes:
+      #1157200.
+
+  [ Florian Schmaus ]
+  * debian/debhelper.in/libc.{preinst,postinst}: only load debconf in
+    DPKG_ROOT if it is installed there.  Closes: #1157583.
+
+ -- Aurelien Jarno <aurel32@debian.org>  Wed, 16 Dec 2026 23:24:50 +0100
+
 glibc (2.43-9) unstable; urgency=medium
 
   [ Samuel Thibault ]
