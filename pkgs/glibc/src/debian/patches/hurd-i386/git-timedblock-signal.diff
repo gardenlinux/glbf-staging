@@ -29,11 +29,11 @@ index 06244bde6c..2b51f532bd 100644
  		    timeout, MACH_PORT_NULL);
    if (err == EMACH_RCV_TIMED_OUT)
      return ETIMEDOUT;
--  if ((MSG_OPTIONS & MACH_RCV_INTERRUPT) && err == MACH_RCV_INTERRUPTED)
+-  if ((MSG_OPTIONS & MACH_RCV_INTERRUPT) != 0 && err == MACH_RCV_INTERRUPTED)
 -    return EINTR;
 +  if (err == MACH_RCV_INTERRUPTED)
 +    {
-+      if ((MSG_OPTIONS & MACH_RCV_INTERRUPT))
++      if ((MSG_OPTIONS & MACH_RCV_INTERRUPT) != 0)
 +	return EINTR;
 +      else
 +	/* Re-convert absolute time to relative time.  */
