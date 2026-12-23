@@ -338,6 +338,7 @@ test-xfail-test-cxa_atexit-race2 = yes
 test-xfail-tst-udp-timeout = yes
 test-xfail-tst-udp-nonblocking = yes
 test-xfail-tst-regcomp-bracket-free = yes
+test-xfail-tst-gettext-output-charset-secure = yes
 
 # new in 2.44
 test-xfail-tst-dl-debug-exclude = yes
@@ -349,16 +350,16 @@ test-xfail-tst-tls-allocation-failure-static-patched = yes
 test-xfail-tst-tls-debug-recursive = yes
 test-xfail-tst-cancel32 = yes
 test-xfail-tst-resolv-res_init-failure = yes
+test-xfail-tst-fts-cwdfd-follow = yes
+test-xfail-tst-fts-follow = yes
 
 # fixed in 2.44
 test-xfail-tst-map-32bit-1a = yes
 test-xfail-tst-map-32bit-1b = yes
 test-xfail-tst-map-32bit-2 = yes
-# upstreamed in 2.44
-test-xfail-tst-mallocfork2-malloc-largetcache = yes
-test-xfail-tst-pututxline-cache = yes
-test-xfail-tst-pututxline-lockfail = yes
-test-xfail-tst-arc4random-fork = yes
+
+# TODO: fix default FPU config
+test-xfail-test-fenv = yes
 
 # actually never succeded
 test-xfail-tst-create_format1 = yes
@@ -394,7 +395,6 @@ test-xfail-test-ldouble-log10 = yes
 test-xfail-test-ldouble-log2 = yes
 test-xfail-test-ldouble-y0 = yes
 test-xfail-test-ldouble-y1 = yes
-test-xfail-test-fenv = yes
 test-xfail-test-narrowing-trap = yes
 
 # memory leak

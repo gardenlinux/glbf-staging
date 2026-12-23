@@ -13,8 +13,10 @@ kernel_compare_versions () {
 
 if [ "$type" != abort-upgrade ]
 then
-    # Load debconf module if available and usable
+    # Load debconf module if available and usable. In a chrootless
+    # installation into DPKG_ROOT, load it only if it is installed there too.
     if [ -f /usr/share/debconf/confmodule ] && \
+       { [ -z "$DPKG_ROOT" ] || [ -f "$DPKG_ROOT/usr/share/debconf/confmodule" ]; } && \
        ( [ "$DEBCONF_USE_CDEBCONF" ] || perl -e "" 2>/dev/null ) ; then
         . /usr/share/debconf/confmodule
         USE_DEBCONF=1

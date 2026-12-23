@@ -15,9 +15,14 @@ checkpkgver () {
 
 if [ "$type" = configure ]
 then
-    # Load debconf module if available
-    if [ -f /usr/share/debconf/confmodule ] ; then
+    # Load debconf module if available. In a chrootless installation
+    # into DPKG_ROOT, load it only if it is installed there too.
+    if [ -f /usr/share/debconf/confmodule ] && \
+       { [ -z "$DPKG_ROOT" ] || [ -f "$DPKG_ROOT/usr/share/debconf/confmodule" ]; } ; then
 	. /usr/share/debconf/confmodule
+	USE_DEBCONF=1
+    else
+	USE_DEBCONF=
     fi
 
     # Only change LC_ALL after loading debconf to ensure the debconf templates
@@ -39,7 +44,7 @@ then
 	    __NSS_CHECK__
 	    if [ -n "$services" ]; then
 
-	        if [ -f /usr/share/debconf/confmodule ] ; then
+	        if [ "$USE_DEBCONF" ] ; then
 		    db_version 2.0
 		    db_input critical libraries/restart-without-asking || true
 		    db_go || true
@@ -114,7 +119,7 @@ then
 		    done
 		    echo
 		    if [ -n "$failed" ]; then
-	        	if [ -f /usr/share/debconf/confmodule ] ; then
+			if [ "$USE_DEBCONF" ] ; then
 		    	    db_fset glibc/restart-failed seen false
 			    db_subst glibc/restart-failed services "$failed"
 			    db_input critical glibc/restart-failed || true
@@ -138,7 +143,7 @@ then
 		fi
                 # Shut down the frontend, to make sure none of the
 		# restarted services keep a connection open to it
-	        if [ -f /usr/share/debconf/confmodule ] ; then
+	        if [ "$USE_DEBCONF" ] ; then
 		    db_stop
 		fi
 	    else
