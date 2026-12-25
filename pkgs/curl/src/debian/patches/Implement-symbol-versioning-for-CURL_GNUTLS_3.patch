@@ -104,10 +104,10 @@ Forwarded: not-needed
  create mode 100644 lib/libcurl-gnutls.vers.in
 
 diff --git a/configure.ac b/configure.ac
-index ee5e8b1..2e966ea 100644
+index 3a5bebe..a7f1271 100644
 --- a/configure.ac
 +++ b/configure.ac
-@@ -5506,6 +5506,7 @@ AC_CONFIG_FILES([\
+@@ -5502,6 +5502,7 @@ AC_CONFIG_FILES([\
    lib/Makefile \
    scripts/Makefile \
    lib/libcurl.vers \
@@ -129,10 +129,10 @@ index c7d22d7..5d0a3c0 100644
  libcurl_la_LDFLAGS_EXTRA += -Wl,--version-script=libcurl.vers
  endif
 diff --git a/lib/curl_share.c b/lib/curl_share.c
-index 21ed3e9..064f92a 100644
+index 47f7011..f8544b2 100644
 --- a/lib/curl_share.c
 +++ b/lib/curl_share.c
-@@ -94,6 +94,13 @@ CURLSH *curl_share_init(void)
+@@ -99,6 +99,13 @@ CURLSH *curl_share_init(void)
    }
    return share;
  }
@@ -144,10 +144,10 @@ index 21ed3e9..064f92a 100644
 +__asm__(".symver __curl_compat_curl_share_init, curl_share_init@CURL_GNUTLS_3");
 +#endif
  
- static uint32_t share_ref_inc(struct Curl_share *share)
+ static bool share_has_been_shared(struct Curl_share *share)
  {
-@@ -355,6 +362,13 @@ CURLSHcode curl_share_setopt(CURLSH *sh, CURLSHoption option, ...)
- 
+@@ -316,6 +323,13 @@ CURLSHcode curl_share_setopt(CURLSH *sh, CURLSHoption option, ...)
+   va_end(param);
    return res;
  }
 +#if !defined(CURL_STATICLIB) && defined(USE_GNUTLS)
@@ -160,8 +160,8 @@ index 21ed3e9..064f92a 100644
  
  CURLSHcode curl_share_cleanup(CURLSH *sh)
  {
-@@ -370,6 +384,13 @@ CURLSHcode curl_share_cleanup(CURLSH *sh)
-   share_unlink(&share, NULL, locked);
+@@ -337,6 +351,13 @@ CURLSHcode curl_share_cleanup(CURLSH *sh)
+   share_unlink(&share);
    return CURLSHE_OK;
  }
 +#if !defined(CURL_STATICLIB) && defined(USE_GNUTLS)
@@ -175,7 +175,7 @@ index 21ed3e9..064f92a 100644
  CURLSHcode Curl_share_lock_share(struct Curl_share *share,
                                   struct Curl_easy *data,
 diff --git a/lib/easy.c b/lib/easy.c
-index 708b802..2b83b38 100644
+index 9271924..883773f 100644
 --- a/lib/easy.c
 +++ b/lib/easy.c
 @@ -241,6 +241,13 @@ CURLcode curl_global_init(long flags)
@@ -301,9 +301,9 @@ index 708b802..2b83b38 100644
 +__asm__(".symver __curl_compat_curl_easy_getinfo, curl_easy_getinfo@CURL_GNUTLS_3");
 +#endif
  
- static CURLcode dupset(struct Curl_easy *dst, struct Curl_easy *src)
- {
-@@ -1129,6 +1191,13 @@ fail:
+ static CURLcode dup_frzn_strs(struct Curl_frzn_strs **pdest,
+                               struct Curl_frzn_strs *src)
+@@ -1171,6 +1233,13 @@ fail:
    CURL_EAPI_LEAVE(&guard);
    return NULL;
  }
@@ -317,8 +317,8 @@ index 708b802..2b83b38 100644
  
  /*
   * curl_easy_reset() is an external interface that allows an app to re-
-@@ -1173,6 +1242,13 @@ void curl_easy_reset(CURL *curl)
-   }
+@@ -1224,6 +1293,13 @@ void curl_easy_reset(CURL *curl)
+ out:
    CURL_EAPI_LEAVE(&guard);
  }
 +#if !defined(CURL_STATICLIB) && defined(USE_GNUTLS)
@@ -331,7 +331,7 @@ index 708b802..2b83b38 100644
  
  /*
   * curl_easy_pause() allows an application to pause or unpause a specific
-@@ -1243,6 +1319,13 @@ out:
+@@ -1295,6 +1371,13 @@ out:
    CURL_EAPI_LEAVE(&guard);
    return result;
  }
@@ -345,7 +345,7 @@ index 708b802..2b83b38 100644
  
  static CURLcode easy_connection(struct Curl_easy *data,
                                  struct connectdata **connp)
-@@ -1292,6 +1375,12 @@ CURLcode Curl_easy_recv(struct Curl_easy *data,
+@@ -1344,6 +1427,12 @@ CURLcode Curl_easy_recv(struct Curl_easy *data,
    *n = 0;
    return Curl_conn_recv(data, buffer, buflen, n);
  }
@@ -358,7 +358,7 @@ index 708b802..2b83b38 100644
  
  CURLcode curl_easy_recv(CURL *curl, void *buffer, size_t buflen, size_t *n)
  {
-@@ -1385,6 +1474,12 @@ out:
+@@ -1437,6 +1526,12 @@ out:
    CURL_EAPI_LEAVE(&guard);
    return result;
  }
@@ -371,7 +371,7 @@ index 708b802..2b83b38 100644
  
  /*
   * Performs connection upkeep for the given session handle.
-@@ -1401,6 +1496,13 @@ CURLcode curl_easy_upkeep(CURL *curl)
+@@ -1453,6 +1548,13 @@ CURLcode curl_easy_upkeep(CURL *curl)
    CURL_EAPI_LEAVE(&guard);
    return result;
  }
@@ -385,7 +385,7 @@ index 708b802..2b83b38 100644
  
  CURLcode curl_easy_ssls_import(CURL *curl, const char *session_key,
                                 const unsigned char *shmac, size_t shmac_len,
-@@ -1429,6 +1531,14 @@ CURLcode curl_easy_ssls_import(CURL *curl, const char *session_key,
+@@ -1481,6 +1583,14 @@ CURLcode curl_easy_ssls_import(CURL *curl, const char *session_key,
    return CURLE_NOT_BUILT_IN;
  #endif
  }
@@ -400,7 +400,7 @@ index 708b802..2b83b38 100644
  
  CURLcode curl_easy_ssls_export(CURL *curl,
                                 curl_ssls_export_cb *export_fn,
-@@ -1454,6 +1564,14 @@ CURLcode curl_easy_ssls_export(CURL *curl,
+@@ -1506,6 +1616,14 @@ CURLcode curl_easy_ssls_export(CURL *curl,
    return CURLE_NOT_BUILT_IN;
  #endif
  }
@@ -577,10 +577,10 @@ index 32f94cb..63ea9b5 100644
  /*
   * Curl_hexencode()
 diff --git a/lib/formdata.c b/lib/formdata.c
-index 7edb2b4..284dc48 100644
+index dc774f5..a6515b4 100644
 --- a/lib/formdata.c
 +++ b/lib/formdata.c
-@@ -627,6 +627,12 @@ CURLFORMcode curl_formadd(struct curl_httppost **httppost,
+@@ -626,6 +626,12 @@ CURLFORMcode curl_formadd(struct curl_httppost **httppost,
    va_end(arg);
    return form;
  }
@@ -593,7 +593,7 @@ index 7edb2b4..284dc48 100644
  
  /*
   * curl_formget()
-@@ -668,6 +674,12 @@ int curl_formget(struct curl_httppost *form, void *arg,
+@@ -666,6 +672,12 @@ int curl_formget(struct curl_httppost *form, void *arg,
    Curl_mime_cleanpart(&toppart);
    return (int)result;
  }
@@ -606,7 +606,7 @@ index 7edb2b4..284dc48 100644
  
  /*
   * curl_formfree() is an external function to free up a whole form post
-@@ -698,6 +710,12 @@ void curl_formfree(struct curl_httppost *form)
+@@ -696,6 +708,12 @@ void curl_formfree(struct curl_httppost *form)
      form = next;
    } while(form); /* continue */
  }
@@ -619,7 +619,7 @@ index 7edb2b4..284dc48 100644
  
  /* Set mime part name, taking care of non null-terminated name string. */
  static CURLcode setname(curl_mimepart *part, const char *name, size_t len)
-@@ -859,6 +877,12 @@ CURLFORMcode curl_formadd(struct curl_httppost **httppost,
+@@ -857,6 +875,12 @@ CURLFORMcode curl_formadd(struct curl_httppost **httppost,
    (void)last_post;
    return CURL_FORMADD_DISABLED;
  }
@@ -632,7 +632,7 @@ index 7edb2b4..284dc48 100644
  
  int curl_formget(struct curl_httppost *form, void *arg,
                   curl_formget_callback append)
-@@ -868,11 +892,23 @@ int curl_formget(struct curl_httppost *form, void *arg,
+@@ -866,11 +890,23 @@ int curl_formget(struct curl_httppost *form, void *arg,
    (void)append;
    return CURL_FORMADD_DISABLED;
  }
@@ -729,10 +729,10 @@ index 64c41aa..a8f54ca 100644
 +#endif
  #endif
 diff --git a/lib/http2.c b/lib/http2.c
-index 2f2094a..17e3dbc 100644
+index e9f49a4..21e6fe2 100644
 --- a/lib/http2.c
 +++ b/lib/http2.c
-@@ -689,6 +689,14 @@ char *curl_pushheader_bynum(struct curl_pushheaders *h, size_t num)
+@@ -688,6 +688,14 @@ char *curl_pushheader_bynum(struct curl_pushheaders *h, size_t num)
    }
    return NULL;
  }
@@ -747,7 +747,7 @@ index 2f2094a..17e3dbc 100644
  
  /*
   * push header access function. Only to be used from within the push callback
-@@ -723,6 +731,14 @@ char *curl_pushheader_byname(struct curl_pushheaders *h, const char *name)
+@@ -722,6 +730,14 @@ char *curl_pushheader_byname(struct curl_pushheaders *h, const char *name)
    }
    return NULL;
  }
@@ -762,7 +762,7 @@ index 2f2094a..17e3dbc 100644
  
  static struct Curl_easy *h2_duphandle(struct Curl_cfilter *cf,
                                        struct Curl_easy *data)
-@@ -2999,6 +3015,14 @@ char *curl_pushheader_bynum(struct curl_pushheaders *h, size_t num)
+@@ -3009,6 +3025,14 @@ char *curl_pushheader_bynum(struct curl_pushheaders *h, size_t num)
    (void)num;
    return NULL;
  }
@@ -777,7 +777,7 @@ index 2f2094a..17e3dbc 100644
  
  char *curl_pushheader_byname(struct curl_pushheaders *h, const char *name)
  {
-@@ -3006,5 +3030,13 @@ char *curl_pushheader_byname(struct curl_pushheaders *h, const char *name)
+@@ -3016,5 +3040,13 @@ char *curl_pushheader_byname(struct curl_pushheaders *h, const char *name)
    (void)name;
    return NULL;
  }
@@ -909,10 +909,10 @@ index 0000000..e12aa2d
 +  local: *;
 +} CURL_@CURL_LIBCURL_VERSIONED_SYMBOLS_PREFIX@3;
 diff --git a/lib/mime.c b/lib/mime.c
-index f491f22..53e0a16 100644
+index 7b42e4c..e753a06 100644
 --- a/lib/mime.c
 +++ b/lib/mime.c
-@@ -1122,6 +1122,12 @@ void curl_mime_free(curl_mime *mime)
+@@ -1141,6 +1141,12 @@ void curl_mime_free(curl_mime *mime)
      }
    }
  }
@@ -925,7 +925,7 @@ index f491f22..53e0a16 100644
  
  static bool mime_is_too_deep(const curl_mimepart *part, size_t call_depth)
  {
-@@ -1265,6 +1271,12 @@ curl_mime *curl_mime_init(void *easy)
+@@ -1273,6 +1279,12 @@ curl_mime *curl_mime_init(void *easy)
  
    return mime;
  }
@@ -938,7 +938,7 @@ index f491f22..53e0a16 100644
  
  /* Initialize a mime part. */
  void Curl_mime_initpart(curl_mimepart *part)
-@@ -1298,6 +1310,13 @@ curl_mimepart *curl_mime_addpart(curl_mime *mime)
+@@ -1306,6 +1318,13 @@ curl_mimepart *curl_mime_addpart(curl_mime *mime)
  
    return part;
  }
@@ -952,7 +952,7 @@ index f491f22..53e0a16 100644
  
  /* Set mime part name. */
  CURLcode curl_mime_name(curl_mimepart *part, const char *name)
-@@ -1315,6 +1334,12 @@ CURLcode curl_mime_name(curl_mimepart *part, const char *name)
+@@ -1323,6 +1342,12 @@ CURLcode curl_mime_name(curl_mimepart *part, const char *name)
  
    return CURLE_OK;
  }
@@ -965,7 +965,7 @@ index f491f22..53e0a16 100644
  
  /* Set mime part remote filename. */
  CURLcode curl_mime_filename(curl_mimepart *part, const char *filename)
-@@ -1332,6 +1357,13 @@ CURLcode curl_mime_filename(curl_mimepart *part, const char *filename)
+@@ -1340,6 +1365,13 @@ CURLcode curl_mime_filename(curl_mimepart *part, const char *filename)
  
    return CURLE_OK;
  }
@@ -979,7 +979,7 @@ index f491f22..53e0a16 100644
  
  /* Set mime part content from memory data. */
  CURLcode curl_mime_data(curl_mimepart *part, const char *data, size_t datasize)
-@@ -1359,6 +1391,12 @@ CURLcode curl_mime_data(curl_mimepart *part, const char *data, size_t datasize)
+@@ -1367,6 +1399,12 @@ CURLcode curl_mime_data(curl_mimepart *part, const char *data, size_t datasize)
  
    return CURLE_OK;
  }
@@ -992,7 +992,7 @@ index f491f22..53e0a16 100644
  
  /* Set mime part content from named local file. */
  CURLcode curl_mime_filedata(curl_mimepart *part, const char *filename)
-@@ -1407,6 +1445,13 @@ CURLcode curl_mime_filedata(curl_mimepart *part, const char *filename)
+@@ -1415,6 +1453,13 @@ CURLcode curl_mime_filedata(curl_mimepart *part, const char *filename)
    }
    return result;
  }
@@ -1006,7 +1006,7 @@ index f491f22..53e0a16 100644
  
  /* Set mime part type. */
  CURLcode curl_mime_type(curl_mimepart *part, const char *mimetype)
-@@ -1424,6 +1469,12 @@ CURLcode curl_mime_type(curl_mimepart *part, const char *mimetype)
+@@ -1432,6 +1477,12 @@ CURLcode curl_mime_type(curl_mimepart *part, const char *mimetype)
  
    return CURLE_OK;
  }
@@ -1019,7 +1019,7 @@ index f491f22..53e0a16 100644
  
  static const struct mime_encoder encoders[] = {
    { "binary", encoder_nop_read, encoder_nop_size },
-@@ -1456,6 +1507,13 @@ CURLcode curl_mime_encoder(curl_mimepart *part, const char *encoding)
+@@ -1464,6 +1515,13 @@ CURLcode curl_mime_encoder(curl_mimepart *part, const char *encoding)
  
    return result;
  }
@@ -1033,8 +1033,8 @@ index f491f22..53e0a16 100644
  
  /* Set mime part headers. */
  CURLcode curl_mime_headers(curl_mimepart *part,
-@@ -1474,6 +1532,13 @@ CURLcode curl_mime_headers(curl_mimepart *part,
-     part->flags |= MIME_USERHEADERS_OWNER;
+@@ -1502,6 +1560,13 @@ CURLcode Curl_mime_frzn_headers(curl_mimepart *part,
+   }
    return CURLE_OK;
  }
 +#if !defined(CURL_STATICLIB) && defined(USE_GNUTLS)
@@ -1047,7 +1047,7 @@ index f491f22..53e0a16 100644
  
  /* Set mime part content from callback. */
  CURLcode curl_mime_data_cb(curl_mimepart *part, curl_off_t datasize,
-@@ -1497,6 +1562,13 @@ CURLcode curl_mime_data_cb(curl_mimepart *part, curl_off_t datasize,
+@@ -1525,6 +1590,13 @@ CURLcode curl_mime_data_cb(curl_mimepart *part, curl_off_t datasize,
  
    return CURLE_OK;
  }
@@ -1061,7 +1061,7 @@ index f491f22..53e0a16 100644
  
  /* Set mime part content from subparts. */
  CURLcode Curl_mime_set_subparts(curl_mimepart *part,
-@@ -1554,6 +1626,13 @@ CURLcode curl_mime_subparts(curl_mimepart *part, curl_mime *subparts)
+@@ -1584,6 +1656,13 @@ CURLcode curl_mime_subparts(curl_mimepart *part, curl_mime *subparts)
  {
    return Curl_mime_set_subparts(part, subparts, TRUE);
  }
@@ -1073,9 +1073,9 @@ index f491f22..53e0a16 100644
 +__asm__(".symver __curl_compat_curl_mime_subparts, curl_mime_subparts@CURL_GNUTLS_3");
 +#endif
  
- /* Readback from top mime. */
- /* Argument is the dummy top part. */
-@@ -2236,17 +2315,36 @@ curl_mime *curl_mime_init(CURL *easy)
+ /* Readback from top mime.
+  * Argument is the dummy top part.
+@@ -2285,17 +2364,36 @@ curl_mime *curl_mime_init(CURL *easy)
    (void)easy;
    return NULL;
  }
@@ -1112,7 +1112,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_name(curl_mimepart *part, const char *name)
  {
-@@ -2254,6 +2352,12 @@ CURLcode curl_mime_name(curl_mimepart *part, const char *name)
+@@ -2303,6 +2401,12 @@ CURLcode curl_mime_name(curl_mimepart *part, const char *name)
    (void)name;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1125,7 +1125,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_filename(curl_mimepart *part, const char *filename)
  {
-@@ -2261,6 +2365,13 @@ CURLcode curl_mime_filename(curl_mimepart *part, const char *filename)
+@@ -2310,6 +2414,13 @@ CURLcode curl_mime_filename(curl_mimepart *part, const char *filename)
    (void)filename;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1139,7 +1139,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_type(curl_mimepart *part, const char *mimetype)
  {
-@@ -2268,6 +2379,12 @@ CURLcode curl_mime_type(curl_mimepart *part, const char *mimetype)
+@@ -2317,6 +2428,12 @@ CURLcode curl_mime_type(curl_mimepart *part, const char *mimetype)
    (void)mimetype;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1152,7 +1152,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_encoder(curl_mimepart *part, const char *encoding)
  {
-@@ -2275,6 +2392,13 @@ CURLcode curl_mime_encoder(curl_mimepart *part, const char *encoding)
+@@ -2324,6 +2441,13 @@ CURLcode curl_mime_encoder(curl_mimepart *part, const char *encoding)
    (void)encoding;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1166,7 +1166,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_data(curl_mimepart *part, const char *data, size_t datasize)
  {
-@@ -2283,6 +2407,12 @@ CURLcode curl_mime_data(curl_mimepart *part, const char *data, size_t datasize)
+@@ -2332,6 +2456,12 @@ CURLcode curl_mime_data(curl_mimepart *part, const char *data, size_t datasize)
    (void)datasize;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1179,7 +1179,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_filedata(curl_mimepart *part, const char *filename)
  {
-@@ -2290,6 +2420,13 @@ CURLcode curl_mime_filedata(curl_mimepart *part, const char *filename)
+@@ -2339,6 +2469,13 @@ CURLcode curl_mime_filedata(curl_mimepart *part, const char *filename)
    (void)filename;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1193,7 +1193,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_data_cb(curl_mimepart *part, curl_off_t datasize,
                             curl_read_callback readfunc,
-@@ -2305,6 +2442,13 @@ CURLcode curl_mime_data_cb(curl_mimepart *part, curl_off_t datasize,
+@@ -2354,6 +2491,13 @@ CURLcode curl_mime_data_cb(curl_mimepart *part, curl_off_t datasize,
    (void)arg;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1207,7 +1207,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_subparts(curl_mimepart *part, curl_mime *subparts)
  {
-@@ -2312,6 +2456,13 @@ CURLcode curl_mime_subparts(curl_mimepart *part, curl_mime *subparts)
+@@ -2361,6 +2505,13 @@ CURLcode curl_mime_subparts(curl_mimepart *part, curl_mime *subparts)
    (void)subparts;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1221,7 +1221,7 @@ index f491f22..53e0a16 100644
  
  CURLcode curl_mime_headers(curl_mimepart *part,
                             struct curl_slist *headers, int take_ownership)
-@@ -2321,6 +2472,13 @@ CURLcode curl_mime_headers(curl_mimepart *part,
+@@ -2370,6 +2521,13 @@ CURLcode curl_mime_headers(curl_mimepart *part,
    (void)take_ownership;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1236,10 +1236,10 @@ index f491f22..53e0a16 100644
  CURLcode Curl_mime_add_header(struct curl_slist **slp, const char *fmt, ...)
  {
 diff --git a/lib/mprintf.c b/lib/mprintf.c
-index 9f172c3..72b1572 100644
+index e86b8db..83ff704 100644
 --- a/lib/mprintf.c
 +++ b/lib/mprintf.c
-@@ -1268,6 +1268,13 @@ int curl_mvsnprintf(char *buffer, size_t maxlength, const char *format,
+@@ -1270,6 +1270,13 @@ int curl_mvsnprintf(char *buffer, size_t maxlength, const char *format,
    }
    return retcode;
  }
@@ -1253,7 +1253,7 @@ index 9f172c3..72b1572 100644
  
  int curl_msnprintf(char *buffer, size_t maxlength, const char *format, ...)
  {
-@@ -1278,6 +1285,12 @@ int curl_msnprintf(char *buffer, size_t maxlength, const char *format, ...)
+@@ -1280,6 +1287,12 @@ int curl_msnprintf(char *buffer, size_t maxlength, const char *format, ...)
    va_end(args);
    return retcode;
  }
@@ -1266,7 +1266,7 @@ index 9f172c3..72b1572 100644
  
  /* append the staged bytes to the dynbuf. Returns 1 on failure (and sets
     merr), 0 on success. */
-@@ -1413,6 +1426,12 @@ char *curl_mvaprintf(const char *format, va_list args)
+@@ -1415,6 +1428,12 @@ char *curl_mvaprintf(const char *format, va_list args)
      return curlx_dyn_ptr(info.b);
    return curlx_strdup("");
  }
@@ -1279,7 +1279,7 @@ index 9f172c3..72b1572 100644
  
  char *curl_maprintf(const char *format, ...)
  {
-@@ -1423,6 +1442,12 @@ char *curl_maprintf(const char *format, ...)
+@@ -1425,6 +1444,12 @@ char *curl_maprintf(const char *format, ...)
    va_end(args);
    return s;
  }
@@ -1292,7 +1292,7 @@ index 9f172c3..72b1572 100644
  
  static int storebuffer(unsigned char outc, void *f)
  {
-@@ -1451,6 +1476,12 @@ int curl_msprintf(char *buffer, const char *format, ...)
+@@ -1453,6 +1478,12 @@ int curl_msprintf(char *buffer, const char *format, ...)
    *buffer = 0; /* we null-terminate this */
    return retcode;
  }
@@ -1305,7 +1305,7 @@ index 9f172c3..72b1572 100644
  
  static int fputc_wrapper(unsigned char outc, void *f)
  {
-@@ -1484,6 +1515,12 @@ int curl_mvfprintf(FILE *fd, const char *format, va_list args)
+@@ -1486,6 +1517,12 @@ int curl_mvfprintf(FILE *fd, const char *format, va_list args)
      return -1;
    return n;
  }
@@ -1318,7 +1318,7 @@ index 9f172c3..72b1572 100644
  
  int curl_mfprintf(FILE *fd, const char *format, ...)
  {
-@@ -1494,6 +1531,12 @@ int curl_mfprintf(FILE *fd, const char *format, ...)
+@@ -1496,6 +1533,12 @@ int curl_mfprintf(FILE *fd, const char *format, ...)
    va_end(args);
    return n;
  }
@@ -1331,7 +1331,7 @@ index 9f172c3..72b1572 100644
  
  int curl_mprintf(const char *format, ...)
  {
-@@ -1504,6 +1547,12 @@ int curl_mprintf(const char *format, ...)
+@@ -1506,6 +1549,12 @@ int curl_mprintf(const char *format, ...)
    va_end(args);
    return n;
  }
@@ -1344,7 +1344,7 @@ index 9f172c3..72b1572 100644
  
  int curl_mvsprintf(char *buffer, const char *format, va_list args)
  {
-@@ -1511,8 +1560,20 @@ int curl_mvsprintf(char *buffer, const char *format, va_list args)
+@@ -1513,8 +1562,20 @@ int curl_mvsprintf(char *buffer, const char *format, va_list args)
    *buffer = 0; /* we null-terminate this */
    return retcode;
  }
@@ -1366,7 +1366,7 @@ index 9f172c3..72b1572 100644
 +__asm__(".symver __curl_compat_curl_mvprintf, curl_mvprintf@CURL_GNUTLS_3");
 +#endif
 diff --git a/lib/multi.c b/lib/multi.c
-index 7f7202f..8fd14d6 100644
+index aa6d6bb..61e96c4 100644
 --- a/lib/multi.c
 +++ b/lib/multi.c
 @@ -383,6 +383,13 @@ CURLM *curl_multi_init(void)
@@ -1398,7 +1398,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_add_handle(CURLM *m, CURL *curl)
  {
-@@ -889,6 +904,15 @@ CURLMcode Curl_multi_remove_handle(struct Curl_multi *multi,
+@@ -890,6 +905,15 @@ CURLMcode Curl_multi_remove_handle(struct Curl_multi *multi,
               Curl_uint32_tbl_count(&multi->xfers));
    return CURLM_OK;
  }
@@ -1414,7 +1414,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_remove_handle(CURLM *m, CURL *curl)
  {
-@@ -1324,6 +1348,13 @@ CURLMcode curl_multi_fdset(CURLM *m,
+@@ -1329,6 +1353,13 @@ CURLMcode curl_multi_fdset(CURLM *m,
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1428,7 +1428,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_waitfds(CURLM *m,
                               struct curl_waitfd *ufds,
-@@ -1375,6 +1406,13 @@ out:
+@@ -1380,6 +1411,13 @@ out:
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1442,7 +1442,7 @@ index 7f7202f..8fd14d6 100644
  
  #ifdef USE_WINSOCK
  /* Reset FD_WRITE for TCP sockets. Nothing is actually sent. UDP sockets cannot
-@@ -1689,6 +1727,13 @@ CURLMcode curl_multi_wait(CURLM *m,
+@@ -1694,6 +1732,13 @@ CURLMcode curl_multi_wait(CURLM *m,
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1456,7 +1456,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_poll(CURLM *m,
                            struct curl_waitfd extra_fds[],
-@@ -1705,6 +1750,13 @@ CURLMcode curl_multi_poll(CURLM *m,
+@@ -1710,6 +1755,13 @@ CURLMcode curl_multi_poll(CURLM *m,
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1470,7 +1470,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_wakeup(CURLM *m)
  {
-@@ -1731,6 +1783,13 @@ CURLMcode curl_multi_wakeup(CURLM *m)
+@@ -1736,6 +1788,13 @@ CURLMcode curl_multi_wakeup(CURLM *m)
  #endif
    return mresult;
  }
@@ -1484,7 +1484,7 @@ index 7f7202f..8fd14d6 100644
  
  #ifdef ENABLE_INTERNAL_WAKEUP
  void Curl_multi_wakeup_internal(struct Curl_multi *multi)
-@@ -3025,6 +3084,13 @@ CURLMcode curl_multi_perform(CURLM *m, int *running_handles)
+@@ -3051,6 +3110,13 @@ CURLMcode curl_multi_perform(CURLM *m, int *running_handles)
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1498,7 +1498,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_cleanup(CURLM *m)
  {
-@@ -3128,6 +3194,13 @@ out:
+@@ -3154,6 +3220,13 @@ out:
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1512,7 +1512,7 @@ index 7f7202f..8fd14d6 100644
  
  /*
   * curl_multi_info_read()
-@@ -3159,6 +3232,13 @@ CURLMsg *curl_multi_info_read(CURLM *m, int *msgs_in_queue)
+@@ -3185,6 +3258,13 @@ CURLMsg *curl_multi_info_read(CURLM *m, int *msgs_in_queue)
    CURL_MAPI_LEAVE(&guard);
    return msg_result;
  }
@@ -1526,7 +1526,7 @@ index 7f7202f..8fd14d6 100644
  
  void Curl_multi_will_close(struct Curl_easy *data, curl_socket_t s)
  {
-@@ -3506,6 +3586,13 @@ CURLMcode curl_multi_setopt(CURLM *m, CURLMoption option, ...)
+@@ -3532,6 +3612,13 @@ CURLMcode curl_multi_setopt(CURLM *m, CURLMoption option, ...)
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1540,7 +1540,7 @@ index 7f7202f..8fd14d6 100644
  
  /* we define curl_multi_socket() in the public multi.h header */
  #undef curl_multi_socket
-@@ -3521,6 +3608,13 @@ CURLMcode curl_multi_socket(CURLM *m, curl_socket_t s, int *running_handles)
+@@ -3547,6 +3634,13 @@ CURLMcode curl_multi_socket(CURLM *m, curl_socket_t s, int *running_handles)
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1554,7 +1554,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_socket_action(CURLM *m, curl_socket_t s,
                                     int ev_bitmask, int *running_handles)
-@@ -3534,6 +3628,15 @@ CURLMcode curl_multi_socket_action(CURLM *m, curl_socket_t s,
+@@ -3560,6 +3654,15 @@ CURLMcode curl_multi_socket_action(CURLM *m, curl_socket_t s,
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1570,7 +1570,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_socket_all(CURLM *m, int *running_handles)
  {
-@@ -3546,6 +3649,14 @@ CURLMcode curl_multi_socket_all(CURLM *m, int *running_handles)
+@@ -3572,6 +3675,14 @@ CURLMcode curl_multi_socket_all(CURLM *m, int *running_handles)
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1585,7 +1585,7 @@ index 7f7202f..8fd14d6 100644
  
  static bool multi_has_dirties(struct Curl_multi *multi)
  {
-@@ -3624,6 +3735,13 @@ CURLMcode curl_multi_timeout(CURLM *m,
+@@ -3650,6 +3761,13 @@ CURLMcode curl_multi_timeout(CURLM *m,
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1599,7 +1599,7 @@ index 7f7202f..8fd14d6 100644
  
  /*
   * Tell the application it should update its timers, if it subscribes to the
-@@ -3919,6 +4037,13 @@ CURLMcode curl_multi_assign(CURLM *m, curl_socket_t sockfd,
+@@ -3951,6 +4069,13 @@ CURLMcode curl_multi_assign(CURLM *m, curl_socket_t sockfd,
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1613,7 +1613,7 @@ index 7f7202f..8fd14d6 100644
  
  static void move_pending_to_connect(struct Curl_multi *multi,
                                      struct Curl_easy *data)
-@@ -4017,6 +4142,14 @@ CURL **curl_multi_get_handles(CURLM *m)
+@@ -4049,6 +4174,14 @@ CURL **curl_multi_get_handles(CURLM *m)
    CURL_MAPI_LEAVE(&guard);
    return a;
  }
@@ -1628,7 +1628,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_get_offt(CURLM *m,
                                CURLMinfo_offt info,
-@@ -4066,6 +4199,13 @@ out:
+@@ -4098,6 +4231,13 @@ out:
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1642,7 +1642,7 @@ index 7f7202f..8fd14d6 100644
  
  static struct Curl_fixed_buf *fixed_buf_create(size_t len)
  {
-@@ -4297,6 +4437,15 @@ CURLMcode curl_multi_notify_enable(CURLM *m, unsigned int notification)
+@@ -4331,6 +4471,15 @@ CURLMcode curl_multi_notify_enable(CURLM *m, unsigned int notification)
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1658,7 +1658,7 @@ index 7f7202f..8fd14d6 100644
  
  CURLMcode curl_multi_notify_disable(CURLM *m, unsigned int notification)
  {
-@@ -4309,6 +4458,15 @@ CURLMcode curl_multi_notify_disable(CURLM *m, unsigned int notification)
+@@ -4343,6 +4492,15 @@ CURLMcode curl_multi_notify_disable(CURLM *m, unsigned int notification)
    CURL_MAPI_LEAVE(&guard);
    return mresult;
  }
@@ -1675,7 +1675,7 @@ index 7f7202f..8fd14d6 100644
  #ifdef DEBUGBUILD
  static void multi_xfer_dump(struct Curl_multi *multi, uint32_t mid,
 diff --git a/lib/parsedate.c b/lib/parsedate.c
-index ba4c500..779c334 100644
+index 79db238..ced374b 100644
 --- a/lib/parsedate.c
 +++ b/lib/parsedate.c
 @@ -693,6 +693,12 @@ time_t curl_getdate(const char *p, const time_t *unused)
@@ -1692,10 +1692,10 @@ index ba4c500..779c334 100644
  /* Curl_getdate_capped() differs from curl_getdate() in that this will return
     TIME_T_MAX in case the parsed time value was too big, instead of an
 diff --git a/lib/setopt.c b/lib/setopt.c
-index f389ab6..75f0f59 100644
+index 311daeb..a897dfa 100644
 --- a/lib/setopt.c
 +++ b/lib/setopt.c
-@@ -2947,3 +2947,10 @@ CURLcode curl_easy_setopt(CURL *curl, CURLoption option, ...)
+@@ -2970,3 +2970,10 @@ CURLcode curl_easy_setopt(CURL *curl, CURLoption option, ...)
    CURL_EAPI_LEAVE(&guard);
    return result;
  }
@@ -1823,10 +1823,10 @@ index 6fc801d..465df52 100644
  #ifdef USE_WINDOWS_SSPI
  /*
 diff --git a/lib/urlapi.c b/lib/urlapi.c
-index 51dab87..a7b9101 100644
+index e0b81d9..44efad0 100644
 --- a/lib/urlapi.c
 +++ b/lib/urlapi.c
-@@ -1414,6 +1414,12 @@ CURLU *curl_url(void)
+@@ -1554,6 +1554,12 @@ CURLU *curl_url(void)
  {
    return curlx_calloc(1, sizeof(struct Curl_URL));
  }
@@ -1839,7 +1839,7 @@ index 51dab87..a7b9101 100644
  
  void curl_url_cleanup(CURLU *u)
  {
-@@ -1422,6 +1428,13 @@ void curl_url_cleanup(CURLU *u)
+@@ -1562,6 +1568,13 @@ void curl_url_cleanup(CURLU *u)
      curlx_free(u);
    }
  }
@@ -1853,7 +1853,7 @@ index 51dab87..a7b9101 100644
  
  #define DUP(dest, src, name)                    \
    do {                                          \
-@@ -1461,6 +1474,12 @@ fail:
+@@ -1601,6 +1614,12 @@ fail:
    curl_url_cleanup(u);
    return NULL;
  }
@@ -1866,7 +1866,7 @@ index 51dab87..a7b9101 100644
  
  #ifndef USE_IDN
  #define host_decode(x, y) CURLUE_LACKS_IDN
-@@ -1790,6 +1809,12 @@ CURLUcode curl_url_get(const CURLU *u, CURLUPart what,
+@@ -1930,6 +1949,12 @@ CURLUcode curl_url_get(const CURLU *u, CURLUPart what,
  
    return ifmissing;
  }
@@ -1879,7 +1879,7 @@ index 51dab87..a7b9101 100644
  
  static CURLUcode set_url_scheme(CURLU *u, const char *scheme,
                                  unsigned int flags)
-@@ -2211,6 +2236,12 @@ CURLUcode curl_url_set(CURLU *u, CURLUPart what,
+@@ -2345,6 +2370,12 @@ CURLUcode curl_url_set(CURLU *u, CURLUPart what,
    }
    return CURLUE_OK;
  }
@@ -1890,10 +1890,10 @@ index 51dab87..a7b9101 100644
 +__asm__(".symver __curl_compat_curl_url_set, curl_url_set@CURL_GNUTLS_3");
 +#endif
  
+ /* @unittest 1675 */
  bool Curl_url_same_origin(CURLU *base, CURLU *href)
- {
 diff --git a/lib/version.c b/lib/version.c
-index c2b54cb..576cbe1 100644
+index 882690a..d67abcf 100644
 --- a/lib/version.c
 +++ b/lib/version.c
 @@ -281,6 +281,12 @@ char *curl_version(void)
@@ -1921,10 +1921,10 @@ index c2b54cb..576cbe1 100644
 +__asm__(".symver __curl_compat_curl_version_info, curl_version_info@CURL_GNUTLS_3");
 +#endif
 diff --git a/lib/ws.c b/lib/ws.c
-index b97fabf..30abed2 100644
+index 1e7b113..06ece6d 100644
 --- a/lib/ws.c
 +++ b/lib/ws.c
-@@ -1791,6 +1791,12 @@ out:
+@@ -1854,6 +1854,12 @@ out:
    CURL_EAPI_LEAVE(&guard);
    return result;
  }
@@ -1937,7 +1937,7 @@ index b97fabf..30abed2 100644
  
  static CURLcode ws_flush(struct Curl_easy *data, struct websocket *ws,
                           bool blocking)
-@@ -2022,6 +2028,12 @@ out:
+@@ -2088,6 +2094,12 @@ out:
    CURL_EAPI_LEAVE(&guard);
    return result;
  }
@@ -1950,7 +1950,7 @@ index b97fabf..30abed2 100644
  
  static CURLcode ws_setup_conn(struct Curl_easy *data,
                                struct connectdata *conn)
-@@ -2056,6 +2068,12 @@ const struct curl_ws_frame *curl_ws_meta(CURL *curl)
+@@ -2124,6 +2136,12 @@ const struct curl_ws_frame *curl_ws_meta(CURL *curl)
    }
    return NULL;
  }
@@ -1963,7 +1963,7 @@ index b97fabf..30abed2 100644
  
  CURL_EXTERN CURLcode curl_ws_start_frame(CURL *curl,
                                           unsigned int flags,
-@@ -2105,6 +2123,13 @@ out:
+@@ -2173,6 +2191,13 @@ out:
    CURL_EAPI_LEAVE(&guard);
    return result;
  }
@@ -1977,7 +1977,7 @@ index b97fabf..30abed2 100644
  
  const struct Curl_protocol Curl_protocol_ws = {
    ws_setup_conn,                        /* setup_connection */
-@@ -2140,6 +2165,12 @@ CURLcode curl_ws_recv(CURL *curl, void *buffer, size_t buflen,
+@@ -2208,6 +2233,12 @@ CURLcode curl_ws_recv(CURL *curl, void *buffer, size_t buflen,
    (void)metap;
    return CURLE_NOT_BUILT_IN;
  }
@@ -1990,7 +1990,7 @@ index b97fabf..30abed2 100644
  
  CURLcode curl_ws_send(CURL *curl, const void *buffer,
                        size_t buflen, size_t *sent,
-@@ -2154,12 +2185,24 @@ CURLcode curl_ws_send(CURL *curl, const void *buffer,
+@@ -2222,12 +2253,24 @@ CURLcode curl_ws_send(CURL *curl, const void *buffer,
    (void)flags;
    return CURLE_NOT_BUILT_IN;
  }
@@ -2015,7 +2015,7 @@ index b97fabf..30abed2 100644
  
  CURL_EXTERN CURLcode curl_ws_start_frame(CURL *curl,
                                           unsigned int flags,
-@@ -2170,5 +2213,12 @@ CURL_EXTERN CURLcode curl_ws_start_frame(CURL *curl,
+@@ -2238,5 +2281,12 @@ CURL_EXTERN CURLcode curl_ws_start_frame(CURL *curl,
    (void)frame_len;
    return CURLE_NOT_BUILT_IN;
  }
