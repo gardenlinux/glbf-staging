@@ -292,7 +292,11 @@ while [ $# -gt 0 ]; do
 
 	# compress the old uncompressed log if needed
 	if test -n "$datum" && test -n "$COMPRESS"; then
-		$COMPRESS $COMPRESS_OPTS -- "$newname".[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]
+		for f in "$newname".[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]; do
+			if [ -f "$f" ]; then
+			    $COMPRESS $COMPRESS_OPTS -- "$f"
+			fi
+		done
 	fi
 
 	# remove old files if so desired
