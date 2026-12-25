@@ -17,10 +17,10 @@ Signed-off-by: James Vega <jamessan@debian.org>
  3 files changed, 28 insertions(+), 1 deletion(-)
 
 diff --git a/src/main.c b/src/main.c
-index 53a2923..850f076 100644
+index 3cd1fd9..2618f5f 100644
 --- a/src/main.c
 +++ b/src/main.c
-@@ -2076,6 +2076,10 @@ parse_command_name(mparm_T *parmp)
+@@ -2146,6 +2146,10 @@ parse_command_name(mparm_T *parmp)
      }
      else if (STRNICMP(initstr, "vim", 3) == 0)
  	initstr += 3;
@@ -31,7 +31,7 @@ index 53a2923..850f076 100644
  
      // Catch "[r][g]vimdiff" and "[r][g]viewdiff".
      if (STRICMP(initstr, "diff") == 0)
-@@ -3400,7 +3404,12 @@ source_startup_scripts(mparm_T *parmp)
+@@ -3484,7 +3488,12 @@ source_startup_scripts(mparm_T *parmp)
  	 * Get system wide defaults, if the file name is defined.
  	 */
  # ifdef SYS_VIMRC_FILE
@@ -45,7 +45,7 @@ index 53a2923..850f076 100644
  # endif
  # ifdef MACOS_X
  	(void)do_source((char_u *)"$VIMRUNTIME/macmap.vim", FALSE,
-@@ -3443,13 +3452,25 @@ source_startup_scripts(mparm_T *parmp)
+@@ -3527,13 +3536,25 @@ source_startup_scripts(mparm_T *parmp)
  # ifdef USR_EXRC_FILE2
  		&& do_source((char_u *)USR_EXRC_FILE2, FALSE,
  						       DOSO_NONE, NULL) == FAIL
@@ -86,10 +86,10 @@ index 476c9c2..354324d 100644
  # define SYS_VIMRC_FILE "$VIM/vimrc"
  #endif
 diff --git a/src/structs.h b/src/structs.h
-index b112c6d..b8f05fa 100644
+index 65f6503..732448a 100644
 --- a/src/structs.h
 +++ b/src/structs.h
-@@ -4982,6 +4982,9 @@ typedef struct
+@@ -4964,6 +4964,9 @@ typedef struct
  #ifdef FEAT_DIFF
      int		diff_mode;		// start with 'diff' set
  #endif
