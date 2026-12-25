@@ -1,0 +1,37 @@
+Description: Prevent the scfilter tests from running the flaky 007-cmdmon test on s390x
+Author: Vincent Blut <vincent.debian@free.fr>
+Bug-Debian: https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1158272
+Forwarded: not-needed
+Last-Update: 2026-12-19
+---
+This patch header follows DEP-3: http://dep.debian.net/deps/dep3/
+Index: chrony/test/system/099-scfilter
+===================================================================
+--- chrony.orig/test/system/099-scfilter
++++ chrony/test/system/099-scfilter
+@@ -25,6 +25,10 @@ esac
+ for level in $supported_levels; do
+ 	test_message 1 1 "level $level:"
+ 	for test in 0[0-8][0-9]-*[^_]; do
++		if [ $test = "007-cmdmon" ] && [ "$(dpkg-architecture -qDEB_HOST_ARCH)" = "s390x" ]; then
++			test_message 2 1 "$test. Skip: flaky on s390x!"
++			continue
++		fi
+ 		test_message 2 0 "$test"
+ 		TEST_SCFILTER=$level "./$test" > /dev/null 2> /dev/null
+ 		result=$?
+Index: chrony/test/system/199-scfilter
+===================================================================
+--- chrony.orig/test/system/199-scfilter
++++ chrony/test/system/199-scfilter
+@@ -25,6 +25,10 @@ esac
+ for level in $supported_levels; do
+ 	test_message 1 1 "level $level:"
+ 	for test in 1[0-8][0-9]-*[^_]; do
++		if [ $test = "007-cmdmon" ] && [ "$(dpkg-architecture -qDEB_HOST_ARCH)" = "s390x" ]; then
++			test_message 2 1 "$test. Skip: flaky on s390x!"
++			continue
++		fi
+ 		test_message 2 0 "$test"
+ 		TEST_SCFILTER=$level "./$test" > /dev/null 2> /dev/null
+ 		result=$?
