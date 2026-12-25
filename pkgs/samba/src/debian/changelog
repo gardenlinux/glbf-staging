@@ -1,3 +1,67 @@
+samba (2:4.25.4+dfsg-1) unstable; urgency=medium
+
+  * upstream Dec-17, 2026 stable release, fixing the folowing security issues:
+   - CVE-2026-120375: Unbounded PDU length in `tstream_read_pdu_blob_send()`
+     enables remote memory-exhaustion DoS (KDC TCP pre-auth)
+     https://bugzilla.samba.org/show_bug.cgi?id=16154
+   - CVE-2026-125636: leading-zero userAccountControl input
+     creates a server-trust account
+     https://bugzilla.samba.org/show_bug.cgi?id=16211
+   - CVE-2026-125632: Anonymous heap over-read in svcctl QueryServiceStatusEx
+     leaks session keys
+     https://bugzilla.samba.org/show_bug.cgi?id=16247
+   - CVE-2026-142147: Heimdal KDC: make_path() in transited.c
+     walks before the realm string and memcpy()s SIZE_MAX bytes,
+     heap overflow reachable via S4U2Proxy evidence ticket
+     https://bugzilla.samba.org/show_bug.cgi?id=16332
+   - CVE-2026-142144: resolve_oids renames numeric attribute OIDs
+     after message normalization, an add can store two objectClass elements
+     (forged SYSTEM principal, domain takeover)
+     https://bugzilla.samba.org/show_bug.cgi?id=16349
+   - CVE-2026-142146: paged_results keeps a shallow copy of the resolve_oids
+     filter whose values belong to the freed first request
+     (use-after-free, memory disclosure)
+     https://bugzilla.samba.org/show_bug.cgi?id=16351
+   - CVE-2026-142145: extended_dn_in/extended_dn_store: duplicate SID match
+     ends the DN replacement search early, extended_replace_callback()
+     frees it while it still runs (use-after-free)
+     https://bugzilla.samba.org/show_bug.cgi?id=16354
+   - CVE-2026-135112: samldb_prim_group_change() checks only the first
+     of several primaryGroupID replace values, the last one is stored
+     (Domain Admins as primary group)
+     https://bugzilla.samba.org/show_bug.cgi?id=16358
+   - CVE-2026-135113: Pre-auth heap overflow in the AD DC LDAP server:
+     BER length 0xffffffff is truncated by talloc_realloc()
+     in tstream_read_pdu_blob_done()
+     https://bugzilla.samba.org/show_bug.cgi?id=16379
+   - CVE-2026-142149: ldap_decode_ndr_GUID() frees the DomainGuid value
+     of the request filter tree, an anonymous RootDSE netlogon search
+     with the notification control re-runs the tree and frees it again
+     (double free, use-after-free)
+     https://bugzilla.samba.org/show_bug.cgi?id=16468
+   - CVE-2026-135115: ncalrpc_as_system trusts the client-bound peer socket
+     path /root/ncalrpc_as_system: local unprivileged user gets SYSTEM
+     over ncalrpc (AD DC: local user to Domain Admin)
+     https://bugzilla.samba.org/show_bug.cgi?id=16505
+   - CVE-2026-151236: talloc integer truncation issue in callers
+     that pass in a size_t parameter for "unsigned count"
+     https://bugzilla.samba.org/show_bug.cgi?id=16520
+   - CVE-2026-154254, GHSA-gvfp-wfqm-65f5: Heimdal KDC worker crash and
+     pointer disclosure from RANGE: address type and ADDRPORT printingaddress
+     https://bugzilla.samba.org/show_bug.cgi?id=16524
+   - CVE-2026-154253, GHSA-xc34-wp49-wv54: Heap buffer overflow
+     in Heimdal Unicode string preparation reachable through PKINIT
+     https://bugzilla.samba.org/show_bug.cgi?id=16507
+   - CVE-2026-154252, GHSA-ghw6-x7qp-vrhf: Heimdal KDC: legacy win2k PKINIT
+     does not bind the signed request to the requested service,
+     a MITM downgrade redirects certificate logins
+     https://bugzilla.samba.org/show_bug.cgi?id=16339
+   - nmbd Node Status Response numnames Out-of-Bounds Read
+     https://bugzilla.samba.org/show_bug.cgi?id=16162
+  * talloc: v2.6.0, update libtalloc2.symbols
+
+ -- Michael Tokarev <mjt@tls.msk.ru>  Thu, 17 Dec 2026 17:27:05 +0300
+
 samba (2:4.25.3+dfsg-1) unstable; urgency=medium
 
   * upstream Dec-2026 stable release, fixing the folowing security issues:
