@@ -1,0 +1,64 @@
+From: =?utf-8?b?T3R0byBLZWvDpGzDpGluZW4=?= <otto@debian.org>
+Date: Mon, 2 Nov 2026 23:22:53 +0800
+Subject: Avoid false BLHC non-verbose build warnings for libraries
+
+The library build messages start with "compiling", which BLHC mistakes
+for hidden compiler invocations and reports as NONVERBOSE BUILD. Reword
+them to "creating". The actual compiler commands are still shown.
+
+Fixes:
+
+    NONVERBOSE BUILD: compiling single-threaded static library 1.5.7
+    NONVERBOSE BUILD: compiling multi-threaded dynamic library 1.5.7
+    NONVERBOSE BUILD: compiling single-threaded static library 1.5.7
+    NONVERBOSE BUILD: compiling single-threaded static library 1.5.7
+
+Forwarded: not-needed
+---
+ lib/Makefile | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/lib/Makefile b/lib/Makefile
+index 569bd60..84d6614 100644
+--- a/lib/Makefile
++++ b/lib/Makefile
+@@ -123,8 +123,8 @@ $(ZSTD_STATICLIB): | $(ZSTD_STATICLIB_DIR)
+ $(ZSTD_STATICLIB): $(ZSTD_STATICLIB_OBJ)
+   # Check for multithread flag at target execution time
+ 	$(if $(filter -DZSTD_MULTITHREAD,$(CPPFLAGS)),\
+-    @echo compiling multi-threaded static library $(LIBVER),\
+-    @echo compiling single-threaded static library $(LIBVER))
++    @echo creating multi-threaded static library $(LIBVER),\
++    @echo creating single-threaded static library $(LIBVER))
+ 	$(AR) $(ARFLAGS) $@ $^
+ 
+ libzstd.a: $(ZSTD_STATICLIB)
+@@ -136,7 +136,7 @@ ifneq (,$(filter Windows%,$(TARGET_SYSTEM)))
+ 
+ LIBZSTD = dll/libzstd.dll
+ $(LIBZSTD): $(ZSTD_FILES)
+-	@echo compiling dynamic library $(LIBVER)
++	@echo creating dynamic library $(LIBVER)
+ 	$(CC) $(FLAGS) -DZSTD_DLL_EXPORT=1 -Wl,--out-implib,dll/libzstd.dll.a -shared $^ -o $@
+ 
+ else  # not Windows
+@@ -164,8 +164,8 @@ $(ZSTD_DYNLIB): | $(ZSTD_DYNLIB_DIR)
+ $(ZSTD_DYNLIB): $(ZSTD_DYNLIB_OBJ)
+ # Check for multithread flag at target execution time
+ 	$(if $(filter -DZSTD_MULTITHREAD,$(CPPFLAGS)),\
+-    @echo compiling multi-threaded dynamic library $(LIBVER),\
+-    @echo compiling single-threaded dynamic library $(LIBVER))
++    @echo creating multi-threaded dynamic library $(LIBVER),\
++    @echo creating single-threaded dynamic library $(LIBVER))
+ 	$(CC) $(FLAGS) $^ $(SONAME_FLAGS) -o $@
+ 	@echo creating versioned links
+ 	$(LN) -sf $@ libzstd.$(SHARED_EXT_MAJOR)
+@@ -249,7 +249,7 @@ ZSTD_NOMT_FILES = $(filter-out $(ZSTDMT_FILES),$(notdir $(ZSTD_FILES)))
+ libzstd-nomt: CFLAGS += -fPIC -fvisibility=hidden
+ libzstd-nomt: LDFLAGS += -shared
+ libzstd-nomt: $(ZSTD_NOMT_FILES)
+-	@echo compiling single-thread dynamic library $(LIBVER)
++	@echo creating single-thread dynamic library $(LIBVER)
+ 	@echo files : $(ZSTD_NOMT_FILES)
+ 	@if echo "$(ZSTD_NOMT_FILES)" | tr ' ' '\n' | $(GREP) -q zstdmt; then \
+         echo "Error: Found zstdmt in list."; \
