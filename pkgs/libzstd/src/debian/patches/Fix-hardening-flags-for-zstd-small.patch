@@ -1,0 +1,32 @@
+From: =?utf-8?b?T3R0byBLZWvDpGzDpGluZW4=?= <otto@debian.org>
+Date: Mon, 2 Nov 2026 23:22:52 +0800
+Subject: Use the Debian hardening flags for the zstd-small test binary
+
+The zstd-small target overrides CFLAGS with -Os -Wl,-s, discarding the
+hardening flags passed by the build system and causing BLHC to report
+missing CFLAGS. Append the size and linking options instead.
+
+Fixes:
+
+    CFLAGS missing (-O2 -fstack-protector-strong -fstack-clash-protection -Werror=format-security -fcf-protection): x86_64-linux-gnu-gcc -Wdate-time -D_FORTIFY_SOURCE=2 -DXXH_NAMESPACE=ZSTD_ -DDEBUGLEVEL=1
+    -DZSTD_LEGACY_SUPPORT=5 -Os -Wl,-s -Wall -We ...
+
+Forwarded: not-needed
+---
+ programs/Makefile | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/programs/Makefile b/programs/Makefile
+index 4296131..2eda284 100644
+--- a/programs/Makefile
++++ b/programs/Makefile
+@@ -253,7 +253,8 @@ endif
+ 
+ ## zstd-small: minimal target, supporting only zstd compression and decompression. no bench. no legacy. no other format.
+ CLEAN += zstd-small zstd-frugal
+-zstd-small: CFLAGS = -Os -Wl,-s
++zstd-small: override CFLAGS += -Os
++zstd-small: override LDFLAGS += -Wl,-s
+ zstd-frugal zstd-small: $(ZSTDLIB_CORE_SRC) zstdcli.c util.c timefn.c fileio.c fileio_asyncio.c
+ 	$(CC) $(FLAGS) -DZSTD_NOBENCH -DZSTD_NODICT -DZSTD_NOTRACE -UZSTD_LEGACY_SUPPORT -DZSTD_LEGACY_SUPPORT=0 $^ -o $@$(EXT)
+ 
