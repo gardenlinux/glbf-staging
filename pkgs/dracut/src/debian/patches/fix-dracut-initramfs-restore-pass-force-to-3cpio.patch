@@ -1,0 +1,28 @@
+From: devkontrol <dev@kontrol.dev>
+Date: Tue, 15 Dec 2026 12:01:43 -0500
+Subject: fix(dracut-initramfs-restore): pass --force to 3cpio
+
+/run/initramfs is not empty (it contains .need_shutdown) and 3cpio
+refuses to extract into a non-empty directory without --force. Every
+3cpio version that supports extracting (0.2.0 and later) has this check,
+so restoring the initramfs with 3cpio has never worked.
+
+Fixes: 8b683e6a ("feat(dracut-initramfs-restore): support 3cpio")
+Origin: upstream, https://github.com/dracut-ng/dracut/commit/d101dbe2cf0de50f7c97f3c555ad11186e5f81b1
+---
+ dracut-initramfs-restore.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/dracut-initramfs-restore.sh b/dracut-initramfs-restore.sh
+index e20ba17..7f75492 100755
+--- a/dracut-initramfs-restore.sh
++++ b/dracut-initramfs-restore.sh
+@@ -53,7 +53,7 @@ find_initrd_for_kernel_version() {
+ extract_initrd() {
+     local initrd="$1"
+     if command -v 3cpio > /dev/null; then
+-        3cpio --extract "$initrd"
++        3cpio --extract --force "$initrd"
+     else
+         dracut-extractinitrd "$initrd"
+     fi
