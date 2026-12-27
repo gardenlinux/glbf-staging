@@ -1,0 +1,591 @@
+From 4e51256ad0b365eda09f8247cd573bcbeb60ef3f Mon Sep 17 00:00:00 2001
+From: Yann Collet <cyan@meta.com>
+Date: Wed, 11 Nov 2026 15:39:47 -0800
+Subject: [PATCH] license: state GPL-2.0-or-later consistently
+
+Source headers already grant "version 2 of the License, or (at your option)
+any later version", and aafb56ee aligned LICENSE and COPYING files with
+GPL-2.0-or-later. Some banners, notes and READMEs still said "GPLv2", which
+license scanners read as GPL-2.0-only. They now say GPL-2.0-or-later.
+
+Also fixes the meson license field (lib/ is BSD-2-Clause, not
+BSD-2-Clause-Patent), and the tests/README.md link to COPYING.
+
+No license terms change.
+---
+ build/make/multiconf.make        | 2 +-
+ build/meson/meson.build          | 2 +-
+ examples/Makefile                | 2 +-
+ examples/README.md               | 2 +-
+ ossfuzz/Makefile                 | 2 +-
+ programs/Makefile                | 2 +-
+ programs/README.md               | 2 +-
+ programs/bench.c                 | 2 +-
+ programs/lorem.c                 | 2 +-
+ programs/lorem.h                 | 2 +-
+ programs/lz4cli.c                | 4 ++--
+ programs/lz4conf.h               | 2 +-
+ programs/lz4io.c                 | 4 ++--
+ programs/lz4io.h                 | 4 ++--
+ programs/threadpool.c            | 2 +-
+ programs/threadpool.h            | 2 +-
+ programs/timefn.c                | 2 +-
+ programs/timefn.h                | 2 +-
+ tests/Makefile                   | 2 +-
+ tests/README.md                  | 4 ++--
+ tests/bench/fullbench.c          | 2 +-
+ tests/compat/checkTag.c          | 2 +-
+ tests/fuzz/frameMT.c             | 2 +-
+ tests/fuzz/frametest.c           | 2 +-
+ tests/fuzz/fuzzer.c              | 2 +-
+ tests/tools/checkFrame.c         | 2 +-
+ tests/tools/datagen.c            | 2 +-
+ tests/tools/datagen.h            | 2 +-
+ tests/tools/datagencli.c         | 2 +-
+ tests/tools/loremOut.c           | 2 +-
+ tests/tools/loremOut.h           | 2 +-
+ tests/unit/lz4frame_helpers.c    | 2 +-
+ tests/unit/lz4frame_helpers.h    | 2 +-
+ tests/unit/unittest.c            | 2 +-
+ tests/unit/unittest.h            | 2 +-
+ tests/unit/unittest_lz4.c        | 2 +-
+ tests/unit/unittest_lz4frame.c   | 2 +-
+ tests/unit/unittest_lz4frameMT.c | 2 +-
+ tests/unit/unittest_lz4hc.c      | 2 +-
+ 39 files changed, 43 insertions(+), 43 deletions(-)
+
+diff --git a/build/make/multiconf.make b/build/make/multiconf.make
+index d6b5d0ec..09510fae 100644
+--- a/build/make/multiconf.make
++++ b/build/make/multiconf.make
+@@ -2,7 +2,7 @@
+ # multiconf.make
+ # Copyright (C) Yann Collet
+ #
+-# GPL v2 License
++# GPL-2.0-or-later License
+ #
+ # This program is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+diff --git a/build/meson/meson.build b/build/meson/meson.build
+index 7e169680..883b2c2c 100644
+--- a/build/meson/meson.build
++++ b/build/meson/meson.build
+@@ -14,7 +14,7 @@
+ project(
+   'lz4',
+   'c',
+-  license: 'BSD-2-Clause-Patent AND GPL-2.0-or-later',
++  license: 'BSD-2-Clause AND GPL-2.0-or-later',
+   default_options: [
+     'buildtype=release',
+     'warning_level=3'
+diff --git a/examples/Makefile b/examples/Makefile
+index 28258e18..f30544b7 100644
+--- a/examples/Makefile
++++ b/examples/Makefile
+@@ -2,7 +2,7 @@
+ # LZ4 examples - Makefile
+ # Copyright (C) Yann Collet 2011-2020
+ #
+-# GPL v2 License
++# GPL-2.0-or-later License
+ #
+ # This program is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+diff --git a/examples/README.md b/examples/README.md
+index e6839e9d..17553efc 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -1,6 +1,6 @@
+ # LZ4 examples
+ 
+-All examples are GPL-v2 licensed.
++All examples are GPL-2.0-or-later licensed.
+ 
+ ## Documents
+ 
+diff --git a/ossfuzz/Makefile b/ossfuzz/Makefile
+index 1210e4ab..48d6f61d 100644
+--- a/ossfuzz/Makefile
++++ b/ossfuzz/Makefile
+@@ -1,7 +1,7 @@
+ # ##########################################################################
+ # LZ4 oss fuzzer - Makefile
+ #
+-# GPL v2 License
++# GPL-2.0-or-later License
+ #
+ # This program is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+diff --git a/programs/Makefile b/programs/Makefile
+index c4ac4509..c24ea521 100644
+--- a/programs/Makefile
++++ b/programs/Makefile
+@@ -4,7 +4,7 @@
+ #
+ # This Makefile is validated for Linux, macOS, *BSD, Hurd, Solaris, MSYS2 targets
+ #
+-# GPL v2 License
++# GPL-2.0-or-later License
+ #
+ # This program is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+diff --git a/programs/README.md b/programs/README.md
+index 516cb925..87925286 100644
+--- a/programs/README.md
++++ b/programs/README.md
+@@ -110,6 +110,6 @@ Benchmark arguments :
+ 
+ #### License
+ 
+-All files in this directory are licensed under GPL-v2.
++All files in this directory are licensed under GPL-2.0-or-later.
+ See [COPYING](COPYING) for details.
+ The text of the license is also included at the top of each source file.
+diff --git a/programs/bench.c b/programs/bench.c
+index d0ffd71f..37c4b27e 100644
+--- a/programs/bench.c
++++ b/programs/bench.c
+@@ -2,7 +2,7 @@
+     bench.c - Demo program to benchmark open-source compression algorithms
+     Copyright (c) Yann Collet. All rights reserved.
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/programs/lorem.c b/programs/lorem.c
+index 8c245873..8d908b02 100644
+--- a/programs/lorem.c
++++ b/programs/lorem.c
+@@ -2,7 +2,7 @@
+     lorem.c - lorem ipsum generator
+     Copyright (c) Yann Collet. All rights reserved.
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/programs/lorem.h b/programs/lorem.h
+index ad2d00c6..cafba7f3 100644
+--- a/programs/lorem.h
++++ b/programs/lorem.h
+@@ -2,7 +2,7 @@
+     lorem.h - lorem ipsum generator
+     Copyright (c) Yann Collet. All rights reserved.
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/programs/lz4cli.c b/programs/lz4cli.c
+index 164502e7..1e7734d8 100644
+--- a/programs/lz4cli.c
++++ b/programs/lz4cli.c
+@@ -2,7 +2,7 @@
+   LZ4cli - LZ4 Command Line Interface
+   Copyright (c) Yann Collet. All rights reserved.
+ 
+-  GPL v2 License
++  GPL-2.0-or-later License
+ 
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+@@ -27,7 +27,7 @@
+   It is not part of LZ4 compression library, it is a user program of the LZ4 library.
+   The license of LZ4 library is BSD.
+   The license of xxHash library is BSD.
+-  The license of this compression CLI program is GPLv2.
++  The license of this compression CLI program is GPL-2.0-or-later.
+ */
+ 
+ 
+diff --git a/programs/lz4conf.h b/programs/lz4conf.h
+index 66f38796..f215fdd4 100644
+--- a/programs/lz4conf.h
++++ b/programs/lz4conf.h
+@@ -1,7 +1,7 @@
+ /*
+   LZ4conf.h - compile-time parameters
+   Copyright (c) Yann Collet. All rights reserved.
+-  GPL v2 License
++  GPL-2.0-or-later License
+ 
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+diff --git a/programs/lz4io.c b/programs/lz4io.c
+index 5027cf14..6325a6b3 100644
+--- a/programs/lz4io.c
++++ b/programs/lz4io.c
+@@ -2,7 +2,7 @@
+   LZ4io.c - LZ4 File/Stream Interface
+   Copyright (c) Yann Collet. All rights reserved.
+ 
+-  GPL v2 License
++  GPL-2.0-or-later License
+ 
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+@@ -27,7 +27,7 @@
+   It is not part of LZ4 compression library, it is a user code of the LZ4 library.
+   - The license of LZ4 library is BSD.
+   - The license of xxHash library is BSD.
+-  - The license of this source file is GPLv2.
++  - The license of this source file is GPL-2.0-or-later.
+ */
+ 
+ 
+diff --git a/programs/lz4io.h b/programs/lz4io.h
+index 16555c06..baf676e8 100644
+--- a/programs/lz4io.h
++++ b/programs/lz4io.h
+@@ -1,7 +1,7 @@
+ /*
+   LZ4io.h - LZ4 File/Stream Interface
+   Copyright (c) Yann Collet. All rights reserved.
+-  GPL v2 License
++  GPL-2.0-or-later License
+ 
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+@@ -26,7 +26,7 @@
+   It is not part of LZ4 compression library, it is a user code of the LZ4 library.
+   - The license of LZ4 library is BSD.
+   - The license of xxHash library is BSD.
+-  - The license of this source file is GPLv2.
++  - The license of this source file is GPL-2.0-or-later.
+ */
+ 
+ #ifndef LZ4IO_H_237902873
+diff --git a/programs/threadpool.c b/programs/threadpool.c
+index 94afe0fc..211bc7a7 100644
+--- a/programs/threadpool.c
++++ b/programs/threadpool.c
+@@ -1,7 +1,7 @@
+ /*
+   threadpool.h - part of lz4 project
+   Copyright (c) Yann Collet. All rights reserved.
+-  GPL v2 License
++  GPL-2.0-or-later License
+ 
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+diff --git a/programs/threadpool.h b/programs/threadpool.h
+index e04494cd..800d648e 100644
+--- a/programs/threadpool.h
++++ b/programs/threadpool.h
+@@ -1,7 +1,7 @@
+ /*
+   threadpool.h - part of lz4 project
+   Copyright (c) Yann Collet. All rights reserved.
+-  GPL v2 License
++  GPL-2.0-or-later License
+ 
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+diff --git a/programs/timefn.c b/programs/timefn.c
+index 0c078320..08c6870d 100644
+--- a/programs/timefn.c
++++ b/programs/timefn.c
+@@ -2,7 +2,7 @@
+   timefn.c - portable time measurement functions
+   Copyright (c) Yann Collet. All rights reserved.
+ 
+-  GPL v2 License
++  GPL-2.0-or-later License
+ 
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+diff --git a/programs/timefn.h b/programs/timefn.h
+index 458c2061..875a43b9 100644
+--- a/programs/timefn.h
++++ b/programs/timefn.h
+@@ -2,7 +2,7 @@
+   timefn.h - portable time measurement functions
+   Copyright (c) Yann Collet. All rights reserved.
+ 
+-  GPL v2 License
++  GPL-2.0-or-later License
+ 
+   This program is free software; you can redistribute it and/or modify
+   it under the terms of the GNU General Public License as published by
+diff --git a/tests/Makefile b/tests/Makefile
+index ff9804c3..39e9a545 100644
+--- a/tests/Makefile
++++ b/tests/Makefile
+@@ -2,7 +2,7 @@
+ # LZ4 programs - Makefile
+ # Copyright (C) Yann Collet 2011-2020
+ #
+-# GPL v2 License
++# GPL-2.0-or-later License
+ #
+ # This program is free software; you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+diff --git a/tests/README.md b/tests/README.md
+index f5ab671e..d4937d01 100644
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -101,6 +101,6 @@ optional arguments:
+ 
+ #### License
+ 
+-All files in this directory are licensed under GPL-v2.
+-See [COPYING](COPYING) for details.
++All files in this directory are licensed under GPL-2.0-or-later, unless a file states otherwise.
++See [COPYING](data/COPYING) for details.
+ The text of the license is also included at the top of each source file.
+diff --git a/tests/bench/fullbench.c b/tests/bench/fullbench.c
+index a3bc0ad9..75ac5e87 100644
+--- a/tests/bench/fullbench.c
++++ b/tests/bench/fullbench.c
+@@ -2,7 +2,7 @@
+     bench.c - Demo program to benchmark open-source compression algorithm
+     Copyright (C) Yann Collet 2012-2020
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/compat/checkTag.c b/tests/compat/checkTag.c
+index 5e5a0340..0e6db003 100644
+--- a/tests/compat/checkTag.c
++++ b/tests/compat/checkTag.c
+@@ -2,7 +2,7 @@
+     checkTag.c - Version validation tool for LZ4
+     Copyright (C) Yann Collet 2018-2020
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/fuzz/frameMT.c b/tests/fuzz/frameMT.c
+index dde0ade7..8e42e30f 100644
+--- a/tests/fuzz/frameMT.c
++++ b/tests/fuzz/frameMT.c
+@@ -2,7 +2,7 @@
+     frameMT - validate multi-threaded frame compression
+     Copyright (c) Yann Collet. All rights reserved.
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/fuzz/frametest.c b/tests/fuzz/frametest.c
+index 5b1652b9..fb4b31b8 100644
+--- a/tests/fuzz/frametest.c
++++ b/tests/fuzz/frametest.c
+@@ -2,7 +2,7 @@
+     frameTest - test tool for lz4frame
+     Copyright (C) Yann Collet 2014-2020
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/fuzz/fuzzer.c b/tests/fuzz/fuzzer.c
+index b15bd685..01e55c17 100644
+--- a/tests/fuzz/fuzzer.c
++++ b/tests/fuzz/fuzzer.c
+@@ -2,7 +2,7 @@
+     fuzzer.c - Fuzzer test tool for LZ4
+     Copyright (C) Yann Collet 2012-2020
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/tools/checkFrame.c b/tests/tools/checkFrame.c
+index 8cc83d54..d4e7ed5a 100644
+--- a/tests/tools/checkFrame.c
++++ b/tests/tools/checkFrame.c
+@@ -2,7 +2,7 @@
+     checkFrame - verify frame headers
+     Copyright (C) Yann Collet 2014-2020
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/tools/datagen.c b/tests/tools/datagen.c
+index dc7c061b..c43442a3 100644
+--- a/tests/tools/datagen.c
++++ b/tests/tools/datagen.c
+@@ -2,7 +2,7 @@
+     datagen.c - compressible data generator test tool
+     Copyright (C) Yann Collet 2012-2024
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/tools/datagen.h b/tests/tools/datagen.h
+index 4d73c404..fa41fcc3 100644
+--- a/tests/tools/datagen.h
++++ b/tests/tools/datagen.h
+@@ -2,7 +2,7 @@
+     datagen.h - compressible data generator header
+     Copyright (C) Yann Collet 2012-2024
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/tools/datagencli.c b/tests/tools/datagencli.c
+index c154862a..2f5c8aeb 100644
+--- a/tests/tools/datagencli.c
++++ b/tests/tools/datagencli.c
+@@ -3,7 +3,7 @@
+     compressible data command line generator
+     Copyright (C) Yann Collet 2012-2020
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/tools/loremOut.c b/tests/tools/loremOut.c
+index fcf86b39..a87f5a21 100644
+--- a/tests/tools/loremOut.c
++++ b/tests/tools/loremOut.c
+@@ -2,7 +2,7 @@
+     lorem.c - lorem ipsum generator to stdout
+     Copyright (C) Yann Collet 2024
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/tools/loremOut.h b/tests/tools/loremOut.h
+index 17fef438..9d9e8b46 100644
+--- a/tests/tools/loremOut.h
++++ b/tests/tools/loremOut.h
+@@ -2,7 +2,7 @@
+     loremOut.h - lorem ipsum generator to stdout
+     Copyright (C) Yann Collet 2024
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/unit/lz4frame_helpers.c b/tests/unit/lz4frame_helpers.c
+index d017b43a..e5f27011 100644
+--- a/tests/unit/lz4frame_helpers.c
++++ b/tests/unit/lz4frame_helpers.c
+@@ -2,7 +2,7 @@
+     lz4frame_helpers - helpers of lz4frame unit tests
+     Copyright (C) Yann Collet 2026
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/unit/lz4frame_helpers.h b/tests/unit/lz4frame_helpers.h
+index 0bbc5601..e779c552 100644
+--- a/tests/unit/lz4frame_helpers.h
++++ b/tests/unit/lz4frame_helpers.h
+@@ -2,7 +2,7 @@
+     lz4frame_helpers - helpers of lz4frame unit tests
+     Copyright (C) Yann Collet 2026
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/unit/unittest.c b/tests/unit/unittest.c
+index 201002ea..08882199 100644
+--- a/tests/unit/unittest.c
++++ b/tests/unit/unittest.c
+@@ -2,7 +2,7 @@
+     unittest - minimal unit test framework, in the spirit of googletest
+     Copyright (C) Yann Collet 2026
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/unit/unittest.h b/tests/unit/unittest.h
+index a3ec3cb5..2f69a251 100644
+--- a/tests/unit/unittest.h
++++ b/tests/unit/unittest.h
+@@ -2,7 +2,7 @@
+     unittest - minimal unit test framework, in the spirit of googletest
+     Copyright (C) Yann Collet 2026
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/unit/unittest_lz4.c b/tests/unit/unittest_lz4.c
+index 1af18a47..60247e20 100644
+--- a/tests/unit/unittest_lz4.c
++++ b/tests/unit/unittest_lz4.c
+@@ -2,7 +2,7 @@
+     unittest_lz4 - unit tests of lz4 (block format, fast levels)
+     Copyright (C) Yann Collet 2026
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/unit/unittest_lz4frame.c b/tests/unit/unittest_lz4frame.c
+index 8c41743a..7d50f589 100644
+--- a/tests/unit/unittest_lz4frame.c
++++ b/tests/unit/unittest_lz4frame.c
+@@ -2,7 +2,7 @@
+     unittest_lz4frame - unit tests of lz4frame
+     Copyright (C) Yann Collet 2026
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/unit/unittest_lz4frameMT.c b/tests/unit/unittest_lz4frameMT.c
+index 30c81a42..bdebd2e9 100644
+--- a/tests/unit/unittest_lz4frameMT.c
++++ b/tests/unit/unittest_lz4frameMT.c
+@@ -2,7 +2,7 @@
+     unittest_lz4frameMT - unit tests of lz4frame multi-threaded compression
+     Copyright (C) Yann Collet 2026
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+diff --git a/tests/unit/unittest_lz4hc.c b/tests/unit/unittest_lz4hc.c
+index 673aff9e..04218856 100644
+--- a/tests/unit/unittest_lz4hc.c
++++ b/tests/unit/unittest_lz4hc.c
+@@ -2,7 +2,7 @@
+     unittest_lz4hc - unit tests of lz4hc (block format, high compression levels)
+     Copyright (C) Yann Collet 2026
+ 
+-    GPL v2 License
++    GPL-2.0-or-later License
+ 
+     This program is free software; you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+-- 
+2.55.0
+
