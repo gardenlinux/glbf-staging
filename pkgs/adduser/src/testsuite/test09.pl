@@ -35,7 +35,7 @@ if (!defined (getgrnam($groupname))) {
 print "Testing (9.2) $cmd... ";
 $output=`$cmd 2>&1`;
 $error = ($?>>8);
-if ($error ne 11) {
+if ($error != 11) {
   print "failed\n  $cmd returned an errorcode != 11 ($error)\n";
   exit 1;
 }
@@ -52,7 +52,7 @@ $cmd = "addgroup --system $groupname";
 print "Testing (9.3) $cmd... ";
 $output=`$cmd 2>&1`;
 $error = ($?>>8);
-if ($error ne 13) {
+if ($error != 13) {
   print "failed\n  $cmd returned an errorcode != 13 ($error)\n";
   exit $error;
 }
@@ -69,7 +69,7 @@ $cmd = "delgroup --system --remove-home $groupname";
 print "Testing (9.4) $cmd... ";
 $output=`$cmd 2>&1`;
 $error = ($?>>8);
-if ($error ne 53) {
+if ($error != 53) {
   print "failed\n  $cmd returned an errorcode != 53 ($error)\n";
   exit $error;
 }
@@ -111,7 +111,7 @@ $cmd = "addgroup $sysgroupname";
 print "Testing (9.7) $cmd... ";
 $output=`$cmd 2>&1`;
 $error = ($?>>8);
-if ($error ne 11) {
+if ($error != 11) {
   print "failed\n  $cmd returned an errorcode != 11 ($error)\n";
   exit 1;
 }
@@ -120,5 +120,8 @@ if ($output !~ /^fatal: The group `adduser09sgtest\d+' already exists\.$/ ) {
   exit 1;
 }
 print "ok\n";
+
+cleanup_group($groupname);
+cleanup_group($sysgroupname);
 
 # vim: tabstop=4 shiftwidth=4 expandtab

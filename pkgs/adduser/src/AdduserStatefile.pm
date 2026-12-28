@@ -1,4 +1,4 @@
-package Debian::AdduserStatefile 3.160;
+package Debian::AdduserStatefile 3.162;
 use 5.36.0;
 use utf8;
 
@@ -24,15 +24,43 @@ use vars qw(@EXPORT);
     'delete_state_user',
     'set_global_value',
     'get_global_value',
+    'state_errstr',
 );
 
 use strict;
 use warnings;
+use Fcntl qw(O_WRONLY O_CREAT O_EXCL);
+use IO::Handle;     # flush, sync
+
+use Debian::AdduserLock 3.162;
 
 our $STATE_DIR = '/var/lib/adduser';
 our $STATE_FILE = "$STATE_DIR/state";
 our $LOCK_FILE = "$STATE_DIR/state.lock";
 our $GLOBAL_RECORD = '@global';
+
+my $errstr;
+
+# state_errstr()
+#
+# Why the last get_state_value, get_global_value, set_state_value,
+# set_global_value or delete_state_user call failed, undef if it succeeded.
+# The getters return undef both for a missing value and on failure, so
+# their callers have to check this.
+sub state_errstr {
+    return $errstr;
+}
+
+# _try($code): run $code, turning an exception into a false return value
+# and the message for state_errstr()
+sub _try {
+    my ($code) = @_;
+    local $@;
+    $errstr = undef;
+    return 1 if eval { $code->(); 1 };
+    $errstr = $@ =~ s/ at \S+ line \d+\.?.*//sr;
+    return 0;
+}
 
 # init_state_file()
 #
@@ -66,28 +94,31 @@ sub init_state_file {
 #   $value    - The value to store (cannot contain ':' or newlines)
 #               If empty or undef, the key is deleted
 #
-# Dies if the username, key, or value contain invalid characters.
+# Returns true on success, false if the state file cannot be written, see
+# state_errstr(). Dies if the username or value are invalid.
 sub set_state_value {
     my ($username, $key, $value) = @_;
 
     die "Invalid user name" if ($username eq $GLOBAL_RECORD);
+    die "Invalid value" if defined $value && $value =~ /[:\n]/;
 
-    my $lock_fh = _acquire_lock();
-    my ($data, $globals) = _read_state();
+    return _try(sub {
+        my $lock_fh = _acquire_lock();
+        my ($data, $globals) = _read_state();
 
-    $data->{$username} ||= {};
-    if (!defined $value || $value eq '') {
-        delete $data->{$username}{$key};
-        if (keys %{$data->{$username}} == 0) {
-            delete $data->{$username};
+        $data->{$username} ||= {};
+        if (!defined $value || $value eq '') {
+            delete $data->{$username}{$key};
+            if (keys %{$data->{$username}} == 0) {
+                delete $data->{$username};
+            }
+        } else {
+            $data->{$username}{$key} = $value;
         }
-    } else {
-        die "Invalid value" if $value =~ /[:\n]/;
-        $data->{$username}{$key} = $value;
-    }
 
-    _write_state($data, $globals);
-    _release_lock($lock_fh);
+        _write_state($data, $globals);
+        _release_lock($lock_fh);
+    });
 }
 
 # get_value($username, $key)
@@ -107,10 +138,13 @@ sub set_state_value {
 sub get_state_value {
     my ($username, $key) = @_;
 
+    $errstr = undef;
+
     # Return undef/empty hash if state file doesn't exist yet
     return undef unless -f $STATE_FILE;
 
-    my ($data, $globals) = _read_state();
+    my ($data, $globals);
+    return undef unless _try(sub { ($data, $globals) = _read_state() });
     # Return undef/empty hash if user doesn't exist
     if (!exists $data->{$username}) {
         return defined $key ? undef : {};
@@ -118,22 +152,6 @@ sub get_state_value {
 
     # Return specific key or all data
     return defined $key ? $data->{$username}{$key} : $data->{$username};
-}
-
-# get_user_data($username)
-#
-# Retrieve all key-value pairs for a given username.
-# This is a convenience wrapper around get_value($username, undef).
-#
-# Parameters:
-#   $username - The username to look up
-#
-# Returns:
-#   A hash reference containing all key-value pairs for the user,
-#   or an empty hash reference if the user doesn't exist
-sub get_state_user_data {
-    my ($username) = @_;
-    return get_value($username, undef);
 }
 
 # delete_user($username)
@@ -144,19 +162,24 @@ sub get_state_user_data {
 # Parameters:
 #   $username - The username to delete
 #
-# Returns silently if the state file doesn't exist or the user isn't found.
+# Returns true on success, also if the state file doesn't exist or the user
+# isn't found. Returns false on failure, see state_errstr().
 sub delete_state_user {
     my ($username) = @_;
 
+    $errstr = undef;
+
     # Nothing to do if state file doesn't exist
-    return unless -f $STATE_FILE;
+    return 1 unless -f $STATE_FILE;
 
     # Acquire lock, read, modify, write, release lock
-    my $lock_fh = _acquire_lock();
-    my ($data, $globals) = _read_state();
-    delete $data->{$username};
-    _write_state($data, $globals);
-    _release_lock($lock_fh);
+    return _try(sub {
+        my $lock_fh = _acquire_lock();
+        my ($data, $globals) = _read_state();
+        delete $data->{$username};
+        _write_state($data, $globals);
+        _release_lock($lock_fh);
+    });
 }
 
 # set_global_value($key, $value)
@@ -167,23 +190,29 @@ sub delete_state_user {
 #   $key   - The key name (cannot contain '=', ':', or newlines)
 #   $value - The value to store (cannot contain ':' or newlines)
 #            If empty or undefined, the key is deleted
+#
+# Returns true on success, false if the state file cannot be written, see
+# state_errstr(). Dies if the key or value are invalid.
 sub set_global_value {
     my ($key, $value) = @_;
 
     die "Invalid key" if (!defined($key) || $key =~ /[=:\n]/);
 
-    my $lock_fh = _acquire_lock();
-    my ($data, $globals) = _read_state();
+    die "Invalid value" if defined $value && $value =~ /[:\n]/;
 
-    if (!defined $value || $value eq '') {
-        delete $globals->{$key};
-    } else {
-        die "Invalid value" if $value =~ /[:\n]/;
-        $globals->{$key} = $value;
-    }
+    return _try(sub {
+        my $lock_fh = _acquire_lock();
+        my ($data, $globals) = _read_state();
 
-    _write_state($data, $globals);
-    _release_lock($lock_fh);
+        if (!defined $value || $value eq '') {
+            delete $globals->{$key};
+        } else {
+            $globals->{$key} = $value;
+        }
+
+        _write_state($data, $globals);
+        _release_lock($lock_fh);
+    });
 }
 
 # get_global_value($key)
@@ -198,9 +227,11 @@ sub set_global_value {
 sub get_global_value {
     my ($key) = @_;
 
+    $errstr = undef;
     return undef unless -f $STATE_FILE;
 
-    my ($data, $globals) = _read_state();
+    my ($data, $globals);
+    return undef unless _try(sub { ($data, $globals) = _read_state() });
     return $globals->{$key};
 }
 
@@ -212,20 +243,15 @@ sub get_global_value {
 # Returns:
 #   File handle to the lock file (caller must pass to _release_lock)
 #
-# Dies if the lock file cannot be opened.
+# Dies if the state directory cannot be created. Exits with RET_LOCKFILE if
+# the lock cannot be obtained, see lock_file() in AdduserLock.pm.
 sub _acquire_lock {
     # Ensure the directory exists
     unless (-d $STATE_DIR) {
         mkdir($STATE_DIR, 0755) or die "Cannot create $STATE_DIR: $!";
     }
 
-    # Open (or create) the lock file
-    open(my $lock_fh, '>>', $LOCK_FILE) or die "Cannot open $LOCK_FILE: $!";
-
-    # Acquire exclusive lock (blocks until available)
-    flock($lock_fh, 2) or die "Cannot acquire lock on $LOCK_FILE: $!";  # LOCK_EX
-
-    return $lock_fh;
+    return lock_file($LOCK_FILE);
 }
 
 # _release_lock($lock_fh)
@@ -237,8 +263,7 @@ sub _acquire_lock {
 sub _release_lock {
     my ($lock_fh) = @_;
 
-    # Closing the file handle releases the flock automatically
-    close($lock_fh);
+    unlock_file($lock_fh, $LOCK_FILE);
 }
 
 # _read_state()
@@ -316,38 +341,50 @@ sub _read_state {
 sub _write_state {
     my ($data_ref, $globals_ref) = @_;
 
+    # Build the complete content first, so that nothing is written
+    # unless it is all there.
+    my $out = '';
+    if (%$globals_ref) {
+        $out .= "$GLOBAL_RECORD:"
+              . join(':', map { "$_=$globals_ref->{$_}" } sort keys %$globals_ref)
+              . "\n";
+    }
+    # Each user's data, sorted for consistent, diff-friendly output
+    foreach my $username (sort keys %$data_ref) {
+        my $rec = $data_ref->{$username};
+        $out .= "$username:"
+              . join(':', map { "$_=$rec->{$_}" } sort keys %$rec)
+              . "\n";
+    }
+
     # Use a process-specific temporary file name
     my $temp_file = "$STATE_FILE.tmp.$$";
+    unlink($temp_file);     # leftover of a crashed process with a recycled pid
+    sysopen(my $fh, $temp_file, O_WRONLY|O_CREAT|O_EXCL, 0644)
+        or die "Cannot create $temp_file: $!";
 
-    open(my $fh, '>', $temp_file) or die "Cannot write to $temp_file: $!";
-
-    if (%$globals_ref) {
-        my @pairs;
-        foreach my $key (sort keys %$globals_ref) {
-            push @pairs, "$key=$globals_ref->{$key}";
-        }
-        print $fh "$GLOBAL_RECORD:", join(':', @pairs), "\n";
+    # Every step must succeed, or the old state file stays in place.
+    # One statement per step: Perl's taint flag is scoped to the statement,
+    # so tainted data in $out must not share a statement with chmod().
+    my $ok = print {$fh} $out;
+    $ok &&= $fh->flush;
+    $ok &&= $fh->sync;
+    $ok &&= chmod(0644, $fh);
+    $ok &&= close($fh);
+    unless ($ok) {
+        my $err = "$!";
+        close($fh);
+        unlink($temp_file);
+        die "Cannot write $temp_file: $err";
     }
-
-    # Write each user's data, sorted for consistency
-    foreach my $username (sort keys %$data_ref) {
-        my @pairs;
-
-        # Build key=value pairs, sorted by key
-        foreach my $key (sort keys %{$data_ref->{$username}}) {
-            push @pairs, "$key=$data_ref->{$username}{$key}";
-        }
-
-        # Write the line: username:key1=value1:key2=value2:...
-        print $fh "$username:", join(':', @pairs), "\n";
-    }
-
-    close($fh);
 
     # Atomically replace the old state file with the new one
     # This happens while still holding the lock, so no race condition
-    rename($temp_file, $STATE_FILE) or die "Cannot rename $temp_file: $!";
-    chmod(0644, $STATE_FILE);
+    rename($temp_file, $STATE_FILE) or do {
+        my $err = "$!";
+        unlink($temp_file);
+        die "Cannot rename $temp_file to $STATE_FILE: $err";
+    };
 }
 
 # Module must return true

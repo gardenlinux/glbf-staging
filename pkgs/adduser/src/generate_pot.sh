@@ -24,7 +24,9 @@ sed -n '/Files: po\/adduser.pot doc\/po4a\/po\/adduser.pot/,/^$/ {s/^/# /; p;}' 
 
 # Extract strings and generate POT file
 xgettext \
-    --keyword=mtx --keyword=gtx --from-code=UTF-8 -L "${PLANG}" \
+    --keyword=mtx --keyword=gtx \
+    --add-comments=TRANSLATORS: \
+    --from-code=UTF-8 -L "${PLANG}" \
     --package-name=adduser \
     --package-version="$(dpkg-parsechangelog --show-field Version)" \
     --copyright-holder="===MATCH COPYRIGHT===" \

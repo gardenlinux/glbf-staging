@@ -27,7 +27,7 @@ fix_3_160_id_counters() {
   perl -MDebian::AdduserLogging -MDebian::AdduserCommon -e '
     set_msglevel("warn", "info", "info");
     my %config = read_config("/etc/adduser.conf");
-    reset_3_160_stale_id_counters(\%config);
+    exit 1 unless defined(reset_3_160_stale_id_counters(\%config));
   ' || printf "adduser: could not check the id counters in /var/lib/adduser/state\n" >&2
 }
 

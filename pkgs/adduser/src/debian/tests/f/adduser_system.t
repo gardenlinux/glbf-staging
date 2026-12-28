@@ -79,6 +79,10 @@ assert_user_has_login_shell('aust', '/usr/sbin/nologin');
 
 assert_user_has_disabled_password('aust');
 
+# system user should not have subuids nor subgids by default
+assert_user_has_subids('aust', 'subuid', 1);
+assert_user_has_subids('aust', 'subgid', 1);
+
 # Ref: https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1004710
 assert_path_does_not_exist('/var/mail/aust');
 
@@ -308,6 +312,35 @@ assert_command_success(
     '--stdoutmsglevel=error', '--stderrmsglevel=error',
     '--system',
     'aust'
+);
+
+# test --add-subids
+# we use aust2 here since deluser does not delete subuids, and above we are
+# testing that aust does not have subuids.
+# first remove aust2 (if it exists, it won't get created, and thus won't get
+# the subids - does this count as a bug?)
+assert_command_success(
+    '/usr/sbin/deluser',
+    '--stdoutmsglevel=error', '--stderrmsglevel=error',
+    '--system',
+    'aust2'
+);
+assert_command_success(
+    '/usr/sbin/adduser',
+    '--stdoutmsglevel=error', '--stderrmsglevel=error',
+    '--system',
+    '--add-subids',
+    'aust2'
+);
+assert_user_exists('aust2');
+assert_user_is_system('aust2');
+assert_user_has_subids('aust2', 'subuid');
+assert_user_has_subids('aust2', 'subgid');
+assert_command_success(
+    '/usr/sbin/deluser',
+    '--stdoutmsglevel=error', '--stderrmsglevel=error',
+    '--system',
+    'aust2'
 );
 
 # clean up

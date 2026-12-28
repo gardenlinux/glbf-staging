@@ -49,6 +49,7 @@ adduser, addgroup \- add or manipulate users or groups
 .YS
 .SY adduser
 .B \-\-system
+.OP \-\-add\-subids
 .OP \-\-comment comment
 .OP \-\-conf file
 .OP \-\-debug
@@ -448,6 +449,13 @@ The old spelling \fB\-\-add_extra_groups\fP is deprecated and
 will be supported in Debian bookworm only.
 Valid modes: \fBadduser\fP, \fBadduser \-\-system\fP.
 .TP
+.B \-\-add\-subids
+By default, \fBadduser \-\-system\fP will not update
+the \fI\%/etc/subuid\fP and \fI\%/etc/subgid\fP files.
+This option causes it to update them,
+allocating subuids and subgids like it would for a non-system user.
+Valid modes: \fBadduser \-\-system\fP.
+.TP
 .B \-\-allow\-all\-names
 Allow any user- and groupname which is supported by the underlying
 \fBuseradd\fP(8).
@@ -702,6 +710,55 @@ in Debian 13.
 Changing the default behavior can be used to create
 confusing or misleading names; use with caution.
 
+.SH YES/NO QUESTIONS
+When
+.B adduser
+asks a yes/no question, it shows the expected answers
+in the language of its messages, for example
+.BR [ja/nein] .
+Upper and lower case do not matter.
+The following answers are accepted:
+.IP \(bu 2
+Full words in any of these languages, whatever the current locale:
+Basque, Catalan, Chinese, Czech, Danish, Dutch, English, Finnish,
+French, Galician, Georgian, German, Greek, Hungarian, Italian,
+Japanese, Korean, Norwegian, Polish, Portuguese, Romanian, Russian,
+Slovak, Spanish, Swedish, Turkish, Ukrainian, and Vietnamese.
+.IP \(bu 2
+The words for yes and no from all translations of
+.BR adduser ,
+whatever the current locale.
+They are collected when the package is built, so a language added
+later is understood without changing the program.
+.IP \(bu 2
+Single letters, such as
+.B y
+and
+.BR n ,
+only for English and for the current language.
+The language is taken from the environment variables
+.BR LANGUAGE ,
+.BR LC_ALL ,
+.BR LC_MESSAGES ,
+and
+.BR LANG .
+.IP \(bu 2
+The words shown in the prompt.
+.PP
+An answer that is not recognized, or that could mean either yes or no,
+is rejected, and the question is asked again.
+If no answer can be read because the input has ended,
+.B adduser
+assumes yes.
+.PP
+If only the
+.B perl-base
+package is installed, answers containing non-ASCII characters are
+understood if the terminal uses UTF-8, and for some Latin-1 input.
+Other character sets, such as KOI8-R, cannot be decoded.
+Install the
+.B perl
+package, or answer in English.
 .SH LOGGING
 
 .B Adduser
@@ -792,7 +849,11 @@ for a new user.
 .TP
 .B 31
 The chosen name or comment for a new user or a new group
-does not conform to the selected naming rules.
+does not conform to the selected naming rules,
+or another value given on the command line,
+read from a configuration or pool file,
+or taken from the system
+contains characters that are not allowed.
 .TP
 .B 32
 The home directory of a new user must be an absolute path.
@@ -837,6 +898,8 @@ See Recommends: and Suggests: of the adduser package.
 .B Adduser
 was aborted for some reason and
 tried to roll back the changes that were done during execution.
+This includes failures while setting up the home directory,
+which are not reported with a more specific value.
 .TP
 .B 62
 Internal

@@ -1,4 +1,4 @@
-package Debian::AdduserRetvalues 3.160;
+package Debian::AdduserRetvalues 3.162;
 use 5.36.0;
 use utf8;
 
@@ -50,7 +50,7 @@ use constant RET_OK => 0; # OK
 # object state errors
 
 use constant RET_OBJECT_EXISTS => 11; # the user or group does already exist, so the requested action cannot be performed;
-use constant RET_OBJECT_DOES_NOT_EXIST => 12; # the user or group does already exist, so the requested action cannot be performed;
+use constant RET_OBJECT_DOES_NOT_EXIST => 12; # the user or group does not exist, so the requested action cannot be performed;
 use constant RET_WRONG_OBJECT_PROPERTIES => 13;
 
 # object ID errors
@@ -63,7 +63,7 @@ use constant RET_NO_PRIMARY_GID => 23; # requested primary GID does not exist
 
 use constant RET_INVALID_CHARS_IN_INPUT => 31; # provided input (name/comment) contains invalid characters
 use constant RET_INVALID_HOME_DIRECTORY => 32; # the provided home directory is invalid
-use constant RET_INVALID_NAME_FROM_USERADD => 32; # useradd returned 19 "invalid user or group name"
+use constant RET_INVALID_NAME_FROM_USERADD => 33; # useradd returned 19 "invalid user or group name"
 
 # group membership errors
 

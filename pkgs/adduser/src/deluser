@@ -25,14 +25,15 @@ use utf8;
 
 use Getopt::Long;
 
-use Debian::AdduserCommon 3.160;
-use Debian::AdduserLogging 3.160;
-use Debian::AdduserRetvalues 3.160;
-use Debian::AdduserStatefile 3.160;
+use Debian::AdduserCommon 3.162;
+use Debian::AdduserLogging 3.162;
+use Debian::AdduserRetvalues 3.162;
+use Debian::AdduserStatefile 3.162;
 BEGIN {
-    if ( Debian::AdduserCommon->VERSION != version->declare('3.160') ||
-         Debian::AdduserLogging->VERSION != version->declare('3.160') ||
-         Debian::AdduserRetvalues->VERSION != version->declare('3.160') ) {
+    if ( Debian::AdduserCommon->VERSION != version->declare('3.162') ||
+         Debian::AdduserLogging->VERSION != version->declare('3.162') ||
+         Debian::AdduserStatefile->VERSION != version->declare('3.162') ||
+         Debian::AdduserRetvalues->VERSION != version->declare('3.162') ) {
            die "wrong module version in adduser, check your packaging or path";
     }
 }
@@ -330,32 +331,77 @@ if($action eq "deluser") {
 
     # if account is to be locked (not deleted), leave files alone
     if ($do_lock) {
-        if ($config{"backup"} or $config{"remove"} or $config{"remove_all_files"}) {
+        if ($config{"backup"} or $config{"remove_home"} or $config{"remove_all_files"}) {
             log_warn( mtx("Account will be locked; files will not be backed up or removed.") );
             log_warn( mtx("Hint: Use --force-delete to delete the account as normal.") )
         }
 
-        log_info( mtx("Locking user account `%s' ...", $user));
+        log_info( mtx("Locking user account `%s' ..."), $user);
         acquire_lock();
-        set_state_value($user, "shell", $egpwn_shell);
-        set_state_value($user, "locked", 1);
-        my $lock_ret = &systemcall('usermod', "-e", 1, "-f", 0, "-L", "-s", "/usr/sbin/nologin", $user);
-        if( $lock_ret == 0 ) {
-            log_info( mtx("user `%s' successfully locked.\n", $user) );
-        } else {
-            log_fatal( mtx("error %s while unlocking user `%s'. Exiting.\n", $lock_ret, $user) );
+        my $old_shell = sanitize_string($egpwn_shell, simplepathre);
+        my $was_locked = get_state_value($user, "locked");
+        if (defined(state_errstr())) {
+            log_fatal( mtx("Cannot read the state of user `%s', account not locked: %s"), $user, state_errstr() );
+            exit( RET_FILE_ERROR );
+        }
+        unless (set_state_value($user, "shell", $old_shell)
+                && set_state_value($user, "locked", 1)) {
+            log_fatal( mtx("Cannot save the state of user `%s', account not locked: %s"), $user, state_errstr() );
+            exit( RET_FILE_ERROR );
+        }
+        if (system('usermod', "-e", 1, "-f", 0, "-L", "-s", "/usr/sbin/nologin", $user) != 0) {
+            log_fatal( mtx("usermod failed, user `%s' was not locked."), $user );
+            # do not leave a lock mark on an account that is not locked
+            set_state_value($user, "locked", $was_locked)
+                or log_err( mtx("Cannot restore the lock record of user `%s': %s"), $user, state_errstr() );
             exit( RET_SYSTEMCALL_ERROR );
         }
+        log_info( mtx("user `%s' successfully locked.\n"), $user);
         release_lock();
 
         exit( RET_OK )
     }
+
+    # The account is going to be removed. Before any file is backed up or
+    # removed, lock it so that nobody can log in, and terminate everything
+    # that still runs as that user, so that nobody can modify the file
+    # system underneath us (symlink races and the like).
+    # Password lock plus account expiry; the shell is left alone and no
+    # state is recorded, so that a normal removal leaves no trace in the
+    # state file. A removal that fails later can simply be run again.
+    # A lock mark must not survive the account: a later account of the same
+    # name would inherit it. Remove it while nothing has been changed yet.
+    my $locked = get_state_value($user, "locked");
+    if (defined(state_errstr())) {
+        log_fatal( mtx("Cannot read the lock record of user `%s', account not removed: %s"),
+                   $user, state_errstr() );
+        exit( RET_FILE_ERROR );
+    }
+    if ($locked && !delete_state_user($user)) {
+        log_fatal( mtx("Cannot remove the lock record of user `%s', account not removed: %s"),
+                   $user, state_errstr() );
+        exit( RET_FILE_ERROR );
+    }
+
+    log_info( mtx("Locking user account `%s' ..."), $user );
+    systemcall('usermod', "-e", 1, "-f", 0, "-L", $user);
+
+    if ($pw_uid == 0) {
+        log_warn( mtx("Not terminating processes of uid 0.") );
+    } elsif (kill_user_processes($user, $pw_uid) != 0) {
+        log_fatal( mtx("Could not terminate all processes of user `%s'. The account stays locked. Exiting."), $user );
+        exit( RET_SYSTEMCALL_ERROR );
+    }
+
+    # the lists are filled below, the files are removed after the account
+    my(@files,@dirs);
 
     if($config{"remove_home"} || $config{"remove_all_files"}) {
         log_trace( mtx("remove_home or remove_all_files beginning") );
         log_info( mtx("Looking for files to backup/remove ...") );
         my @mountpoints;
         my $exclude_fstypes = $config{"exclude_fstypes"};
+
         my $mount;
         if( !open($mount, q{<}, '/proc/mounts') ) {
             log_fatal( mtx("failed to open /proc/mounts: %s") , $! );
@@ -364,6 +410,8 @@ if($action eq "deluser") {
         while (<$mount>) {
           my @temparray = split;
           my ($fstype, $fname) = ($temparray[2], $temparray[1]);
+          # /proc/mounts escapes blanks and the like as \040
+          $fname =~ s/\\([0-7]{3})/chr(oct($1))/ge;
 
           next if $fname eq '/';
           next if $fname eq '/home';
@@ -374,7 +422,6 @@ if($action eq "deluser") {
             log_fatal( mtx("failed to close /proc/mounts: %s"), $!);
             exit( RET_FILE_ERROR );
         }
-        my(@files,@dirs);
         if($config{"remove_home"}) {
             # collect all files in user home
             sub home_match {
@@ -417,12 +464,28 @@ if($action eq "deluser") {
             # collect all files on system belonging to that user
             log_trace("remove_all_files beginning");
             sub find_match {
-                my ($dev,$ino,$mode,$nlink,$uid,$gid) = lstat;
-                log_trace("find_match %s", $_);
-                my $name = sanitize_string( decode($charset, $File::Find::name), pathre, 1 );
-                log_trace("find_match sanitized %s", $name);
+                # With no_chdir, $File::Find::name is the full path.
+                # Everything below, and everything that ends up in @files
+                # and @dirs, uses this raw path. It must never be run
+                # through sanitize_string() in replace mode: that replaces
+                # unusual characters with "_" and can turn the name of a file
+                # owned by the user into the name of somebody else's file,
+                # which would then be backed up and removed. Untaint it
+                # explicitly; it is only acted upon after the lstat()
+                # below confirmed that the user owns it.
+                my ($path) = $File::Find::name =~ /\A(.*)\z/s;
+                my @st = lstat($path) or return;    # vanished or unreadable
+                my $uid = $st[4];
+                # determine the type now, from the lstat() buffer: no second
+                # lookup by name, symlinks are not followed
+                my $type = -l _ ? 'file' : -d _ ? 'dir' :
+                           (-f _ || -S _ || -p _) ? 'file' : 'special';
+                # character version, for messages and for matching the
+                # (decoded) NO_DEL_PATHS patterns only
+                my $name = decode($charset, $path);
+                log_trace("find_match %s", $name);
                 foreach my $mount (@mountpoints) {
-                    if( $name eq $mount ) {
+                    if( $path eq $mount ) {
                         log_warn( mtx("Not backing up/removing `%s', it is a mount point."), $name );
                         $File::Find::prune=1;
                         return;
@@ -436,17 +499,11 @@ if($action eq "deluser") {
                     }
                 }
                 log_trace("name %s, uid %s, pw_uid %s", $name, $uid, $pw_uid);
-                (defined($uid) && ($uid == $pw_uid)) &&
-                    (
-                        (-f $name && push(@files, $name)) ||
-                        (-l $name && push(@files, $name)) ||
-                        (-d $name && push(@dirs,  $name)) ||
-                        (-S $name && push(@files, $name)) ||
-                        (-p $name && push(@files, $name))
-                );
-                if ( -b $name || -c $name ) {
-                    log_warn( mtx("Cannot handle special file %s"), $name );
-                }
+                return unless $uid == $pw_uid;
+                if    ($type eq 'file') { push(@files, $path); }
+                elsif ($type eq 'dir')  { push(@dirs,  $path); }
+                else { log_warn( mtx("Cannot handle special file %s"), $name ); }
+
             } # sub find_match
 
             File::Find::find({wanted => \&find_match, untaint => 1, no_chdir => 1}, '/');
@@ -476,13 +533,6 @@ if($action eq "deluser") {
             unlink($filesfilename);
         }
 
-        if(@files || @dirs) {
-            log_info( mtx("Removing files ...") );
-            unlink(@files) if(@files);
-            foreach(reverse(sort(@dirs))) {
-                rmdir unless /^$config{dhome}$/ || /^\/$/;
-            }
-        }
     }
 
     if (-x '/usr/bin/crontab') {
@@ -497,10 +547,24 @@ if($action eq "deluser") {
     }
 
     log_info( mtx("Removing user `%s' ..."), $user);
+    # Hold the lock until the files are gone, so that adduser cannot hand
+    # out the freed uid to somebody else in the meantime.
     acquire_lock();
     systemcall('/usr/sbin/userdel', $user);
+    delete_state_user($user)
+        or log_err( mtx("User `%s' was removed, but its state record could not be deleted: %s"),
+                    $user, state_errstr() );
+
+    # The account is gone and has no processes, so nobody can interfere
+    # with the removal of the files collected (and backed up) above.
+    if(@files || @dirs) {
+        log_info( mtx("Removing files ...") );
+        unlink(@files) if(@files);
+        foreach(reverse(sort(@dirs))) {
+            rmdir unless $_ eq $config{dhome} || $_ eq '/';
+        }
+    }
     release_lock();
-    delete_state_user($user);
 
     systemcall('/usr/local/sbin/deluser.local', $user, $pw_uid,
         $pw_gid, $pw_homedir) if (-x "/usr/local/sbin/deluser.local");
@@ -645,6 +709,65 @@ sub exist_user {
 sub exist_group {
     my $exist_group = shift;
     return(defined egetgrnam($exist_group));
+}
+
+# user_pids($uid)
+#
+# Returns the pids of all live processes that have $uid as real, effective,
+# saved or filesystem uid. Zombies are skipped, they cannot be killed.
+sub user_pids {
+    my ($uid) = @_;
+    my @pids;
+    opendir(my $proc, '/proc') or return @pids;
+    while (defined(my $entry = readdir($proc))) {
+        next unless $entry =~ /\A([0-9]+)\z/;
+        my $pid = $1;                       # untainted
+        next if $pid == $$;
+        open(my $status, '<', "/proc/$pid/status") or next;   # already gone
+        local $/;
+        my $content = <$status>;
+        close($status);
+        next unless defined $content;
+        next if $content =~ /^State:\s+Z/m;
+        if ($content =~ /^Uid:\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/m) {
+            push(@pids, $pid) if grep { $_ == $uid } ($1, $2, $3, $4);
+        }
+    }
+    closedir($proc);
+    return @pids;
+}
+
+# kill_user_processes($name, $uid)
+#
+# Terminates all processes of the user: logind is asked to terminate the
+# user's sessions (and the per-user service manager that would respawn
+# processes), the remaining processes get SIGTERM, and whatever is still
+# there after a grace period gets SIGKILL until nothing is left.
+# Returns the number of processes that could not be terminated.
+sub kill_user_processes {
+    my ($name, $uid) = @_;
+    ($uid) = $uid =~ /\A(\d+)\z/ or return 0;
+
+    my @pids = user_pids($uid);
+    return 0 unless @pids;
+    log_info( mtx("Terminating %d process(es) of user `%s' ..."), scalar(@pids), $name );
+
+    systemcall_silent('/usr/bin/loginctl', 'terminate-user', $uid)
+        if (-x '/usr/bin/loginctl');
+    @pids = user_pids($uid);
+    kill('TERM', @pids) if @pids;
+    for (1..12) {                           # about 3 seconds grace
+        select(undef, undef, undef, 0.25);
+        @pids = user_pids($uid);
+        last unless @pids;
+    }
+    for (1..40) {                           # new ones may be forked meanwhile
+        last unless @pids;
+        kill('KILL', @pids);
+        select(undef, undef, undef, 0.25);
+        @pids = user_pids($uid);
+    }
+    return scalar(@pids);
 }
 
 sub check_backup_suffix {

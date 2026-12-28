@@ -102,6 +102,37 @@ sub find_unused_gid {
     }
 }
 
+# cleanup routines: tests remove what they created, so that they leave the
+# system as they found it (runsuite.sh restores /etc, but not anything else)
+
+sub cleanup_user {
+    my ($username) = @_;
+    return unless defined(getpwnam($username));
+    print "Cleaning up user $username... ";
+    my $output = `deluser $username 2>&1`;
+    my $error = ($?>>8);
+    if ($error) {
+        print "failed\n  deluser $username returned an errorcode != 0 ($error)\n$output";
+        exit $error;
+    }
+    assert(check_user_not_exist ($username));
+    print "ok\n";
+}
+
+sub cleanup_group {
+    my ($groupname) = @_;
+    return unless defined(getgrnam($groupname));
+    print "Cleaning up group $groupname... ";
+    my $output = `delgroup $groupname 2>&1`;
+    my $error = ($?>>8);
+    if ($error) {
+        print "failed\n  delgroup $groupname returned an errorcode != 0 ($error)\n$output";
+        exit $error;
+    }
+    assert(!check_group_exist ($groupname));
+    print "ok\n";
+}
+
 # checking routines
 
 sub check_user_exist {
@@ -136,8 +167,8 @@ sub check_user_not_exist {
 sub check_homedir_exist {
     my ($username, $homedir) = @_;
     my $dir = (getpwnam($username))[7];
-    if ((defined($homedir)) && (! $dir eq $homedir)) {
-        print "check_homedir_exist: wrong homedir ($homedir != $dir)\n";
+    if (defined($homedir) && (!defined($dir) || $dir ne $homedir)) {
+        print "check_homedir_exist: wrong homedir ($homedir != " . ($dir // 'undef') . ")\n";
         return 1;
     }
     if (! -d $dir) {
@@ -210,9 +241,11 @@ sub check_user_in_group {
     }
     # ok, but $group is maybe $user's primary group ...
     my @pw = getpwnam($user);
-    my $primary_gid = $pw[3];
-    if (getgrgid($primary_gid) eq $group) {
-        return 0;
+    if (@pw) {
+        my $primary_group = getgrgid($pw[3]);
+        if (defined($primary_group) && $primary_group eq $group) {
+            return 0;
+        }
     }
 
     print "check_user_in_group: User $user not in group $group\n";
@@ -230,9 +263,11 @@ sub check_user_has_gid {
     }
     # ok, but $group is maybe $user's primary group ...
     my @pw = getpwnam($user);
-    my $primary_gid = $pw[3];
-    if (getgrgid($primary_gid) eq $name) {
-        return 0;
+    if (@pw) {
+        my $primary_group = getgrgid($pw[3]);
+        if (defined($primary_group) && defined($name) && $primary_group eq $name) {
+            return 0;
+        }
     }
 
     print "check_user_has_gid: User $user has no gid $gid\n";

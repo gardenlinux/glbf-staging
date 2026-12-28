@@ -14,9 +14,18 @@ sub testusercomment {
     $cmd = 'adduser --comment="'. $comment. '" --home=/nonexistent --disabled-password '. "$username";
     if (!defined (getpwnam($username))) {
         print "Testing $cmd... ";
-        `$cmd`;
+        my $output = `$cmd 2>&1`;
         my $error = ($?>>8);
         if( $fail_expected > 0 ) {
+            # must fail, and for the expected reason
+            if (!$error) {
+                print "failed\n  $cmd unexpectedly succeeded\n";
+                exit 1;
+            }
+            if ($output !~ /^fatal: unwanted chars in comment/m) {
+                print "failed\n  $cmd returned unexpected output ($output)\n";
+                exit 1;
+            }
             assert(check_user_not_exist ($username));
         } else {
             if ($error) {

@@ -12,22 +12,36 @@ cversion = $(shell echo $(DEB_VERSION_UPSTREAM) | sed 's/\([[:digit:].]*\).*/\1/
 override_dh_auto_build:
 	# generate man pages
 	cd doc/po4a && po4a --keep 60 --previous po4a.conf
+	# generate translations
+	for po in po/*.po; do \
+	    lang=$$(basename $$po .po); \
+	    msgfmt -o po/$$lang.mo $$po || exit 1; \
+	done
+	# accepted yes/no answers from the translations, fails on bad ones
+	perl generate_yesno_words.pl po/*.po > AdduserYesNoWords.pm
 
 override_dh_auto_clean:
 	cd doc/po4a && po4a --keep 60 --previous --rm-translations po4a.conf
-	rm -f po/*.mo
+	rm -f po/*.mo AdduserYesNoWords.pm
 
 override_dh_install:
 	dh_install
 	sed -e s/DVERSION/$(version)/g adduser > debian/adduser/usr/sbin/adduser
 	sed -e s/DVERSION/$(version)/g deluser > debian/adduser/usr/sbin/deluser
 	sed -e s/DVERSION/$(cversion)/g AdduserCommon.pm > debian/adduser/usr/share/perl5/Debian/AdduserCommon.pm
+	sed -e s/DVERSION/$(cversion)/g AdduserLock.pm > debian/adduser/usr/share/perl5/Debian/AdduserLock.pm
 	sed -e s/DVERSION/$(cversion)/g AdduserLogging.pm > debian/adduser/usr/share/perl5/Debian/AdduserLogging.pm
 	sed -e s/DVERSION/$(cversion)/g AdduserRetvalues.pm > debian/adduser/usr/share/perl5/Debian/AdduserRetvalues.pm
 	sed -e s/DVERSION/$(cversion)/g AdduserStatefile.pm > debian/adduser/usr/share/perl5/Debian/AdduserStatefile.pm
 	sed -e s/DVERSION/$(cversion)/g AdduserCreateHomedir.pm > debian/adduser/usr/share/perl5/Debian/AdduserCreateHomedir.pm
+	sed -e s/DVERSION/$(cversion)/g AdduserYesNo.pm > debian/adduser/usr/share/perl5/Debian/AdduserYesNo.pm
+	sed -e s/DVERSION/$(cversion)/g AdduserYesNoWords.pm > debian/adduser/usr/share/perl5/Debian/AdduserYesNoWords.pm
 	ln -s adduser debian/adduser/usr/sbin/addgroup
 	ln -s deluser debian/adduser/usr/sbin/delgroup
+	for mo in po/*.mo; do \
+	    lang=$$(basename $$mo .mo); \
+	    install -D -m 644 $$mo debian/adduser/usr/share/locale/$$lang/LC_MESSAGES/adduser.mo; \
+	done
 
 override_dh_compress:
 	dh_compress -X examples/adduser.local
