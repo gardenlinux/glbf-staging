@@ -1,9 +1,26 @@
+glib2.0 (2.90.3-1) unstable; urgency=medium
+
+  * New upstream release, including:
+    - Fix memory exhaustion if untrusted clients can access a
+      GDBusServer's listening socket
+      (CVE-2026-140063, Closes: #1158560)
+    - Fix a time-of-check/time-of-use issue when overwriting files in
+      an attacker-writeable directory such as /tmp
+      (CVE-2026-86469, previously fixed by a Debian-specific patch)
+  * d/changelog: Correct changelog entry for 2.90.2-1.
+    CVE-2026-140063 wasn't fixed upstream until 2.90.3.
+  * d/p/glocalfileoutputstream-preserve-errno-when-following-syml.patch,
+    d/p/glocalfileoutputstream-simplify-handle_overwrite_open.patch:
+    Drop patches, applied upstream
+
+ -- Simon McVittie <smcv@debian.org>  Wed, 23 Dec 2026 14:45:36 +0000
+
 glib2.0 (2.90.2-1) unstable; urgency=medium
 
   [ Simon McVittie ]
   * d/watch: Watch for stable (even-numbered) releases
   * New upstream stable release, including:
-    - Denial-of-service fixes in GDBus (CVE-2026-140124, CVE-2026-140063)
+    - Denial-of-service fixes in GDBus (CVE-2026-140124)
     - Fix a deadlock affecting geoclue (Closes: #1154580)
   * d/p/glocalfileoutputstream-preserve-errno-when-following-syml.patch:
     Add patch from 2.91.0 fixing permissions error reporting.
