@@ -29,4 +29,6 @@ if (!defined (getpwnam($username))) {
 	print "ok\n";
 }
 
+cleanup_user($username);
+
 # vim: tabstop=4 shiftwidth=4 expandtab

@@ -70,6 +70,7 @@ our @EXPORT = qw(
     assert_user_has_login_shell
     assert_user_has_uid
     assert_group_has_gid
+    assert_user_has_subids
     which
     apply_config
     apply_config_hash
@@ -748,6 +749,36 @@ sub assert_group_has_gid {
     } else {
         fail( "group has gid: group $group does not exist" );
     }
+}
+
+sub user_has_subids {
+    my ($user, $fname) = @_;
+
+    my $fh;
+    if (!open($fh, '<', "/etc/$fname")) {
+        fail( "user has subids: couldn't open /etc/$fname" );
+        return;
+    }
+
+    while (<$fh>) {
+        my @info = split(/:/, $_);
+        if ($info[0] eq $user) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+sub assert_user_has_subids {
+    my ($user, $fname, $invert) = @_;
+    my $name = $invert
+        ? "user doesn't have ${fname}s: $user"
+        : "user has ${fname}s: $user";
+
+    my $expected = $invert ? 0 : 1;
+
+    is(user_has_subids($user, $fname), $expected, $name);
 }
 
 sub which {

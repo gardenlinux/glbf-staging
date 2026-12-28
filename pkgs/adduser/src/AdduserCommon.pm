@@ -1,4 +1,4 @@
-package Debian::AdduserCommon 3.160;
+package Debian::AdduserCommon 3.162;
 use 5.36.0;
 use utf8;
 
@@ -26,15 +26,16 @@ use utf8;
 
 use parent qw(Exporter);
 
-use Fcntl qw(:flock SEEK_END);
 my $codeset;
 
-use Debian::AdduserLogging 3.160;
-use Debian::AdduserRetvalues 3.160;
-use Debian::AdduserStatefile 3.160;
+use Debian::AdduserLock 3.162;
+use Debian::AdduserLogging 3.162;
+use Debian::AdduserRetvalues 3.162;
+use Debian::AdduserStatefile 3.162;
 BEGIN {
-    if ( Debian::AdduserLogging->VERSION != version->declare('3.160') ||
-         Debian::AdduserRetvalues->VERSION != version->declare('3.160') ) {
+    if ( Debian::AdduserLock->VERSION != version->declare('3.162') ||
+         Debian::AdduserLogging->VERSION != version->declare('3.162') ||
+         Debian::AdduserRetvalues->VERSION != version->declare('3.162') ) {
            die "wrong module version in adduser, check your packaging or path";
     }
     local $ENV{PERL_DL_NONLAZY}=1;
@@ -203,7 +204,8 @@ sub sanitize_string {
         return $safe;
     }
     else {
-        die sprintf("sanitize_string: invalid characters in '%s'", $input);
+        log_fatal( mtx("Invalid characters in '%s'."), $input );
+        exit( RET_INVALID_CHARS_IN_INPUT );
     }
 }
 
@@ -272,6 +274,10 @@ sub id_floor {
     return $min if (($config->{"reuse_ids"} // "no") =~ /yes/i);
 
     my $last = get_global_value($key);
+    if (defined(state_errstr())) {
+        log_fatal( mtx("Cannot read the id counters: %s"), state_errstr() );
+        exit( RET_FILE_ERROR );
+    }
 
     if (!defined($last)) {
         # no counter yet: this is the first time on this system
@@ -349,6 +355,7 @@ sub id_floor_uidgid {
 #   config: reference to the configuration hash
 # return values:
 #   none
+my %id_record_failed;
 sub record_id_used {
     my ($id, $key, $config) = @_;
 
@@ -356,11 +363,19 @@ sub record_id_used {
 
     return if (($config->{"reuse_ids"} // "no") =~ /yes/i);
 
-    my $last = get_global_value($key) // -1;
-    return if ($id <= $last);
+    # The id is already in use at this point. Failing to remember it must
+    # not abort the run and leave the account half set up.
+    my $last = get_global_value($key);
+    my $error = state_errstr();
+    if (!defined($error) && $id > ($last // -1)) {
+        log_trace("record_id_used: setting counter %s to %s", $key, $id);
+        set_global_value($key, $id) or $error = state_errstr();
+    }
 
-    log_trace("record_id_used: setting counter %s to %s", $key, $id);
-    set_global_value($key, $id);
+    if (defined($error) && !$id_record_failed{"$key:$id"}++) {
+        log_err( mtx("Could not record id %s as used: %s. It may be assigned again after the account has been removed."),
+                 $id, $error );
+    }
 }
 
 # used_ids: collect the ids that are in use on this system
@@ -424,7 +439,12 @@ sub contiguous_used_id {
 #   uids, gids: references to hashes with the ids in use, as returned by
 #     used_ids. Those are collected from the system if not given.
 # return values:
-#   the number of counters that have been changed
+#   the number of counters that have been changed, undef on failure
+sub _reset_failed {
+    log_err( mtx("Cannot check the id counters: %s"), state_errstr() );
+    return undef;
+}
+
 sub reset_3_160_stale_id_counters {
     my ($config, $uids, $gids) = @_;
     my $changed = 0;
@@ -446,6 +466,7 @@ sub reset_3_160_stale_id_counters {
             next if (!defined($min) || !defined($max));
 
             my $last = get_global_value($key);
+            return _reset_failed() if (defined(state_errstr()));
             next if (!defined($last) || $last < $max);
 
             my %used = map { $_ => 1 } map { keys %$_ } @maps;
@@ -454,12 +475,14 @@ sub reset_3_160_stale_id_counters {
             if (!defined($new)) {
                 log_info(mtx("Removing the id counter %s, which was %s, as the first id %s of its range is not in use."),
                     $key, $last, $min);
-                set_global_value($key, undef);
+                set_global_value($key, undef)
+                    or return _reset_failed();
                 $changed++;
             } elsif ($new < $last) {
                 log_info(mtx("Resetting the id counter %s from %s to %s."),
                     $key, $last, $new);
-                set_global_value($key, $new);
+                set_global_value($key, $new)
+                    or return _reset_failed();
                 $changed++;
             }
         }
@@ -784,6 +807,7 @@ sub systemcall_useradd {
         log_fatal( mtx("`%s' exited from signal %d. Exiting."), $command, $ret&127 );
         exit( RET_SYSTEMCALL_SIGNAL );
     }
+    return 0;
 }
 
 sub systemcall {
@@ -937,29 +961,10 @@ sub check_octal {
 
 
 sub acquire_lock {
-    my @notify_secs = (1, 3, 8, 18, 28);
-    my ($wait_secs, $timeout_secs) = (0, 30);
-
-    unless( open($lockfile, '>>', $lockfile_path) ) {
-        log_fatal( mtx("could not open lock file %s!"), $lockfile_path );
-        exit( RET_LOCKFILE );
-    }
-
-    while (!flock($lockfile, LOCK_EX | LOCK_NB)) {
-        if ($wait_secs == $timeout_secs) {
-            log_fatal( mtx("Could not obtain exclusive lock, please try again shortly!") );
-            exit( RET_LOCKFILE );
-        } elsif (grep @notify_secs, $wait_secs) {
-            log_warn( mtx("Waiting for lock to become available...") );
-        }
-        sleep 1;
-        $wait_secs++;
-    }
-
-    unless( seek($lockfile, 0, SEEK_END) ) {
-        log_fatal( mtx("could not seek - %s!"), $lockfile_path );
-        exit( RET_LOCKFILE );
-    }
+    # Drop a lock we still hold from an earlier acquire_lock first, as
+    # reopening the handle always did.
+    undef $lockfile;
+    $lockfile = lock_file($lockfile_path);
 }
 
 sub release_lock {
@@ -969,16 +974,7 @@ sub release_lock {
         log_fatal( mtx("could not find lock file!") );
         exit( RET_LOCKFILE );
     }
-    if( defined(fileno($lockfile)) ) {
-        unless( flock($lockfile, LOCK_UN) or $nonfatal ) {
-            log_fatal( mtx("could not unlock file %s: %s"), $lockfile_path, $! );
-            exit( RET_LOCKFILE );
-        }
-    }
-    unless( close($lockfile) or $nonfatal ) {
-        log_fatal( mtx("could not close lock file %s: %s"), $lockfile_path, $! );
-        exit( RET_LOCKFILE );
-    }
+    unlock_file($lockfile, $lockfile_path, $nonfatal);
 }
 
 END {
@@ -1017,7 +1013,14 @@ sub existing_user_status {
             (defined $egpwn_passwd && $egpwn_passwd ne '' && ($egpwn_passwd =~ s/^[!*]+//r ne ''));
 
         my $password_field = $shadow_fields[1] // '';
-        $ret |= EXISTING_LOCKED if $password_field =~ /^[!*]/ && (get_state_value($user_name, "locked") // "") eq "1";
+        if ($password_field =~ /^[!*]/) {
+            my $locked = get_state_value($user_name, "locked");
+            if (defined(state_errstr())) {
+                log_fatal( mtx("Cannot read the lock record of user `%s': %s"), $user_name, state_errstr() );
+                exit( RET_FILE_ERROR );
+            }
+            $ret |= EXISTING_LOCKED if ($locked // "") eq "1";
+        }
 
         $ret |= EXISTING_NOLOGIN if ($egpwn_shell =~ /bin\/nologin/);
 

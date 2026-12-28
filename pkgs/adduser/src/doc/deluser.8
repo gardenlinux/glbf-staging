@@ -149,6 +149,36 @@ To change this,
 the \fB\-\-backup\-suffix\fP option can be set
 to any suffix supported by \fBtar \-\-auto\-compress\fP.
 .PP
+Before anything is backed up or removed,
+\fBdeluser\fP locks the account
+(password lock and account expiry, so that no login is possible)
+and terminates all processes owned by the user.
+This prevents the user from logging in
+or from changing the files while they are being worked on.
+Sessions are first terminated through \fBloginctl\fP(1) if it is available;
+remaining processes receive SIGTERM and,
+after a short grace period, SIGKILL.
+Processes of uid 0 are never terminated.
+This happens for every removal,
+also if neither \fB\-\-remove\-home\fP
+nor \fB\-\-remove\-all\-files\fP is given.
+If a process cannot be terminated,
+\fBdeluser\fP exits with an error and leaves the account locked.
+Running \fBdeluser\fP again continues the removal.
+.PP
+The order of operations is:
+lock the account and terminate its processes,
+find and back up the files,
+remove the account,
+remove the files.
+The files are removed last
+so that a failing backup or a failing account removal
+does not leave an account without its files.
+\fBdeluser\fP holds the \fBadduser\fP lock
+from the removal of the account until the files are gone,
+so that the freed user id cannot be given to a new user
+in the meantime.
+.PP
 \fBdeluser\fP will refuse to remove the root account.
 .PP
 If the \fB\-\-system\fP option is given on the command line, the
