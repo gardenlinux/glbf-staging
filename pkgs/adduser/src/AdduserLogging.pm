@@ -1,4 +1,4 @@
-package Debian::AdduserLogging 3.160;
+package Debian::AdduserLogging 3.162;
 use 5.36.0;
 use utf8;
 
@@ -34,10 +34,33 @@ BEGIN {
     }
 }
 
+# gettext returns bytes in the locale charset. adduser puts an :encoding
+# layer on STDOUT and STDERR when Encode is available, so we have to hand
+# it characters. Without Encode there is no layer and bytes pass through.
+# No initializers on these: they are set in BEGIN and a runtime assignment
+# would overwrite the values.
+my ($have_encode, $charset);
+BEGIN {
+    local $ENV{PERL_DL_NONLAZY}=1;
+    $charset = "US-ASCII";
+    $have_encode = eval {
+        require Encode;
+        Encode->import(qw(decode));
+        1;
+    };
+    *decode = sub { return $_[1]; } unless $have_encode;
+    eval {
+        require I18N::Langinfo;
+        $charset = I18N::Langinfo::langinfo(I18N::Langinfo::CODESET());
+        1;
+    };
+}
+
 
 @EXPORT = (
     'gtx',
     'mtx',
+    'decode_text',
     'log_trace',
     'log_debug',
     'log_info',
@@ -181,6 +204,14 @@ sub logtrace {
     }
 }
 
+# gettext returns bytes in the charset of the locale, but we do not rely on
+# that: a string that already consists of characters is left alone.
+sub decode_text {
+    my ($charset, $string) = @_;
+    return $string if utf8::is_utf8($string);
+    return decode($charset, $string);
+}
+
 sub logf {
     my ($msglevel, @data ) = @_;
     my $outstring;
@@ -190,7 +221,7 @@ sub logf {
     if ( scalar(@data) == 1 ) {
         logtrace("single element data");
         $outstring = join(" ", @data);
-        $loutstring = gettext($outstring);
+        $loutstring = decode_text($charset, gettext($outstring));
     } else {
         my $fmt=shift(@data),
         my @dta= map( $_ // "(undef)", @data );
@@ -198,13 +229,17 @@ sub logf {
         chomp($outfmt);
         logtrace("multiple element data: format %s, data %s", $outfmt, join("-", @dta));
         $outstring = sprintf( $fmt, @dta );
-        $loutstring = sprintf( gettext($fmt), @dta );
+        $loutstring = sprintf( decode_text($charset, gettext($fmt)), @dta );
     }
     # sanitize string and indicate when sanitized.
     # some utf-8 chars interfere with test output
     my $changed = ($outstring =~ s/[^ -~]/_/g);
     $outstring = "[sanitized] $outstring" if $changed;
-    $changed = ($loutstring =~ s/[^ -~]/_/g);
+    # the console string is translated text, so only neutralize control
+    # characters (terminal escape sequences) and keep printable non-ASCII.
+    # Without Encode we only have bytes and can only look at ASCII controls.
+    $changed = $have_encode ? ($loutstring =~ s/[[:cntrl:]]/_/g)
+                            : ($loutstring =~ s/[\x00-\x1f\x7f]/_/g);
     $loutstring = "[sanitized] $loutstring" if $changed;
     logtrace("outstring %s", $outstring);
     logtrace("loutstring %s", $loutstring);

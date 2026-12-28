@@ -31,15 +31,20 @@ use utf8;
 
 use Getopt::Long;
 
-use Debian::AdduserCommon 3.160;
-use Debian::AdduserLogging 3.160;
-use Debian::AdduserRetvalues 3.160;
-use Debian::AdduserStatefile 3.160;
-use Debian::AdduserCreateHomedir 3.160;
+use Debian::AdduserCommon 3.162;
+use Debian::AdduserLogging 3.162;
+use Debian::AdduserRetvalues 3.162;
+use Debian::AdduserStatefile 3.162;
+use Debian::AdduserCreateHomedir 3.162;
+use Debian::AdduserYesNo 3.162;
+
 BEGIN {
-    if ( Debian::AdduserCommon->VERSION != version->declare('3.160') ||
-         Debian::AdduserLogging->VERSION != version->declare('3.160') ||
-         Debian::AdduserRetvalues->VERSION != version->declare('3.160') ) {
+    if ( Debian::AdduserCommon->VERSION != version->declare('3.162') ||
+         Debian::AdduserLogging->VERSION != version->declare('3.162') ||
+         Debian::AdduserStatefile->VERSION != version->declare('3.162') ||
+         Debian::AdduserCreateHomedir->VERSION != version->declare('3.162') ||
+         Debian::AdduserYesNo->VERSION != version->declare('3.162') ||
+         Debian::AdduserRetvalues->VERSION != version->declare('3.162') ) {
            die "wrong module version in adduser, check your packaging or path";
     }
 }
@@ -90,7 +95,6 @@ BEGIN {
     }
 }
 
-my $yesexpr = langinfo(YESEXPR());
 my $charset = langinfo($codeset);
 if ($encode_loaded) {
     binmode(STDOUT, ":encoding($charset)");
@@ -111,6 +115,7 @@ our $logmsglevel = undef;
 my $allow_badname = 0;		# should we allow bad names?
 my $ask_passwd = 1;		# ask for a passwd?
 my $disabled_login = 0;		# leave the new account disabled?
+my $add_subids = 0;		# create subuids/subgids even for system users?
 
 our @configfiles;
 our @defaults = undef;
@@ -159,11 +164,12 @@ my $returnvalue = RET_OK;
 
 our @names;
 
-log_trace("ARGV %s", join(@ARGV,"-"));
+log_trace("ARGV %s", join("-",@ARGV));
 GetOptions(
     'add-authorized-key=s' => \@authorized_keys,
     'add-extra-groups' => \$add_extra_groups,
     'add_extra_groups' => \$add_extra_groups_old,
+    'add-subids' => \$add_subids,
     'allow-all-names' => sub { $name_check_level = 2 },
     'allow-badname' => sub { $name_check_level = 1 unless $name_check_level },
     'allow-bad-names' => sub { $name_check_level = 1 unless $name_check_level },
@@ -198,7 +204,7 @@ GetOptions(
     'verbose' => sub { $verbose = 1; },
     'version|v' => sub { &version; exit },
 ) or &usage_error;
-log_trace("ARGV %s", join(@ARGV,"-"));
+log_trace("ARGV %s", join("-",@ARGV));
 
 
 # make sure that message levels apply for reading configuration
@@ -208,7 +214,7 @@ set_msglevel(
     sanitize_string($stdoutmsglevel or STDOUTDEFLEVEL),
     sanitize_string($logmsglevel or LOGMSGDEFLEVEL),
 );
-log_trace("ARGV %s", join(@ARGV,"-"));
+log_trace("ARGV %s", join("-",@ARGV));
 log_trace("special_home %s", $special_home);
 log_trace("special_home %s", encode($charset, $special_home));
 log_trace("special_home %s", decode($charset, $special_home));
@@ -268,7 +274,7 @@ log_trace("action $action");
 # checks related to @names #
 ############################
 
-log_trace("ARGV %s", join(@ARGV,"-"));
+log_trace("ARGV %s", join("-",@ARGV));
 while (defined(my $arg = shift(@ARGV))) {
     $arg = decode($charset, $arg);
     log_trace("process argument %s", $arg);
@@ -350,19 +356,15 @@ if (@authorized_keys && $action ne "adduser") {
     @authorized_keys = ();
 }
 
+if ($add_subids && $action ne "addsysuser") {
+    log_fatal( mtx("The --add-subids option is only supported when adding a system user.") );
+    exit( RET_INVALID_CALL );
+}
+
 # an explicitly requested range overrides everything: the account gets the
 # first free id in that range and the counter is neither read nor updated
 my $range_forced = defined($new_firstuid) || defined($new_lastuid)
                 || defined($new_firstgid) || defined($new_lastgid);
-
-# $new_firstuid = $new_firstuid || $config{"first_uid"} || 1000;
-# $new_lastuid = $new_lastuid || $config{"last_uid"} || 59999;
-# $new_firstgid = $new_firstgid || $config{"first_gid"} || 1000;
-# $new_lastgid = $new_lastgid || $config{"last_gid"} || 59999;
-# $new_firstuid = $new_firstuid || $config{"first_uid"} || 1000;
-# $new_lastuid = $new_lastuid || $config{"last_uid"} || 59999;
-# $new_firstgid = $new_firstgid || $config{"first_gid"} || 1000;
-# $new_lastgid = $new_lastgid || $config{"last_gid"} || 59999;
 
 
 # read the uid and gid pool
@@ -778,6 +780,7 @@ if ($action eq "addsysuser") {
     my $ua_ret = systemcall_useradd($name_check_level, 
         $useradd,
         '-r',
+        $add_subids ? '--add-subids-for-system' : (),
         '-K', sprintf('SYS_UID_MIN=%d', $new_firstuid || $config{'first_system_uid'}),
         '-K', sprintf('SYS_UID_MAX=%d', $new_lastuid || $config{'last_system_uid'}),
         '-d', $home_dir,
@@ -924,13 +927,8 @@ if ($action eq "adduser") {
     check_user_group(0);
     $first_uid = $new_firstuid || $config{"first_uid"};
     $last_uid = $new_lastuid || $config{"last_uid"};
-    #if ($config{"usergroups"} =~  /yes/i) {
-    #    $first_gid = $first_uid;
-    #    $last_gid = $last_uid;
-    #} else {
-        $first_gid = $new_firstgid || $config{"first_gid"};
-        $last_gid = $new_lastgid || $config{"last_gid"};
-        #}
+    $first_gid = $new_firstgid || $config{"first_gid"};
+    $last_gid = $new_lastgid || $config{"last_gid"};
 
     log_trace( "first_uid %s, last_uid %s, first_gid %s, last_gid %s", $first_uid, $last_uid, $first_gid, $last_gid );
     log_info (gtx("Adding user `%s' ..."),$new_name);
@@ -989,7 +987,7 @@ if ($action eq "adduser") {
             exit( RET_NO_ID_IN_RANGE );
         }
         log_trace( "gid_option %s, ingroup_name %s", $gid_option, $ingroup_name );
-        if ( defined $gid_option && $gid_option == -1 && defined $ingroup_name && $ingroup_name == "") {
+        if ( defined $gid_option && $gid_option == -1 && defined $ingroup_name && $ingroup_name eq "") {
             log_warn( mtx("USERGROUPS=no, USER_GID=-1 and USERS_GROUP empty. A user needs a primary group!") );
             log_fatal( mtx("The user `%s' was not created."), $new_name );
             exit( RET_NO_PRIMARY_GROUP );
@@ -1369,48 +1367,57 @@ sub unlock_user {
     my ($user_name, $system) = @_;
     log_debug( "unlock_user %s called, system %s", $user_name, $system );
     my $ret = existing_user_status(\%config, $user_name, undef);
-    if ($ret & EXISTING_FOUND) {
-        if ($ret & EXISTING_LOCKED) {
-            my $default_shell = $system ? "/usr/sbin/nologin" : "/bin/bash";
 
-            # Get current shell state if available
-            my $shell = get_state_value($user_name, "shell") // $default_shell;
-
-            # Build usermod argument list
-            my @usermod_args = (
-                '-e', '-1',       # set account expiry to never
-                '-s', $shell,     # set shell
-                $user_name        # username
-            );
-
-            # Add -U only if account has a password
-            if ($ret & EXISTING_HAS_PASSWORD) {
-                push @usermod_args, '-U';
-            } else {
-                log_info( mtx(
-                    "Unlocking password `%s' would result in a passwordless account. Leaving password locked\n",
-                    $user_name
-                ));
-            }
-
-            log_info( mtx("Unlocking user `%s' ...", $user_name) );
-            log_trace( "usermod `%s' ...", join(" ", @usermod_args) );
-            my $unlock_ret = systemcall_useradd($name_check_level, 'usermod', @usermod_args);
-
-            if( $unlock_ret == 0 ) {
-                log_info( mtx("user `%s' successfully unlocked.\n", $user_name) );
-                set_state_value($user_name, "shell", undef);
-                set_state_value($user_name, "locked", undef);
-            } else {
-                log_fatal( mtx("error %s while unlocking user `%s'. Exiting.\n", $unlock_ret, $user_name) );
-                exit( RET_SYSTEMCALL_ERROR );
-            }
-        }
-        log_info( mtx("User `%s' is already unlocked.\n"), $user_name );
-    } else {
+    if (!($ret & EXISTING_FOUND)) {
         log_fatal( mtx("User `%s' does not exist\n"), $user_name );
         exit( RET_OBJECT_DOES_NOT_EXIST );
     }
+    if (!($ret & EXISTING_LOCKED)) {
+        log_info( mtx("User `%s' is already unlocked.\n"), $user_name );
+        return;
+    }
+
+    my $default_shell = $system ? "/usr/sbin/nologin" : "/bin/bash";
+    my $shell = get_state_value($user_name, "shell");
+    if (defined(state_errstr())) {
+        log_fatal( mtx("Cannot read the saved shell of user `%s': %s"), $user_name, state_errstr() );
+        exit( RET_FILE_ERROR );
+    }
+    $shell //= $default_shell;
+
+    my @usermod_args = (
+        '-e', '-1',       # account expiry: never
+        '-s', $shell,
+        $user_name,
+    );
+    if ($ret & EXISTING_HAS_PASSWORD) {
+        push @usermod_args, '-U';
+    } else {
+        log_info( mtx("Unlocking password `%s' would result in a passwordless account. Leaving password locked\n"),
+                  $user_name );
+    }
+
+    # Remove the lock mark before unlocking. A mark left on an unlocked
+    # account would make a later run undo a lock set by the admin.
+    unless (set_state_value($user_name, "locked", undef)) {
+        log_fatal( mtx("Cannot remove the lock record of user `%s', account not unlocked: %s"),
+                   $user_name, state_errstr() );
+        exit( RET_FILE_ERROR );
+    }
+
+    log_info( mtx("Unlocking user `%s' ..."), $user_name );
+    log_trace( "usermod `%s' ...", join(" ", @usermod_args) );
+    if (system('usermod', @usermod_args) != 0) {
+        log_fatal( mtx("usermod failed, user `%s' was not unlocked."), $user_name );
+        set_state_value($user_name, "locked", 1)
+            or log_err( mtx("Cannot restore the lock record of user `%s': %s"),
+                        $user_name, state_errstr() );
+        exit( RET_SYSTEMCALL_ERROR );
+    }
+    log_info( mtx("user `%s' successfully unlocked.\n"), $user_name );
+    set_state_value($user_name, "shell", undef)
+        or log_err( mtx("Cannot remove the saved shell of user `%s': %s"),
+                    $user_name, state_errstr() );
 }
 
 sub interactive_command_with_confirmation {
@@ -1418,9 +1425,6 @@ sub interactive_command_with_confirmation {
 
     $always_confirm //= 0;   # default to false if not provided
     return unless -t STDIN;  # skip non-interactive
-
-    my $yesexpr = langinfo(YESEXPR);
-    my $noexpr  = langinfo(NOEXPR);
 
     my $retry = 1;
 
@@ -1443,30 +1447,28 @@ sub interactive_command_with_confirmation {
 
         # Prompt for confirmation if requested
         if ($always_confirm) {
-            my $answer;
-            do {
-                print gtx("Is the information correct? [Y/n] ");
-                $answer = <STDIN>;
+            my ($answer, $error) = ask_i18n_yesno(
+                # TRANSLATORS: In earlier versions of adduser, the user had to
+                # give their answers in English. This version of adduser tries
+                # harder to understand international input. We now have a list
+                # of international yes/no answers and try to accept all of them
+                # independently of locale. We do it this way because adduser
+                # must work without full perl installed in minimal environments
+                # and we don't have the luxury of the i18n libraries. For languages
+                # wihch yes/no answers introduce ambiguoities, or for languages
+                # that are not written using the latin alphabet, an error message
+                # is written asking the user to answer with English yes/no.
+                # Please adapt your translations appropriately.
+                gtx("Is the information correct?"),
+                $charset,
+            );
 
-                unless (defined $answer) {
-                    warn "No input available, assuming 'yes'\n";
-                    last;
-                }
-
-                chomp($answer);
-                $answer =~ s/^\s+|\s+$//g;
-
-                if ($answer =~ m/$yesexpr/o || $answer eq '') {
-                    $retry = 0;  # accepted
-                    last;
-                } elsif ($answer =~ m/$noexpr/o) {
-                    $retry = 1;  # retry command
-                } else {
-                    print "Please answer yes or no.\n";
-                    $answer = undef;  # repeat prompt
-                }
-
-            } while (!defined $answer);
+            if (defined $answer) {
+                $retry = !$answer;
+            } elsif ($error eq 'eof') {
+                warn "No input available, assuming 'yes'\n";
+                $retry = 0;
+            }
         }
     }
 }

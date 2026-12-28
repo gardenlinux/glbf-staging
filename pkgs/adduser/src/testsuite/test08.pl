@@ -133,7 +133,7 @@ if (!defined (getpwnam($sysusername))) {
 	assert(check_user_exist ($sysusername));
 
         foreach my $group (split ' ', $config{"extra_groups"}) {
-          assert(!check_user_in_group($username,$group));
+          assert(!check_user_in_group($sysusername,$group));
         }
 	print "ok\n";
 }
