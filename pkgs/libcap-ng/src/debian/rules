@@ -16,7 +16,17 @@ CONFIGURE_FLAGS = --without-python3
 else
 PY3VERS = $(shell py3versions --supported --version)
 CONFIGURE_FLAGS = --with-python3 PYTHON=/usr/bin/python$$V PYTHON3_CONFIG=/usr/bin/python$$V-config
+endif
 
+# Because of limitations in build dependencies, we only build cap-audit on a
+# subset of available architectures.
+ifneq ($(filter amd64 arm64 ppc64 ppc64el riscv64 s390x,$(DEB_HOST_ARCH)),)
+ifeq ($(filter pkg.libcap-ng.noutils,$(DEB_BUILD_PROFILES)),)
+CONFIGURE_FLAGS += \
+		--enable-cap-audit \
+		--with-vmlinux-h=provided \
+		--with-vmlinux-h-path=/usr/include/$(DEB_HOST_MULTIARCH)/linux/bpf/vmlinux.h
+endif
 endif
 
 %:

@@ -7,7 +7,14 @@ variables:
   SALSA_CI_DISABLE_BUILD_PACKAGE_ANY: true
 
   SALSA_CI_ENABLE_BUILD_PACKAGE_PROFILES: true
-  BUILD_PROFILES: python
 
   SALSA_CI_DISABLE_WRAP_AND_SORT: false
   SALSA_CI_WRAP_AND_SORT_ARGS: '-asbkt'
+
+test-build-profiles:
+  extends: .test-build-package-profiles
+  parallel:
+    matrix:
+      - BUILD_PROFILES:
+        - nopython
+        - pkg.libcap-ng.noutils
