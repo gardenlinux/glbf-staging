@@ -1,5 +1,11 @@
-Description: Fix ftbfs on alpha, see #962676
-From: Helmut Grohne <helmut@subdivi.de>
+Description: Fix FTBFS on alpha due to st_mtime macro detection
+ On Linux/alpha, st_mtime may not be defined as a preprocessor macro even when
+ POSIX.1-2008 utimensat() is supported. Explicitly enable ZSTD_USE_UTIMENSAT
+ on __alpha__ when PLATFORM_POSIX_VERSION >= 200809L.
+Bug-Debian: https://bugs.debian.org/962676
+Author: Helmut Grohne <helmut@subdivi.de>
+Forwarded: not-needed
+
 --- a/programs/util.c
 +++ b/programs/util.c
 @@ -45,7 +45,7 @@

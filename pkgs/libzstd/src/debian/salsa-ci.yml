@@ -1,0 +1,21 @@
+# This is a template from
+# https://salsa.debian.org/salsa-ci-team/pipeline/-/raw/master/recipes/salsa-ci.yml
+---
+include:
+  - https://salsa.debian.org/salsa-ci-team/pipeline/raw/master/recipes/debian.yml
+
+variables:
+  # This package has custom .gitattributes that are in conflict with the
+  # repackaged upstream tarball contents, so that setup needs to be overridden
+  # for now. Anyone cloning this repository should likewise use:
+  #     gbp clone --no-defuse-gitattributes ...
+  SALSA_CI_DISABLE_GBP_SETUP_GITATTRIBUTES: 1
+
+  # Skip extra build jobs to save CI resources
+  SALSA_CI_DISABLE_BUILD_PACKAGE_ALL: 1
+  SALSA_CI_DISABLE_BUILD_PACKAGE_ANY: 1
+
+  # Additionally build on arm64 to catch regressions from potential amd64-only
+  # code
+  SALSA_CI_DISABLE_AUTOPKGTEST_ARM64: 0
+  SALSA_CI_DISABLE_BUILD_PACKAGE_ARM64: 0

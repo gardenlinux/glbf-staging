@@ -1,0 +1,43 @@
+From: =?utf-8?b?T3R0byBLZWvDpGzDpGluZW4=?= <otto@debian.org>
+Date: Mon, 2 Nov 2026 23:22:52 +0800
+Subject: Avoid the memory-hungry --max compression test
+
+The zstd --max option needs several gigabytes of memory even for a tiny
+input file, which causes the test to be OOM-killed on Salsa CI runners.
+Use --ultra -22 instead; it still tests a high compression level and
+produces an output no larger than level 19 for the test input.
+
+This is an adaptation purely for CI purposes, and specifically Salsa CI.
+
+Forwarded: not-needed
+---
+ tests/cli-tests/compression/levels.sh              | 2 +-
+ tests/cli-tests/compression/levels.sh.stderr.exact | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/tests/cli-tests/compression/levels.sh b/tests/cli-tests/compression/levels.sh
+index b8230f2..e4fe01c 100755
+--- a/tests/cli-tests/compression/levels.sh
++++ b/tests/cli-tests/compression/levels.sh
+@@ -20,7 +20,7 @@ if echo "$version_info" | grep -q '32-bit'; then
+     # skip --max test: not enough address space
+     cp file-19.zst file-max.zst
+ else
+-    zstd --max file -o file-max.zst -q
++    zstd --ultra -22 file -o file-max.zst -q
+ fi
+ 
+ zstd -t file-f10.zst file-f1.zst file-1.zst file-19.zst file-max.zst
+diff --git a/tests/cli-tests/compression/levels.sh.stderr.exact b/tests/cli-tests/compression/levels.sh.stderr.exact
+index fd7c076..babc0da 100644
+--- a/tests/cli-tests/compression/levels.sh.stderr.exact
++++ b/tests/cli-tests/compression/levels.sh.stderr.exact
+@@ -14,7 +14,7 @@ if echo "$version_info" | grep -q '32-bit'; then
+     # skip --max test: not enough address space
+     cp file-19.zst file-max.zst
+ else
+-    zstd --max file -o file-max.zst -q
++    zstd --ultra -22 file -o file-max.zst -q
+ fi
+ 
+ zstd -t file-f10.zst file-f1.zst file-1.zst file-19.zst file-max.zst

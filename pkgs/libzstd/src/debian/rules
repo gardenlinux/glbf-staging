@@ -18,8 +18,14 @@ HELP2MAN = help2man --no-info --help-option="'-h'" --no-discard-stderr
 mandir := $(CURDIR)/debian/zstd/usr/share/man/man1
 
 DH_CMAKE_CONFIGURE_OPTS := \
+	-DCMAKE_ASM_FLAGS="$(CPPFLAGS)" \
+	-DCMAKE_C_VISIBILITY_PRESET=hidden \
 	-DCMAKE_LIBRARY_ARCHITECTURE=${DEB_HOST_MULTIARCH} \
+	-DCMAKE_VISIBILITY_INLINES_HIDDEN=ON \
 	-DZSTD_LEGACY_SUPPORT:BOOL=ON \
+	-DZSTD_LZ4_SUPPORT=ON \
+	-DZSTD_LZMA_SUPPORT=ON \
+	-DZSTD_ZLIB_SUPPORT=ON \
 
 ifneq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	DH_CMAKE_CONFIGURE_OPTS += -DBUILD_TESTING:BOOL=OFF
@@ -65,9 +71,6 @@ execute_after_dh_auto_test:
 override_dh_auto_install:
 	libdir=/usr/lib/${DEB_HOST_MULTIARCH} dh_auto_install
 	dh_auto_install -D contrib/pzstd
-
-override_dh_makeshlibs:
-	dh_makeshlibs -plibzstd1 -V'libzstd1 (>= 1.5.5)' --add-udeb=libzstd1-udeb
 
 ifeq (,$(filter nodoc,$(DEB_BUILD_OPTIONS)))
 execute_after_dh_installman:

@@ -1,5 +1,10 @@
 Description: Do not build zlibWrapper examples against embedded code copies.
+ Debian Policy section 4.13 forbids using embedded copies of libraries when
+ packaged system libraries exist. Link the zlibWrapper examples against the
+ system zlib library instead of compiling the bundled gz*.c files.
 Author: Sascha Steinbiss <satta@debian.org>
+Forwarded: not-needed
+
 --- a/zlibWrapper/Makefile
 +++ b/zlibWrapper/Makefile
 @@ -13,7 +13,7 @@ ZLIB_PATH ?= .
