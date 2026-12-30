@@ -9,11 +9,16 @@ _update_sysctl() {
     # - /proc/sys must be available.
     # - We must not be running in a chroot, as we would then wrongly
     #   override the outer system.
+    # - We must not run in chrootless mode as that would run sysctl
+    #   from the outside for the outside system (no need to prefix
+    #   the /run and /proc paths with $DPKG_ROOT as we require it to
+    #   be empty)
     # - We must not be running in a container, as many sysctls will
     #   not be writable and we don't know how to handle that.
     if ! [ -d /run/systemd/system ] \
        && [ -d /proc/sys ] \
        && ! ischroot \
+       && [ -z "$DPKG_ROOT" ] \
        && ! grep -qz '^container=' /proc/1/environ; then
         echo 'procps: Applying updated sysctl configuration'
         sysctl -q --system || true
@@ -37,7 +42,7 @@ check_alternatives() {
     BINNAME="$1"
     BINPATH="$2"
     MANSEC="$3"
-    if [ -r "$BINPATH"/"$BINNAME".procps ] ; then
+    if [ -r "$DPKG_ROOT/$BINPATH"/"$BINNAME".procps ] ; then
         update-alternatives --install "$BINPATH"/"$BINNAME" "$BINNAME" \
             "$BINPATH"/"$BINNAME".procps 50 \
                 --slave /usr/share/man/man"$MANSEC"/"$BINNAME"."$MANSEC".gz "$BINNAME"."$MANSEC".gz \
