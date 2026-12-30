@@ -1,4 +1,4 @@
-From 7402a5d3556eb4ad4fa02d941e845aae48fc330d Mon Sep 17 00:00:00 2001
+From 9461257dc09ed11a08c022e22ec3f3f0046bbc0a Mon Sep 17 00:00:00 2001
 From: Colin Watson <cjwatson@debian.org>
 Date: Sun, 9 Feb 2014 16:09:58 +0000
 Subject: Allow harmless group-writability
@@ -13,18 +13,18 @@ default.
 
 Bug: https://bugzilla.mindrot.org/show_bug.cgi?id=1060
 Bug-Debian: http://bugs.debian.org/cgi-bin/bugreport.cgi?bug=314347
-Last-Update: 2025-10-06
+Last-Update: 2026-12-23
 
 Patch-Name: user-group-modes.patch
 ---
  auth-rhosts.c |  6 ++----
  auth.c        |  3 +--
- misc.c        | 55 +++++++++++++++++++++++++++++++++++++++++++++++----
+ misc.c        | 58 +++++++++++++++++++++++++++++++++++++++++++++++----
  misc.h        |  2 ++
  readconf.c    |  3 +--
  ssh.1         |  2 ++
  ssh_config.5  |  2 ++
- 7 files changed, 61 insertions(+), 12 deletions(-)
+ 7 files changed, 64 insertions(+), 12 deletions(-)
 
 diff --git a/auth-rhosts.c b/auth-rhosts.c
 index 031186f24..560a0b894 100644
@@ -65,10 +65,10 @@ index a4a37c11a..d683659fc 100644
  			    "bad owner or modes for %.200s",
  			    pw->pw_name, user_hostfile);
 diff --git a/misc.c b/misc.c
-index d49c7100a..366f91d17 100644
+index d49c7100a..01997be2e 100644
 --- a/misc.c
 +++ b/misc.c
-@@ -1526,6 +1526,55 @@ percent_dollar_expand(const char *string, ...)
+@@ -1526,6 +1526,58 @@ percent_dollar_expand(const char *string, ...)
  	return ret;
  }
  
@@ -94,11 +94,14 @@ index d49c7100a..366f91d17 100644
 +			return 0;
 +
 +		/* Check primary group memberships. */
++		setpwent();
 +		while ((pw = getpwent()) != NULL) {
 +			if (pw->pw_gid == gr->gr_gid) {
 +				++members;
-+				if (pw->pw_uid != uid)
++				if (pw->pw_uid != uid) {
++					endpwent();
 +					return 0;
++				}
 +			}
 +		}
 +		endpwent();
@@ -124,7 +127,7 @@ index d49c7100a..366f91d17 100644
  int
  tun_open(int tun, int mode, char **ifname)
  {
-@@ -2349,8 +2398,7 @@ safe_path(const char *name, struct stat *stp, const char *pw_dir,
+@@ -2349,8 +2401,7 @@ safe_path(const char *name, struct stat *stp, const char *pw_dir,
  		snprintf(err, errlen, "%s is not a regular file", buf);
  		return -1;
  	}
@@ -134,7 +137,7 @@ index d49c7100a..366f91d17 100644
  		snprintf(err, errlen, "bad ownership or modes for file %s",
  		    buf);
  		return -1;
-@@ -2370,8 +2418,7 @@ safe_path(const char *name, struct stat *stp, const char *pw_dir,
+@@ -2370,8 +2421,7 @@ safe_path(const char *name, struct stat *stp, const char *pw_dir,
  		strlcpy(buf, cp, sizeof(buf));
  
  		if (stat(buf, &st) == -1 ||

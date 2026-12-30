@@ -1,5 +1,20 @@
+openssh (1:10.6p2-2) unstable; urgency=medium
+
+  * Add Indonesian debconf translation (thanks, Yudi Kurniawan; closes:
+    #1154969).
+  * user-group-modes.patch: Fix leak of getpwent() state, which caused
+    `StrictModes` to accept a group-writable `authorized_keys2` right after
+    refusing `authorized_keys` (thanks, Ermenson Junior; closes: #1156771).
+
+ -- Colin Watson <cjwatson@debian.org>  Wed, 23 Dec 2026 22:38:19 +0000
+
 openssh (1:10.6p2-1) unstable; urgency=medium
 
+  [ Colin Watson ]
+  * debian/tests/xinetd:
+    - Make failure logs more useful.
+    - Try harder to restart xinetd.
+    - Listen on port 2222, not 22.
   * New upstream release:
     - sshd(8), ssh(1): enable the post-quantum hybrid signature scheme
       ssh-mldsa44-ed25519 as an allowed CA signature algorithm.
@@ -8,6 +23,11 @@ openssh (1:10.6p2-1) unstable; urgency=medium
     - ssh(1), ssh-add(1), ssh-keygen(1): fix some strange behaviour if
       SIGINT/SIGQUIT was received while reading a passphrase.
     - sshd(8): allow restart_syscall(2) in seccomp sandbox.
+
+  [ Andreas Hasenack ]
+  * debian/tests/purge-keeps-config-with-counterpart: Test that switching to
+    openssh-{client,server}-gssapi and purging openssh-{client,server} keeps
+    the configuration intact.
 
  -- Colin Watson <cjwatson@debian.org>  Thu, 05 Nov 2026 14:00:33 +0000
 
