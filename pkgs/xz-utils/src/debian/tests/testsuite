@@ -1,8 +1,17 @@
 #!/bin/bash
 
+set -e
+
 # Tweak the Makefile to link against the installed liblzma for the tests
 sed 's@..top_builddir..src.liblzma.liblzma.la@-llzma@' -i tests/Makefile.am
-./autogen.sh
+./autogen.sh --no-po4a
 ./configure
 
-exec make check
+# On failure, dump the test suite log so autopkgtest logs show
+# why individual tests failed (e.g. on ci.debian.net).
+make check || {
+	status=$?
+	echo "===== tests/test-suite.log ====="
+	cat tests/test-suite.log
+	exit "$status"
+}
