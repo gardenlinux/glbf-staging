@@ -1,0 +1,60 @@
+From: Sebastian Andrzej Siewior <sebastian@breakpoint.cc>
+Date: Fri, 4 Dec 2026 23:40:14 +0800
+Subject: test_linux_cgroup.sh: skip if cgroup limits cannot be applied
+
+In containers (e.g. the LXC-based testbeds on ci.debian.net and
+salsa.debian.org), `systemd-run --user` works and accepts
+MemoryMax=/CPUQuota=, but the limits are silently not applied because
+the memory/cpu controllers are not delegated to the service manager
+inside the container. The test then fails with "xz ignored the cgroup
+memory limit" even though xz correctly reports the only limits it can
+see.
+
+Before testing xz, verify inside the transient unit that memory.max
+actually contains the requested limit, and skip the test (exit 77) if it
+does not. Likewise, only assert the thread count if cpu.max is really
+applied.
+
+Forwarded: TBD
+---
+ tests/test_linux_cgroup.sh | 20 +++++++++++++++++++-
+ 1 file changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/tests/test_linux_cgroup.sh b/tests/test_linux_cgroup.sh
+index 7bab88f..4dd4774 100755
+--- a/tests/test_linux_cgroup.sh
++++ b/tests/test_linux_cgroup.sh
+@@ -35,6 +35,23 @@ SYSTEMD_RUN="systemd-run --user --quiet --wait --pipe --collect -p MemoryMax=${M
+ # confused with failures from systemd-run.
+ $SYSTEMD_RUN true || exit 77
+ 
++# Check that the environment can actually apply the limits. In containers
++# (for example, LXC-based CI environments), systemd-run may accept
++# MemoryMax= and CPUQuota= but silently fail to apply them because the
++# controllers aren't delegated to the (user) service manager. Testing xz
++# there would produce false failures. The shell snippet reads a cgroup
++# file whose name is passed as $0.
++read_cgroup_file='cat "/sys/fs/cgroup$(sed -n "s/^0:://p" /proc/self/cgroup)/$0"'
++applied=$($SYSTEMD_RUN sh -c "$read_cgroup_file" memory.max 2> /dev/null) \
++	|| exit 77
++test "$applied" = "$(($MEM * 1024 * 1024))" || exit 77
++
++# Likewise, if cpu.max cannot be applied, test only the memory limits.
++cpu_limit_works=true
++applied=$($SYSTEMD_RUN -p CPUQuota=277% \
++	sh -c "$read_cgroup_file" cpu.max 2> /dev/null) || cpu_limit_works=false
++test "$applied" = "277000 100000" || cpu_limit_works=false
++
+ # The fifth column is the default memory usage limit for -T0. Keep a margin
+ # below the cgroup limit because xz itself and allocation overhead also need
+ # memory.
+@@ -60,7 +77,8 @@ test "$compression_memlimit" -eq $(($MEM * 1024 * 1024 / 2)) || {
+ }
+ 
+ limited_threads=$(printf '%s\n' "$output" | cut -f6)
+-test "$limited_threads" -eq 2 || test "$default_threads" -eq 1 || {
++! $cpu_limit_works || test "$limited_threads" -eq 2 \
++		|| test "$default_threads" -eq 1 || {
+ 	echo "xz ignored the cgroup CPU limit: $output"
+ 	exit 1
+ }
