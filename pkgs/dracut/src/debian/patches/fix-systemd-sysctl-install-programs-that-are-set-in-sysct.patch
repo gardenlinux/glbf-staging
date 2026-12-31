@@ -1,0 +1,58 @@
+From: devkontrol <dev@kontrol.dev>
+Date: Sat, 19 Dec 2026 11:29:55 -0500
+Subject: fix(systemd-sysctl): install programs that are set in sysctl configs
+
+Some sysctl settings tell the kernel which program to run. A user
+created /etc/sysctl.d/90-modprobe.conf with:
+
+    kernel.modprobe = /usr/local/sbin/modprobe.filtered
+
+dracut copied this file into the initramfs, but not the program. The
+kernel could not load modules on demand, so the MD RAID module was
+missing and the system failed to boot.
+
+So install the programs that kernel.modprobe and kernel.poweroff_cmd
+point to in the installed sysctl configs. The configs themselves are
+kept as written.
+
+Fixes: https://github.com/dracut-ng/dracut/issues/2571
+Bug-Ubuntu: https://launchpad.net/bugs/2161873
+Origin: upstream, https://github.com/dracut-ng/dracut/pull/3009
+---
+ modules.d/11systemd-sysctl/module-setup.sh | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/modules.d/11systemd-sysctl/module-setup.sh b/modules.d/11systemd-sysctl/module-setup.sh
+index 0ee044c..b05f7a1 100755
+--- a/modules.d/11systemd-sysctl/module-setup.sh
++++ b/modules.d/11systemd-sysctl/module-setup.sh
+@@ -14,12 +14,14 @@ check() {
+ 
+ # Install the required file(s) for the module in the initramfs.
+ install() {
++    local -a _configs _programs
+ 
+     inst_multiple -o \
+         "$sysctld/*.conf" \
+         "$systemdsystemunitdir"/systemd-sysctl.service \
+         "$systemdsystemunitdir"/sysinit.target.wants/systemd-sysctl.service \
+         "$systemdutildir"/systemd-sysctl
++    _configs=("$initdir$sysctld"/*.conf)
+ 
+     # Install the hosts local user configurations if enabled.
+     if [[ $hostonly ]]; then
+@@ -28,8 +30,14 @@ install() {
+             "$sysctlconfdir/*.conf" \
+             "$systemdsystemconfdir"/systemd-sysctl.service \
+             "$systemdsystemconfdir/systemd-sysctl.service.d/*.conf"
++        _configs+=("$initdir"/etc/sysctl.conf "$initdir$sysctlconfdir"/*.conf)
+     fi
+ 
++    # Install the programs that the sysctl configs tell the kernel to run.
++    mapfile -t _programs < <(sed -nE 's,^\s*-?kernel[./](modprobe|poweroff_cmd)\s*=\s*(/\S+).*,\2,p' \
++        "${_configs[@]}" 2> /dev/null)
++    ((${#_programs[@]})) && inst_multiple -o "${_programs[@]}"
++
+     # Enable the systemd type service unit for sysctl.
+     $SYSTEMCTL -q --root "$initdir" enable systemd-sysctl.service
+ }
