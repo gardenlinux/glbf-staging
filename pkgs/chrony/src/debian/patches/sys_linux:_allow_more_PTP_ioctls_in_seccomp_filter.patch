@@ -1,0 +1,29 @@
+From 67f907f09b0661dac45c0cc5bff3916dba8d23e5 Mon Sep 17 00:00:00 2001
+From: Miroslav Lichvar <mlichvar@redhat.com>
+Date: Wed, 18 Nov 2026 13:30:17 +0100
+Subject: [PATCH] sys_linux: allow more PTP ioctls in seccomp filter
+
+Allow the PTP_MASK_CLEAR_ALL and PTP_MASK_EN_SINGLE ioctls in the
+seccomp filter, as these calls are not only made on start before the
+seccomp filter is loaded, but also when the settings are disabled on
+exit.
+
+Reported-by: James Clark <jjc@jclark.com>
+---
+ sys_linux.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+Index: chrony/sys_linux.c
+===================================================================
+--- chrony.orig/sys_linux.c
++++ chrony/sys_linux.c
+@@ -610,6 +610,9 @@ SYS_Linux_EnableSystemCallFilter(int lev
+     PTP_EXTTS_REQUEST, PTP_SYS_OFFSET,
+ #ifdef PTP_PIN_SETFUNC
+     PTP_PIN_SETFUNC,
++#if defined(PTP_MASK_CLEAR_ALL) && defined(PTP_MASK_EN_SINGLE)
++    PTP_MASK_CLEAR_ALL, PTP_MASK_EN_SINGLE,
++#endif
+ #endif
+ #ifdef PTP_SYS_OFFSET_EXTENDED
+     PTP_SYS_OFFSET_EXTENDED,
